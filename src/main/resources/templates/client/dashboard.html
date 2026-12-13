@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - Find Your Perfect Parking Spot</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Include reusable styles -->
+    <th:block th:replace="~{client/fragments/styles :: navbar-styles}"></th:block>
+    <th:block th:replace="~{client/fragments/footer :: footer-styles}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/dashboard-page.css}">
+    <link rel="stylesheet" th:href="@{/css/chatbot.css}">
+</head>
+<body>
+    <!-- Include Reusable Navigation Bar -->
+    <th:block th:replace="~{client/fragments/navbar :: navbar(activePage='dashboard')}"></th:block>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <div class="hero-content">
+                        <div class="hero-badge">
+                            <i class="fas fa-circle"></i>
+                            System Online • Real-time Updates
+                        </div>
+                        <h1 class="hero-title">Smart Parking Made Simple</h1>
+                        <p class="hero-subtitle">
+                            Find, reserve, and manage your parking spots with our intelligent system. 
+                            Real-time availability, instant booking, and seamless payment integration.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="hero-visual">
+                        <div class="floating-cards">
+                            <div class="floating-card">
+                                <i class="fas fa-check-circle text-success mb-1"></i>
+                                <span style="font-size: 0.8rem;">189 Available</span>
+                            </div>
+                            <div class="floating-card">
+                                <i class="fas fa-crown text-warning mb-1"></i>
+                                <span style="font-size: 0.8rem;">24 VIP Slots</span>
+                            </div>
+                            <div class="floating-card">
+                                <i class="fas fa-building text-primary mb-1"></i>
+                                <span style="font-size: 0.8rem;">3 Active Lots</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Stats -->
+    <section class="quick-stats">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="stat-card animate-fade-in">
+                        <i class="fas fa-car stat-icon"></i>
+                        <div class="stat-number" id="totalSlots">247</div>
+                        <div class="stat-label">Total Slots</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card animate-fade-in" style="animation-delay: 0.1s;">
+                        <i class="fas fa-check-circle stat-icon"></i>
+                        <div class="stat-number" id="availableSlots">189</div>
+                        <div class="stat-label">Available Now</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card animate-fade-in" style="animation-delay: 0.2s;">
+                        <i class="fas fa-crown stat-icon"></i>
+                        <div class="stat-number" id="vipSlots">24</div>
+                        <div class="stat-label">VIP Available</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card animate-fade-in" style="animation-delay: 0.3s;">
+                        <i class="fas fa-building stat-icon"></i>
+                        <div class="stat-number" id="activeLots">3</div>
+                        <div class="stat-label">Active Lots</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- Lot Selector -->
+        <div class="lot-selector animate-fade-in">
+            <div class="row align-items-center">
+                <div class="col-md-3">
+                    <h5 class="mb-0">
+                        <i class="fas fa-map-marker-alt me-2"></i>
+                        Select Parking Lot
+                    </h5>
+                </div>
+                <div class="col-md-6">
+                    <select class="form-select lot-dropdown" id="lotSelector">
+                        <option value="">All Lots</option>
+                        <option value="1" selected>Garden Area Parking - Ground Level</option>
+                        <option value="2">Main Building - 1st Floor</option>
+                        <option value="3">Main Building - 2nd Floor</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Parking Map Visualization -->
+        <div class="parking-map-container animate-fade-in">
+            <h5 class="mb-4">
+                <i class="fas fa-map me-2"></i>
+                Parking Layout Overview
+            </h5>
+            
+            <div class="parking-layout">
+                <!-- Entry Indicator -->
+                <div class="entry-exit-container">
+                    <div class="entry-indicator">
+                        <i class="fas fa-arrow-down"></i>
+                        ENTRY
+                    </div>
+                    <div style="flex: 1;"></div>
+                </div>
+
+                <!-- VIP Section -->
+                <div class="vip-section">
+                    <div class="section-header">VIP SECTION</div>
+                    
+                    <div class="section-stats">
+                        <span class="stat-badge available" id="vipAvailable">8 Available</span>
+                        <span class="stat-badge occupied" id="vipOccupied">7 Occupied</span>
+                    </div>
+                    
+                    <div id="vipSlotsGrid" class="slots-grid">
+                        <!-- VIP slots will be loaded here -->
+                    </div>
+                </div>
+                
+                <!-- Regular Areas -->
+                <div class="regular-areas">
+                    <!-- Block B (Left Side) -->
+                    <div class="block-section block-b">
+                        <div class="section-header">BLOCK B (LEFT SIDE)</div>
+                        
+                        <div class="section-stats">
+                            <span class="stat-badge available" id="blockBAvailable">38 Available</span>
+                            <span class="stat-badge occupied" id="blockBOccupied">42 Occupied</span>
+                        </div>
+                        
+                        <div id="blockBSlotsGrid" class="slots-grid">
+                            <!-- Block B slots will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Block A (Right Side) -->
+                    <div class="block-section block-a">
+                        <div class="section-header">BLOCK A (RIGHT SIDE)</div>
+                        
+                        <div class="section-stats">
+                            <span class="stat-badge available" id="blockAAvailable">45 Available</span>
+                            <span class="stat-badge occupied" id="blockAOccupied">35 Occupied</span>
+                        </div>
+                        
+                        <div id="blockASlotsGrid" class="slots-grid">
+                            <!-- Block A slots will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exit Indicator -->
+                <div class="entry-exit-container">
+                    <div style="flex: 1;"></div>
+                    <div class="exit-indicator">
+                        EXIT
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend-container animate-fade-in" style="animation-delay: 1s;">
+            <h6 class="mb-3">
+                <i class="fas fa-info-circle me-2"></i>
+                Slot Status Legend
+            </h6>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="legend-item">
+                        <div class="legend-slot available"></div>
+                        <span>Available</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="legend-item">
+                        <div class="legend-slot occupied"></div>
+                        <span>Occupied</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="legend-item">
+                        <div class="legend-slot reserved"></div>
+                        <span>Reserved</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="legend-item">
+                        <div class="legend-slot vip"></div>
+                        <span>VIP Premium</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Include Reusable Footer -->
+    <th:block th:replace="~{client/fragments/footer :: footer}"></th:block>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let currentLots = [];
+        let currentSlots = [];
+        let selectedLotId = null;
+        let selectedSlot = null;
+        let currentReservation = {};
+        let userVehicles = [];
+        let autoRefreshInterval;
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadParkingLots();
+            loadUserVehicles();
+            startAutoRefresh();
+            
+            // Set up lot selector change handler
+            document.getElementById('lotSelector').addEventListener('change', function() {
+                selectedLotId = this.value;
+                if (selectedLotId) {
+                    loadSlotsForLot(selectedLotId);
+                } else {
+                    clearSlotDisplay();
+                }
+            });
+        });
+
+        // Auto-refresh functionality
+        function startAutoRefresh() {
+            autoRefreshInterval = setInterval(() => {
+                if (selectedLotId) {
+                    console.log('Auto-refreshing slot data...');
+                    loadSlotsForLot(selectedLotId);
+                }
+            }, 30000); // Refresh every 30 seconds
+        }
+
+        function stopAutoRefresh() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+            }
+        }
+
+        // Load parking lots
+        async function loadParkingLots() {
+            try {
+                console.log('Loading parking lots...');
+                
+                const response = await fetch('/api/client/reservations/lots');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                currentLots = await response.json();
+                
+                console.log('Loaded lots:', currentLots);
+
+                populateLotSelector();
+                
+                // Auto-select first lot if available
+                if (currentLots.length > 0) {
+                    selectedLotId = currentLots[0].id;
+                    document.getElementById('lotSelector').value = selectedLotId;
+                    loadSlotsForLot(selectedLotId);
+                } else {
+                    showNoLotsMessage();
+                }
+
+            } catch (error) {
+                console.error('Error loading parking lots:', error);
+                showErrorMessage('Failed to load parking lots. Please refresh the page.');
+            }
+        }
+
+        function populateLotSelector() {
+            const selector = document.getElementById('lotSelector');
+            selector.innerHTML = '<option value="">Select a parking lot</option>';
+            
+            currentLots.forEach(lot => {
+                const option = document.createElement('option');
+                option.value = lot.id;
+                option.textContent = `${lot.lotName} - ${lot.floorLevel}`;
+                selector.appendChild(option);
+            });
+        }
+
+        // Load slots for selected lot
+        async function loadSlotsForLot(lotId) {
+            try {
+                console.log('Loading slots for lot:', lotId);
+                
+                showLoadingState();
+                
+                if (!lotId || lotId === '') {
+                    throw new Error('Invalid lot ID');
+                }
+                
+                const response = await fetch(`/api/client/reservations/lots/${lotId}/slots`);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
+                }
+                
+                const responseText = await response.text();
+                let slots;
+                try {
+                    slots = JSON.parse(responseText);
+                } catch (parseError) {
+                    throw new Error('Invalid JSON response from server');
+                }
+                
+                window.currentSlots = slots || [];
+                
+                if (window.currentSlots.length > 0) {
+                    updateStatistics();
+                    renderSlotsInLayout();
+                } else {
+                    showNoSlotsMessage();
+                }
+                
+            } catch (error) {
+                console.error('Error loading slots:', error);
+                const errorMessage = `Failed to load slots: ${error.message}`;
+                showErrorInContainers(errorMessage);
+            }
+        }
+
+        function showLoadingState() {
+            const loadingHtml = '<div class="text-center p-4"><div class="loading-spinner"></div><div class="mt-2">Loading slots...</div></div>';
+            document.getElementById('vipSlotsGrid').innerHTML = loadingHtml;
+            document.getElementById('blockASlotsGrid').innerHTML = loadingHtml;
+            document.getElementById('blockBSlotsGrid').innerHTML = loadingHtml;
+        }
+
+        function showErrorInContainers(message) {
+            const errorHtml = `<div class="text-center p-4 text-danger"><i class="fas fa-exclamation-circle me-2"></i>${message}</div>`;
+            document.getElementById('vipSlotsGrid').innerHTML = errorHtml;
+            document.getElementById('blockASlotsGrid').innerHTML = errorHtml;
+            document.getElementById('blockBSlotsGrid').innerHTML = errorHtml;
+        }
+
+        function showNoSlotsMessage() {
+            const message = '<div class="text-center text-muted p-4">No slots found for this parking lot</div>';
+            document.getElementById('vipSlotsGrid').innerHTML = message;
+            document.getElementById('blockASlotsGrid').innerHTML = message;
+            document.getElementById('blockBSlotsGrid').innerHTML = message;
+        }
+
+        // Render slots in layout
+        function renderSlotsInLayout() {
+            console.log('Rendering slots in layout');
+            
+            if (!window.currentSlots || !Array.isArray(window.currentSlots)) {
+                showNoSlotsMessage();
+                return;
+            }
+            
+            // Filter slots by section
+            const vipSlots = window.currentSlots.filter(slot => slot.slotSection === 'VIP');
+            const blockASlots = window.currentSlots.filter(slot => slot.slotSection === 'BLOCK_A');
+            const blockBSlots = window.currentSlots.filter(slot => slot.slotSection === 'BLOCK_B');
+            
+            console.log('Filtered slots:', {
+                vip: vipSlots.length,
+                blockA: blockASlots.length,
+                blockB: blockBSlots.length
+            });
+            
+            // Render each section
+            renderSlotSection('vipSlotsGrid', vipSlots, 'vip');
+            renderSlotSection('blockASlotsGrid', blockASlots, 'block-a');
+            renderSlotSection('blockBSlotsGrid', blockBSlots, 'block-b');
+        }
+
+        function renderSlotSection(containerId, slots, sectionClass) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            
+            if (!slots || slots.length === 0) {
+                container.innerHTML = '<div class="text-center text-muted p-4">No slots available in this section</div>';
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            // Group slots by row
+            const rowGroups = {};
+            slots.forEach(slot => {
+                const rowKey = slot.rowNumber;
+                if (!rowGroups[rowKey]) {
+                    rowGroups[rowKey] = [];
+                }
+                rowGroups[rowKey].push(slot);
+            });
+            
+            // Render rows
+            Object.keys(rowGroups).sort((a, b) => parseInt(a) - parseInt(b)).forEach(rowKey => {
+                const rowSlots = rowGroups[rowKey].sort((a, b) => a.columnNumber - b.columnNumber);
+                
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'slot-row';
+                
+                // Row label
+                const rowLabel = document.createElement('div');
+                rowLabel.className = 'row-label';
+                rowLabel.textContent = `R${rowKey}`;
+                rowDiv.appendChild(rowLabel);
+                
+                // Slots container
+                const slotsContainer = document.createElement('div');
+                slotsContainer.className = 'row-slots';
+                
+                rowSlots.forEach(slot => {
+                    const slotDiv = document.createElement('div');
+                    
+                    // Determine slot status
+                    let statusClass = 'available';
+                    let displayStatus = 'Available';
+                    let isClickable = true;
+                    
+                    if (slot.isBlocked) {
+                        statusClass = 'blocked';
+                        displayStatus = 'Blocked';
+                        isClickable = false;
+                    } else if (slot.slotStatus) {
+                        switch(slot.slotStatus) {
+                            case 'AVAILABLE':
+                                statusClass = 'available';
+                                displayStatus = 'Available';
+                                isClickable = true;
+                                break;
+                            case 'OCCUPIED':
+                                statusClass = 'occupied';
+                                displayStatus = 'Occupied';
+                                isClickable = false;
+                                break;
+                            case 'RESERVED':
+                                statusClass = 'reserved';
+                                displayStatus = 'Reserved';
+                                isClickable = false;
+                                break;
+                            case 'BLOCKED':
+                                statusClass = 'blocked';
+                                displayStatus = 'Blocked';
+                                isClickable = false;
+                                break;
+                            default:
+                                statusClass = 'available';
+                                isClickable = true;
+                        }
+                    }
+                    
+                    slotDiv.className = `parking-slot slot-${sectionClass} slot-${statusClass}`;
+                    slotDiv.setAttribute('data-slot-id', slot.id);
+                    slotDiv.setAttribute('title', `${slot.slotNumber} - ${displayStatus}`);
+                    
+                    // Add vehicle icon for occupied and reserved slots, otherwise just show number
+                    if (statusClass === 'occupied' || statusClass === 'reserved') {
+                        slotDiv.innerHTML = `<i class="fas fa-car slot-icon"></i>`;
+                    } else {
+                        slotDiv.textContent = slot.columnNumber;
+                    }
+                    
+                    if (isClickable) {
+                        slotDiv.onclick = () => selectSlot(slot);
+                    }
+                    
+                    // Status indicator removed for cleaner UI
+                    // const statusIndicator = document.createElement('div');
+                    // statusIndicator.className = `status-indicator status-${statusClass}`;
+                    // slotDiv.appendChild(statusIndicator);
+                    
+                    slotsContainer.appendChild(slotDiv);
+                });
+                
+                rowDiv.appendChild(slotsContainer);
+                container.appendChild(rowDiv);
+            });
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            if (!window.currentSlots || !Array.isArray(window.currentSlots)) return;
+            
+            const stats = {
+                total: window.currentSlots.length,
+                available: window.currentSlots.filter(s => s.slotStatus === 'AVAILABLE').length,
+                occupied: window.currentSlots.filter(s => s.slotStatus === 'OCCUPIED').length,
+                reserved: window.currentSlots.filter(s => s.slotStatus === 'RESERVED').length,
+                blocked: window.currentSlots.filter(s => s.isBlocked || s.slotStatus === 'BLOCKED').length
+            };
+            
+            // Update header stats
+            document.getElementById('totalSlots').textContent = stats.total;
+            document.getElementById('availableSlots').textContent = stats.available;
+            document.getElementById('vipSlots').textContent = 
+                window.currentSlots.filter(s => s.slotSection === 'VIP' && s.slotStatus === 'AVAILABLE').length;
+            document.getElementById('activeLots').textContent = currentLots.length;
+            
+            // Update section stats
+            const vipStats = window.currentSlots.filter(s => s.slotSection === 'VIP');
+            const blockAStats = window.currentSlots.filter(s => s.slotSection === 'BLOCK_A');
+            const blockBStats = window.currentSlots.filter(s => s.slotSection === 'BLOCK_B');
+            
+            // Update VIP section
+            const vipAvailable = vipStats.filter(s => s.slotStatus === 'AVAILABLE').length;
+            const vipOccupied = vipStats.length - vipAvailable;
+            document.getElementById('vipAvailable').textContent = `${vipAvailable} Available`;
+            document.getElementById('vipOccupied').textContent = `${vipOccupied} Occupied`;
+            
+            // Update Block A section
+            const aAvailable = blockAStats.filter(s => s.slotStatus === 'AVAILABLE').length;
+            const aOccupied = blockAStats.length - aAvailable;
+            document.getElementById('blockAAvailable').textContent = `${aAvailable} Available`;
+            document.getElementById('blockAOccupied').textContent = `${aOccupied} Occupied`;
+            
+            // Update Block B section
+            const bAvailable = blockBStats.filter(s => s.slotStatus === 'AVAILABLE').length;
+            const bOccupied = blockBStats.length - bAvailable;
+            document.getElementById('blockBAvailable').textContent = `${bAvailable} Available`;
+            document.getElementById('blockBOccupied').textContent = `${bOccupied} Occupied`;
+        }
+
+        // Load user vehicles
+        async function loadUserVehicles() {
+            try {
+                const response = await fetch('/api/client/reservations/vehicles');
+                if (response.ok) {
+                    userVehicles = await response.json();
+                    console.log('Loaded user vehicles:', userVehicles.length);
+                } else {
+                    console.error('Failed to load user vehicles:', response.status);
+                    showAlert('Unable to load your vehicles. Please refresh the page.', 'warning');
+                }
+            } catch (error) {
+                console.error('Error loading user vehicles:', error);
+                showAlert('Error loading vehicles. Some features may not work properly.', 'warning');
+            }
+        }
+
+        // Slot selection
+        function selectSlot(slot) {
+            console.log('Slot selected:', slot);
+            
+            if (slot.slotStatus === 'AVAILABLE') {
+                selectedSlot = slot;
+                showSlotReservationModal(slot);
+            } else {
+                showAlert(`Slot ${slot.slotNumber} is currently ${slot.slotStatus.toLowerCase()}`, 'warning');
+            }
+        }
+
+        // Show slot reservation modal
+        async function showSlotReservationModal(slot) {
+            try {
+                const response = await fetch(`/api/client/reservations/slots/${slot.id}/info`);
+                if (!response.ok) throw new Error('Failed to get slot details');
+                const slotDetails = await response.json();
+                
+                const modalHtml = `
+                    <div class="modal fade" id="reservationModal" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-md">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">
+                                        <i class="fas fa-parking me-2"></i>Reserve Slot ${slot.slotNumber}
+                                    </h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="text-center mb-4">
+                                        <div class="slot-preview">
+                                            <i class="fas fa-car fa-3x text-primary mb-3"></i>
+                                            <h4>${slot.slotNumber}</h4>
+                                            <span class="badge ${slot.slotSection === 'VIP' ? 'bg-warning' : 'bg-info'}">${slot.slotSection}</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row mb-4">
+                                        <div class="col-md-6">
+                                            <div class="d-flex align-items-center mb-3">
+                                                <i class="fas fa-map-marker-alt text-primary me-3"></i>
+                                                <div>
+                                                    <small class="text-muted">Location</small>
+                                                    <div>${slotDetails.location || 'N/A'}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="d-flex align-items-center mb-3">
+                                                <i class="fas fa-layer-group text-primary me-3"></i>
+                                                <div>
+                                                    <small class="text-muted">Floor</small>
+                                                    <div>${slotDetails.floor || 'Ground'}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row mb-4">
+                                        <div class="col-md-6">
+                                            <div class="d-flex align-items-center mb-3">
+                                                <i class="fas fa-car text-primary me-3"></i>
+                                                <div>
+                                                    <small class="text-muted">Slot Type</small>
+                                                    <div>${slot.slotType}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="d-flex align-items-center mb-3">
+                                                <i class="fas fa-money-bill-wave text-success me-3"></i>
+                                                <div>
+                                                    <small class="text-muted">Hourly Rate</small>
+                                                    <div class="fw-bold text-success">LKR ${slot.hourlyRate || slotDetails.hourlyRate || '0.00'}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    ${slot.slotSection === 'VIP' ? '<div class="alert alert-warning"><i class="fas fa-crown me-2"></i>VIP Section - Premium parking with enhanced features</div>' : ''}
+                                    
+                                    <div class="d-grid">
+                                        <button class="btn btn-primary btn-lg" onclick="proceedToReservation(${slot.id})">
+                                            <i class="fas fa-arrow-right me-2"></i>Continue to Booking
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                // Remove existing modal if any
+                const existingModal = document.getElementById('reservationModal');
+                if (existingModal) {
+                    existingModal.remove();
+                }
+
+                // Add modal to body
+                document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+                // Show modal
+                const modal = new bootstrap.Modal(document.getElementById('reservationModal'));
+                modal.show();
+                
+            } catch (error) {
+                console.error('Error showing slot modal:', error);
+                showAlert('Failed to load slot details. Please try again.', 'error');
+            }
+        }
+
+        function proceedToReservation(slotId) {
+            sessionStorage.setItem('selectedSlotId', slotId);
+            
+            const modal = bootstrap.Modal.getInstance(document.getElementById('reservationModal'));
+            if (modal) {
+                modal.hide();
+            }
+            
+            window.location.href = '/client/new-reservation';
+        }
+
+        // Utility functions
+        function clearSlotDisplay() {
+            const message = '<div class="text-center text-muted p-4">Select a parking lot to view slots</div>';
+            document.getElementById('vipSlotsGrid').innerHTML = message;
+            document.getElementById('blockASlotsGrid').innerHTML = message;
+            document.getElementById('blockBSlotsGrid').innerHTML = message;
+        }
+
+        function showNoLotsMessage() {
+            clearSlotDisplay();
+            showErrorMessage('No active parking lots available.');
+        }
+
+        function showErrorMessage(message) {
+            const containers = ['vipSlotsGrid', 'blockASlotsGrid', 'blockBSlotsGrid'];
+            containers.forEach(id => {
+                document.getElementById(id).innerHTML = `<div class="text-center text-danger p-4"><i class="fas fa-exclamation-circle me-2"></i>${message}</div>`;
+            });
+        }
+
+        function refreshSlots() {
+            if (selectedLotId) {
+                loadSlotsForLot(selectedLotId);
+            } else {
+                loadParkingLots();
+            }
+        }
+
+        function quickReserve() {
+            if (!selectedLotId) {
+                showAlert('Please select a parking lot first.', 'warning');
+                return;
+            }
+            
+            if (!window.currentSlots || window.currentSlots.length === 0) {
+                showAlert('No slots available. Please refresh the page.', 'warning');
+                return;
+            }
+            
+            const availableSlots = window.currentSlots.filter(s => s.slotStatus === 'AVAILABLE');
+            if (availableSlots.length === 0) {
+                showAlert('No available slots in the selected lot.', 'warning');
+                return;
+            }
+            
+            const regularSlots = availableSlots.filter(s => s.slotSection !== 'VIP');
+            const bestSlot = regularSlots.length > 0 ? regularSlots[0] : availableSlots[0];
+            
+            selectSlot(bestSlot);
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.top = '100px';
+            alertDiv.style.right = '20px';
+            alertDiv.style.zIndex = '9999';
+            alertDiv.style.maxWidth = '400px';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.parentNode.removeChild(alertDiv);
+                }
+            }, 5000);
+        }
+    </script>
+
+    <!-- Include Chatbot Widget -->
+    <th:block th:replace="~{client/fragments/chatbot :: chatbot}"></th:block>
+    
+    <!-- Chatbot Script -->
+    <script th:src="@{/js/chatbot.js}"></script>
+</body>
+</html>

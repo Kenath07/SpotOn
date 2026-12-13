@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Reservation - SpotOn</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Include reusable styles -->
+    <th:block th:replace="~{client/fragments/styles :: navbar-styles}"></th:block>
+    <th:block th:replace="~{client/fragments/footer :: footer-styles}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/new-reservation.css}">
+    <link rel="stylesheet" th:href="@{/css/chatbot.css}">
+
+</head>
+<body>
+    <!-- Include Reusable Navigation Bar -->
+    <th:block th:replace="~{client/fragments/navbar :: navbar(activePage='reservations')}"></th:block>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            <div class="reservation-container">
+                <!-- Progress Steps -->
+                <div class="progress-steps">
+                    <div class="step completed">
+                        <div class="step-number">1</div>
+                        <span>Select Slot</span>
+                    </div>
+                    <div class="step active">
+                        <div class="step-number">2</div>
+                        <span>Enter Details</span>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <span>Confirm & Pay</span>
+                    </div>
+                </div>
+
+                <!-- Slot Summary Card -->
+                <div class="reservation-card">
+                    <div class="slot-summary" id="slotSummary">
+                        <div class="row align-items-center">
+                            <div class="col-md-2 text-center">
+                                <i class="fas fa-car fa-3x text-primary"></i>
+                            </div>
+                            <div class="col-md-10">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <strong>Slot:</strong> <span id="slotNumber">-</span><br>
+                                        <small class="text-muted" id="slotType">-</small>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <strong>Location:</strong> <span id="slotLocation">-</span><br>
+                                        <small class="text-muted">Floor: <span id="slotFloor">-</span></small>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <strong>Hourly Rate:</strong><br>
+                                        <span class="text-success fw-bold" id="hourlyRate">LKR 0.00</span>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <span class="badge bg-info" id="slotSection">-</span>
+                                        <div id="vipBadge" class="mt-1" style="display: none;">
+                                            <span class="badge bg-warning"><i class="fas fa-crown me-1"></i>VIP</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reservation Form -->
+                <div class="reservation-card">
+                    <form id="reservationForm">
+                        <!-- Vehicle Selection -->
+                        <div class="form-section">
+                            <h5><i class="fas fa-car me-2"></i>Select Your Vehicle</h5>
+                            <div id="vehiclesList">
+                                <div class="text-center">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading vehicles...</span>
+                                    </div>
+                                    <p class="mt-2">Loading your vehicles...</p>
+                                </div>
+                            </div>
+                            <div class="text-end mt-2">
+                                <a href="/client/vehicles" class="btn btn-outline-secondary btn-sm">
+                                    <i class="fas fa-plus me-1"></i>Add New Vehicle
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Time Selection -->
+                        <div class="form-section">
+                            <h5><i class="fas fa-clock me-2"></i>Parking Duration</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label for="startTime" class="form-label">Start Time</label>
+                                    <input type="datetime-local" class="form-control" id="startTime" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="endTime" class="form-label">End Time</label>
+                                    <input type="datetime-local" class="form-control" id="endTime" required>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <small class="text-muted">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Minimum booking duration is 1 hour. Maximum is 24 hours.
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Additional Notes -->
+                        <div class="form-section">
+                            <h5><i class="fas fa-sticky-note me-2"></i>Additional Notes (Optional)</h5>
+                            <textarea class="form-control" id="notes" rows="3" 
+                                placeholder="Any special requirements or notes for your reservation..."></textarea>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Cost Summary -->
+                <div class="reservation-card">
+                    <div class="summary-section">
+                        <h5><i class="fas fa-calculator me-2"></i>Cost Summary</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-2">
+                                    <strong>Duration:</strong> <span id="durationDisplay">0 hours</span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Hourly Rate:</strong> <span id="rateDisplay">LKR 0.00</span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Base Cost:</strong> <span id="baseCost">LKR 0.00</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-2">
+                                    <strong>Service Fee:</strong> <span id="serviceFee">LKR 25.00</span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Discounts:</strong> <span id="discounts" class="text-success">-LKR 0.00</span>
+                                </div>
+                                <div class="cost-breakdown">
+                                    <div class="total-cost">
+                                        <strong>Total Cost: <span id="totalCost">LKR 0.00</span></strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="reservation-card">
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-outline-secondary" onclick="goBack()">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                        </button>
+                        <button type="button" class="btn btn-primary" id="proceedBtn" onclick="confirmBooking()" disabled>
+                            <i class="fas fa-check me-2"></i>Confirm Booking
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Modal -->
+    <div class="modal fade" id="loadingModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: var(--border-radius-lg); border: none;">
+                <div class="modal-body text-center" style="padding: 3rem 2rem;">
+                    <div style="width: 80px; height: 80px; background: rgba(37, 99, 235, 0.1); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                    <h5 style="color: var(--gray-900); font-weight: 700; margin-bottom: 0.5rem;">Processing your reservation...</h5>
+                    <p class="text-muted">Please wait while we prepare your booking details.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let selectedSlotId = null;
+        let selectedVehicleId = null;
+        let slotDetails = null;
+        let vehicles = [];
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            selectedSlotId = sessionStorage.getItem('selectedSlotId');
+            
+            if (!selectedSlotId) {
+                showAlert('No slot selected. Redirecting to dashboard...', 'error');
+                setTimeout(() => {
+                    window.location.href = '/dashboard';
+                }, 2000);
+                return;
+            }
+
+            // Debug session state
+            debugSessionState();
+            
+            loadSlotDetails();
+            loadUserVehicles();
+            setupTimeInputs();
+            setupEventListeners();
+            blockSelectedSlot();
+        });
+
+        async function debugSessionState() {
+            try {
+                const response = await fetch('/api/client/reservations/debug/session');
+                if (response.ok) {
+                    const sessionInfo = await response.json();
+                    console.log('Session Debug Info:', sessionInfo);
+                } else {
+                    console.warn('Failed to get session debug info');
+                }
+            } catch (error) {
+                console.error('Error getting session debug info:', error);
+            }
+        }
+
+        async function loadSlotDetails() {
+            try {
+                const response = await fetch(`/api/client/reservations/slots/${selectedSlotId}/info`);
+                if (!response.ok) throw new Error('Failed to load slot details');
+                
+                slotDetails = await response.json();
+                displaySlotSummary(slotDetails);
+                
+            } catch (error) {
+                console.error('Error loading slot details:', error);
+                showAlert('Failed to load slot information. Please try again.', 'error');
+            }
+        }
+
+        function displaySlotSummary(slot) {
+            document.getElementById('slotNumber').textContent = slot.slotNumber || '-';
+            document.getElementById('slotType').textContent = slot.slotType || '-';
+            document.getElementById('slotLocation').textContent = slot.location || slot.lotLocation || '-';
+            document.getElementById('slotFloor').textContent = slot.floor || slot.lotFloor || 'Ground';
+            document.getElementById('hourlyRate').textContent = `LKR ${slot.hourlyRate || '0.00'}`;
+            document.getElementById('slotSection').textContent = slot.slotSectionDisplay || slot.slotSection || '-';
+            document.getElementById('rateDisplay').textContent = `LKR ${slot.hourlyRate || '0.00'}`;
+            
+            if (slot.isVip) {
+                document.getElementById('vipBadge').style.display = 'block';
+            }
+        }
+
+        async function loadUserVehicles() {
+            try {
+                const response = await fetch('/client/vehicles/api');
+                if (!response.ok) throw new Error('Failed to load vehicles');
+                
+                vehicles = await response.json();
+                displayVehicles(vehicles);
+                
+            } catch (error) {
+                console.error('Error loading vehicles:', error);
+                document.getElementById('vehiclesList').innerHTML = `
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Failed to load your vehicles. Please refresh the page or 
+                        <a href="/client/vehicles" class="alert-link">add a vehicle first</a>.
+                    </div>
+                `;
+            }
+        }
+
+        function displayVehicles(vehicleList) {
+            const container = document.getElementById('vehiclesList');
+            
+            if (vehicleList.length === 0) {
+                container.innerHTML = `
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        No vehicles found. Please <a href="/client/vehicles" class="alert-link">add a vehicle</a> to continue.
+                    </div>
+                `;
+                return;
+            }
+
+            const vehiclesHtml = vehicleList.map(vehicle => `
+                <div class="vehicle-card" onclick="selectVehicle(${vehicle.id}, this)">
+                    <div class="row align-items-center">
+                        <div class="col-md-2 text-center">
+                            <i class="fas fa-${getVehicleIcon(vehicle.vehicleType)} fa-2x text-primary"></i>
+                        </div>
+                        <div class="col-md-10">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <strong>${vehicle.brand || 'Unknown'} ${vehicle.model || ''}</strong><br>
+                                    <small class="text-muted">${vehicle.yearManufactured || vehicle.year || ''} • ${vehicle.vehicleTypeDisplayName || vehicle.vehicleType}</small>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>License:</strong> ${vehicle.licensePlate}<br>
+                                    <small class="text-muted">Color: ${vehicle.color}</small>
+                                </div>
+                                <div class="col-md-4">
+                                    <span class="badge bg-primary">${vehicle.vehicleTypeDisplayName || vehicle.vehicleType}</span>
+                                    <div class="mt-1">
+                                        <i class="fas fa-check-circle text-success me-1"></i>
+                                        <small class="text-success">Verified</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = vehiclesHtml;
+        }
+
+        function getVehicleIcon(type) {
+            const icons = {
+                'CAR': 'car',
+                'BIKE': 'motorcycle',
+                'VAN': 'shuttle-van',
+                'JEEP': 'truck'
+            };
+            return icons[type] || 'car';
+        }
+
+        function selectVehicle(vehicleId, element) {
+            // Remove previous selections
+            document.querySelectorAll('.vehicle-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Select this vehicle
+            element.classList.add('selected');
+            selectedVehicleId = vehicleId;
+            
+            validateForm();
+        }
+
+        function setupTimeInputs() {
+            const startTimeInput = document.getElementById('startTime');
+            const endTimeInput = document.getElementById('endTime');
+            
+            // Set minimum start time to current time (blocks all past dates and times)
+            const now = new Date();
+            const minDateTime = new Date(now.getTime() + 30 * 60000); // 30 minutes from now
+            const minDateTimeString = minDateTime.toISOString().slice(0, 16);
+            
+            // Set min attribute to block past dates in the picker
+            startTimeInput.setAttribute('min', minDateTimeString);
+            endTimeInput.setAttribute('min', minDateTimeString);
+            
+            // Set default start time
+            startTimeInput.value = minDateTimeString;
+            
+            // Set default end time (1 hour later)
+            const defaultEndTime = new Date(minDateTime.getTime() + 60 * 60000);
+            endTimeInput.value = defaultEndTime.toISOString().slice(0, 16);
+            
+            updateCostCalculation();
+        }
+
+        function setupEventListeners() {
+            const startTimeInput = document.getElementById('startTime');
+            const endTimeInput = document.getElementById('endTime');
+            
+            startTimeInput.addEventListener('change', function() {
+                // Update minimum end time
+                const startTime = new Date(this.value);
+                const minEndTime = new Date(startTime.getTime() + 60 * 60000); // 1 hour minimum
+                endTimeInput.min = minEndTime.toISOString().slice(0, 16);
+                
+                // If current end time is before minimum, update it
+                if (new Date(endTimeInput.value) < minEndTime) {
+                    endTimeInput.value = minEndTime.toISOString().slice(0, 16);
+                }
+                
+                updateCostCalculation();
+                validateForm();
+            });
+            
+            endTimeInput.addEventListener('change', function() {
+                updateCostCalculation();
+                validateForm();
+            });
+        }
+
+        function updateCostCalculation() {
+            const startTime = new Date(document.getElementById('startTime').value);
+            const endTime = new Date(document.getElementById('endTime').value);
+            
+            if (isNaN(startTime.getTime()) || isNaN(endTime.getTime())) {
+                return;
+            }
+            
+            const durationMs = endTime.getTime() - startTime.getTime();
+            const durationHours = Math.ceil(durationMs / (1000 * 60 * 60));
+            
+            if (durationHours <= 0) {
+                return;
+            }
+            
+            const hourlyRate = parseFloat(slotDetails?.hourlyRate || 0);
+            const baseCost = durationHours * hourlyRate;
+            const serviceFee = 25.00;
+            const discounts = 0.00;
+            const totalCost = baseCost + serviceFee - discounts;
+            
+            // Update display
+            document.getElementById('durationDisplay').textContent = `${durationHours} hour${durationHours > 1 ? 's' : ''}`;
+            document.getElementById('baseCost').textContent = `LKR ${baseCost.toFixed(2)}`;
+            document.getElementById('serviceFee').textContent = `LKR ${serviceFee.toFixed(2)}`;
+            document.getElementById('discounts').textContent = `-LKR ${discounts.toFixed(2)}`;
+            document.getElementById('totalCost').textContent = `LKR ${totalCost.toFixed(2)}`;
+        }
+
+        function validateForm() {
+            const hasVehicle = selectedVehicleId !== null;
+            const hasValidTimes = document.getElementById('startTime').value && 
+                                 document.getElementById('endTime').value;
+            
+            const proceedBtn = document.getElementById('proceedBtn');
+            proceedBtn.disabled = !(hasVehicle && hasValidTimes);
+        }
+
+        async function blockSelectedSlot() {
+            if (!selectedSlotId) return;
+            
+            try {
+                const response = await fetch(`/api/client/reservations/slots/${selectedSlotId}/block`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    console.log('Slot blocked temporarily for 5 minutes');
+                } else {
+                    console.warn('Could not block slot temporarily');
+                }
+            } catch (error) {
+                console.error('Error blocking slot:', error);
+            }
+        }
+
+        function goBack() {
+            sessionStorage.removeItem('selectedSlotId');
+            window.location.href = '/dashboard';
+        }
+
+        async function confirmBooking() {
+            if (!selectedVehicleId || !selectedSlotId) {
+                showAlert('Please select a vehicle and ensure all fields are filled.', 'warning');
+                return;
+            }
+
+            const startTime = document.getElementById('startTime').value;
+            const endTime = document.getElementById('endTime').value;
+            const notes = document.getElementById('notes').value;
+
+            if (!startTime || !endTime) {
+                showAlert('Please select valid start and end times.', 'warning');
+                return;
+            }
+            
+            // Validate that start time is not in the past
+            const selectedStartTime = new Date(startTime);
+            const now = new Date();
+            if (selectedStartTime < now) {
+                showAlert('Cannot book a reservation for a past date or time. Please select a future time.', 'error');
+                return;
+            }
+            
+            // Validate end time is after start time
+            const selectedEndTime = new Date(endTime);
+            if (selectedEndTime <= selectedStartTime) {
+                showAlert('End time must be after start time.', 'error');
+                return;
+            }
+
+            // Show loading modal
+            const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+            loadingModal.show();
+
+            try {
+                const reservationData = {
+                    parkingSlotId: parseInt(selectedSlotId),
+                    vehicleId: parseInt(selectedVehicleId),
+                    startTime: startTime,
+                    endTime: endTime,
+                    notes: notes || null
+                };
+
+                const response = await fetch('/api/client/reservations', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(reservationData)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || 'Failed to create reservation');
+                }
+
+                const reservation = await response.json();
+                
+                // Hide loading modal
+                loadingModal.hide();
+                
+                // Show payment choice modal
+                showPaymentChoiceModal(reservation);
+
+            } catch (error) {
+                console.error('Error creating reservation:', error);
+                loadingModal.hide();
+                showAlert(error.message || 'Failed to create reservation. Please try again.', 'error');
+            }
+        }
+
+        function showPaymentChoiceModal(reservation) {
+            const startTime = new Date(document.getElementById('startTime').value);
+            const endTime = new Date(document.getElementById('endTime').value);
+            const durationMs = endTime.getTime() - startTime.getTime();
+            const durationHours = Math.ceil(durationMs / (1000 * 60 * 60));
+            const totalCost = document.getElementById('totalCost').textContent;
+            
+            const modalHtml = `
+                <div class="modal fade" id="paymentChoiceModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                        <div class="modal-content" style="border-radius: var(--border-radius-lg); border: none; overflow: hidden;">
+                            <div class="modal-header" style="background: linear-gradient(135deg, var(--success-color), #059669); color: white; border: none; padding: 2rem;">
+                                <h5 class="modal-title" style="font-size: 1.5rem; font-weight: 700;">
+                                    <i class="fas fa-check-circle me-2"></i>Booking Confirmed!
+                                </h5>
+                            </div>
+                            <div class="modal-body" style="padding: 2.5rem 2rem;">
+                                <div class="text-center mb-4">
+                                    <div style="width: 80px; height: 80px; background: rgba(16, 185, 129, 0.1); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                                        <i class="fas fa-parking" style="font-size: 2.5rem; color: var(--success-color);"></i>
+                                    </div>
+                                    <h4 style="color: var(--gray-900); font-weight: 700; margin-bottom: 0.5rem;">Your reservation has been confirmed!</h4>
+                                    <p class="text-muted">Reservation ID: <strong style="color: var(--primary-color);">#${reservation.id || reservation.reservation?.id}</strong></p>
+                                </div>
+                                
+                                <div class="card" style="border: 1px solid var(--gray-200); border-radius: var(--border-radius); background: var(--gray-50); margin-bottom: 1.5rem;">
+                                    <div class="card-body" style="padding: 1.5rem;">
+                                        <h6 style="color: var(--gray-900); font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center;">
+                                            <i class="fas fa-info-circle me-2" style="color: var(--primary-color);"></i>
+                                            Booking Details
+                                        </h6>
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <div style="display: flex; align-items: start; gap: 0.75rem;">
+                                                    <i class="fas fa-parking" style="color: var(--primary-color); margin-top: 4px;"></i>
+                                                    <div>
+                                                        <small class="text-muted d-block" style="font-size: 0.75rem;">Parking Slot</small>
+                                                        <strong style="color: var(--gray-900);">${slotDetails?.slotNumber || 'N/A'}</strong>
+                                                        ${slotDetails?.isVip ? '<span class="badge bg-warning ms-2"><i class="fas fa-crown"></i> VIP</span>' : ''}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <div style="display: flex; align-items: start; gap: 0.75rem;">
+                                                    <i class="fas fa-map-marker-alt" style="color: var(--primary-color); margin-top: 4px;"></i>
+                                                    <div>
+                                                        <small class="text-muted d-block" style="font-size: 0.75rem;">Location</small>
+                                                        <strong style="color: var(--gray-900);">${slotDetails?.location || slotDetails?.lotLocation || 'N/A'}</strong>
+                                                        <small class="text-muted d-block">Floor: ${slotDetails?.floor || slotDetails?.lotFloor || 'Ground'}</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <div style="display: flex; align-items: start; gap: 0.75rem;">
+                                                    <i class="fas fa-clock" style="color: var(--primary-color); margin-top: 4px;"></i>
+                                                    <div>
+                                                        <small class="text-muted d-block" style="font-size: 0.75rem;">Duration</small>
+                                                        <strong style="color: var(--gray-900);">${durationHours} hour${durationHours > 1 ? 's' : ''}</strong>
+                                                        <small class="text-muted d-block">${startTime.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })} - ${endTime.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <div style="display: flex; align-items: start; gap: 0.75rem;">
+                                                    <i class="fas fa-money-bill-wave" style="color: var(--success-color); margin-top: 4px;"></i>
+                                                    <div>
+                                                        <small class="text-muted d-block" style="font-size: 0.75rem;">Total Amount</small>
+                                                        <strong style="color: var(--success-color); font-size: 1.25rem;">${totalCost}</strong>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="alert alert-info" style="background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.2); border-radius: var(--border-radius); padding: 1rem; margin-bottom: 1.5rem;">
+                                    <i class="fas fa-info-circle me-2" style="color: var(--info-color);"></i>
+                                    <span style="color: var(--gray-800);">Please complete the payment when you arrive at the parking lot.</span>
+                                </div>
+                                
+                                <div class="d-grid">
+                                    <button class="btn btn-primary btn-lg" onclick="viewReservations()" 
+                                            style="padding: 1rem; border-radius: var(--border-radius); font-weight: 600; box-shadow: var(--shadow-md);">
+                                        <i class="fas fa-list me-2"></i>View My Reservations
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Remove existing modal if any
+            const existingModal = document.getElementById('paymentChoiceModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+            
+            // Add modal to body
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('paymentChoiceModal'));
+            modal.show();
+        }
+
+        function viewReservations() {
+            // Clear session storage
+            sessionStorage.removeItem('selectedSlotId');
+            
+            // Redirect to reservations page
+            window.location.href = '/client/reservations';
+        }
+
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type === 'error' ? 'danger' : type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+    </script>
+    
+    <!-- Include Reusable Footer -->
+    <th:block th:replace="~{client/fragments/footer :: footer}"></th:block>
+
+    <!-- Include Chatbot Widget -->
+    <th:block th:replace="~{client/fragments/chatbot :: chatbot}"></th:block>
+    
+    <!-- Chatbot Script -->
+    <script th:src="@{/js/chatbot.js}"></script>
+</body>
+</html>

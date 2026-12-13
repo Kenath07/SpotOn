@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - Cash Payment History</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #6c757d;
+            --secondary-color: #495057;
+            --accent-color: #198754;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --light-bg: #f8f9fa;
+            --white: #ffffff;
+            --border-color: #e9ecef;
+            --text-muted: #6c757d;
+            --shadow-light: 0 2px 4px rgba(0,0,0,0.04);
+            --shadow-medium: 0 4px 8px rgba(0,0,0,0.08);
+        }
+
+        body {
+            overflow-x: hidden;
+            background-color: var(--light-bg);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            background: var(--white);
+            position: fixed;
+            top: 0; left: 0;
+            width: 260px;
+            z-index: 1000;
+            border-right: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+        }
+
+        .sidebar .nav-link {
+            color: var(--secondary-color);
+            margin: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            padding: 12px 16px;
+            font-weight: 500;
+        }
+
+        .sidebar .nav-link:hover {
+            color: var(--accent-color);
+            background-color: rgba(25,135,84,0.05);
+        }
+
+        .sidebar .nav-link.active {
+            color: var(--accent-color);
+            background-color: rgba(25,135,84,0.1);
+            font-weight: 600;
+        }
+
+        .admin-header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+
+        .card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+        }
+
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+
+        .sidebar-brand h4 {
+            color: var(--secondary-color);
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+
+        .sidebar hr {
+            border-color: var(--border-color);
+            margin: 16px 8px;
+        }
+
+        .badge-completed { background-color: var(--success-color); }
+        .badge-cash { background-color: var(--accent-color); }
+
+        .btn-revert {
+            background: transparent;
+            color: var(--danger-color);
+            border: 1px solid var(--danger-color);
+            border-radius: 8px;
+            padding: 6px 14px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-revert:hover {
+            background: var(--danger-color);
+            color: var(--white);
+        }
+
+        .table th {
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .payment-amount {
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+
+        .stat-mini {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px 20px;
+            text-align: center;
+        }
+
+        .stat-mini .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+        }
+
+        .stat-mini .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 100%; position: relative; height: auto; }
+            .main-content { margin-left: 0; width: 100%; }
+        }
+
+        .animate-fade-in {
+            animation: fadeInUp 0.4s ease;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Fixed Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-brand">
+                    <h4>
+                        <i class="fas fa-money-bill-wave me-2" style="color: var(--accent-color);"></i>
+                        Cash Collection
+                    </h4>
+                </div>
+                <nav class="nav flex-column px-3">
+                    <a class="nav-link" href="/admin/cash-collection/dashboard">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="/admin/cash-collection/pending">
+                        <i class="fas fa-clock me-2"></i> Pending Payments
+                    </a>
+                    <a class="nav-link active" href="/admin/cash-collection/history">
+                        <i class="fas fa-history me-2"></i> Cash History
+                    </a>
+                    <hr>
+                    <a class="nav-link" href="/admin/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Header -->
+                <div class="admin-header p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0" style="color: var(--secondary-color); font-weight: 600;">
+                            <i class="fas fa-history me-2" style="color: var(--accent-color);"></i>
+                            Cash Payment History
+                        </h3>
+                        <a href="/admin/cash-collection/pending" class="btn btn-warning">
+                            <i class="fas fa-clock me-1"></i> View Pending
+                        </a>
+                    </div>
+                </div>
+
+                <div class="container-fluid">
+                    <!-- Flash Messages -->
+                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show animate-fade-in" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <span th:text="${successMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show animate-fade-in" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <span th:text="${errorMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <!-- Summary Stats -->
+                    <div class="row mb-4 animate-fade-in">
+                        <div class="col-md-4 mb-3">
+                            <div class="stat-mini">
+                                <div class="stat-value text-success">LKR <span th:text="${todaysCashRevenue ?: 0}">0</span></div>
+                                <div class="stat-label">Today's Cash</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="stat-mini">
+                                <div class="stat-value" th:text="${todaysCashCount ?: 0}">0</div>
+                                <div class="stat-label">Collections Today</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="stat-mini">
+                                <div class="stat-value" style="color: #6f42c1;">LKR <span th:text="${totalCashRevenue ?: 0}">0</span></div>
+                                <div class="stat-label">Total Cash Revenue</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cash Payments Table -->
+                    <div class="card animate-fade-in">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="mb-0">
+                                <i class="fas fa-money-bill-wave text-success me-2"></i>
+                                All Cash Payments
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div th:if="${cashPayments == null || cashPayments.isEmpty()}" class="text-center py-5 text-muted">
+                                <i class="fas fa-inbox fa-3x mb-3"></i>
+                                <h5>No Cash Payments Yet</h5>
+                                <p>Cash payment records will appear here once you start collecting.</p>
+                                <a href="/admin/cash-collection/pending" class="btn btn-warning mt-2">
+                                    <i class="fas fa-clock me-1"></i> Go to Pending Payments
+                                </a>
+                            </div>
+                            <div th:if="${cashPayments != null && !cashPayments.isEmpty()}" class="table-responsive">
+                                <table class="table table-hover mb-0 align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Payment Code</th>
+                                            <th>Booking ID</th>
+                                            <th>Customer</th>
+                                            <th>Amount</th>
+                                            <th>Collected At</th>
+                                            <th>Collected By</th>
+                                            <th>Status</th>
+                                            <th class="text-center">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="payment, stat : ${cashPayments}">
+                                            <td>
+                                                <span class="text-muted" th:text="${stat.index + 1}">1</span>
+                                            </td>
+                                            <td>
+                                                <span class="fw-bold" th:text="${payment.paymentCode}">PAY-001</span>
+                                            </td>
+                                            <td>
+                                                <span class="fw-bold text-primary" th:text="${payment.reservation?.reservationCode} ?: 'N/A'">RES-001</span>
+                                            </td>
+                                            <td>
+                                                <div th:text="${payment.user?.fullName} ?: 'Unknown'">John Doe</div>
+                                                <small class="text-muted" th:text="${payment.user?.email} ?: ''">john@example.com</small>
+                                            </td>
+                                            <td>
+                                                <span class="payment-amount" th:text="'LKR ' + ${payment.finalAmount}">LKR 500.00</span>
+                                            </td>
+                                            <td>
+                                                <span th:if="${payment.paymentProcessedAt != null}"
+                                                      th:text="${#temporals.format(payment.paymentProcessedAt, 'MMM dd, yyyy hh:mm a')}">Jan 01, 2026 10:00 AM</span>
+                                                <span th:if="${payment.paymentProcessedAt == null}" class="text-muted">N/A</span>
+                                            </td>
+                                            <td>
+                                                <span th:if="${payment.paymentGatewayResponse != null && payment.paymentGatewayResponse.contains('admin:')}"
+                                                      th:text="${payment.paymentGatewayResponse.substring(payment.paymentGatewayResponse.indexOf('admin:') + 7)}"
+                                                      class="badge bg-secondary">cashm</span>
+                                                <span th:if="${payment.paymentGatewayResponse == null || !payment.paymentGatewayResponse.contains('admin:')}"
+                                                      class="text-muted">System</span>
+                                            </td>
+                                            <td>
+                                                <span class="badge badge-completed" th:if="${payment.paymentStatus.name() == 'COMPLETED'}">
+                                                    <i class="fas fa-check me-1"></i> Paid
+                                                </span>
+                                                <span class="badge bg-secondary" th:if="${payment.paymentStatus.name() != 'COMPLETED'}"
+                                                      th:text="${payment.paymentStatus?.displayName}">Status</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <form th:if="${payment.paymentStatus.name() == 'COMPLETED'}"
+                                                      th:action="@{'/admin/cash-collection/mark-unpaid/' + ${payment.id}}" method="post" style="display:inline;"
+                                                      onsubmit="return uiConfirmForm(this, 'Revert this payment to PENDING? The cash collection will be undone.', { title: 'Revert payment', okText: 'Revert', danger: true });">
+                                                    <button type="submit" class="btn-revert">
+                                                        <i class="fas fa-undo me-1"></i> Revert
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/ui-dialogs.js"></script>
+</body>
+</html>

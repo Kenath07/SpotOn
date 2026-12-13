@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - Feedback Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e293b;
+            --accent-color: #2563eb;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --light-bg: #f8fafc;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --text-muted: #64748b;
+            --shadow-light: 0 2px 4px rgba(0,0,0,0.04);
+            --shadow-medium: 0 4px 8px rgba(0,0,0,0.08);
+        }
+
+        body {
+            overflow-x: hidden;
+            background-color: var(--light-bg);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: var(--white);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            z-index: 1000;
+            border-right: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+        
+        .sidebar-brand h4 {
+            color: var(--secondary-color);
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+        
+        .sidebar .nav-link {
+            color: var(--secondary-color);
+            margin: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            padding: 12px 16px;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: var(--accent-color);
+            background-color: rgba(0,123,255,0.05);
+        }
+        
+        .sidebar .nav-link.active {
+            color: var(--accent-color);
+            background-color: rgba(0,123,255,0.1);
+            font-weight: 600;
+        }
+        
+        .sidebar hr {
+            border-color: var(--border-color);
+            margin: 16px 8px;
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+            overflow-x: hidden;
+        }
+        
+        .admin-header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            transition: all 0.2s ease;
+            background: var(--white);
+        }
+        
+        .card:hover {
+            box-shadow: var(--shadow-medium);
+            transform: translateY(-1px);
+        }
+        
+        .feedback-card {
+            border-radius: 10px;
+            box-shadow: var(--shadow-light);
+            transition: transform 0.2s ease;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            background: var(--white);
+            min-height: 140px;
+        }
+        
+        .feedback-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .rating-stars {
+            color: var(--warning-color);
+            font-size: 1.2em;
+        }
+        
+        .filter-card {
+            background: var(--white);
+            border-radius: 10px;
+        }
+        
+        .positive-feedback { border-left: 5px solid var(--success-color); }
+        .neutral-feedback { border-left: 5px solid var(--warning-color); }
+        .negative-feedback { border-left: 5px solid var(--danger-color); }
+        
+        /* PDF Dropdown Styles */
+        .pdf-dropdown .btn-pdf {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(220,53,69,0.3);
+        }
+        .pdf-dropdown .btn-pdf:hover {
+            background: linear-gradient(135deg, #c82333 0%, #bd2130 100%);
+            box-shadow: 0 4px 8px rgba(220,53,69,0.4);
+            transform: translateY(-1px);
+            color: white;
+        }
+        .pdf-dropdown .dropdown-menu {
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            border: 1px solid var(--border-color);
+            padding: 8px 0;
+        }
+        .pdf-dropdown .dropdown-item {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            transition: background-color 0.2s;
+        }
+        .pdf-dropdown .dropdown-item:hover {
+            background-color: rgba(220,53,69,0.08);
+        }
+        .pdf-dropdown .dropdown-header {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            padding: 8px 16px 4px;
+        }
+        .btn-pdf-sm {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            transition: all 0.2s ease;
+        }
+        .btn-pdf-sm:hover {
+            background: linear-gradient(135deg, #c82333 0%, #bd2130 100%);
+            color: white;
+            transform: translateY(-1px);
+        }
+        
+        /* Loading Overlay */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.85);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        .loading-overlay.show {
+            display: flex;
+        }
+        .loading-spinner {
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <div class="spinner-border text-danger" style="width: 3rem; height: 3rem;" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3 fw-bold text-danger">Generating PDF Report...</p>
+        </div>
+    </div>
+
+    <!-- Custom Date Range Modal -->
+    <div class="modal fade" id="customPdfDateModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 12px;">
+                <div class="modal-header" style="background: linear-gradient(135deg, #dc3545, #c82333); color: white; border-radius: 12px 12px 0 0;">
+                    <h5 class="modal-title"><i class="fas fa-calendar-check me-2"></i> Custom Date Range</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label for="pdfStartDate" class="form-label fw-bold">Start Date</label>
+                        <input type="date" class="form-control" id="pdfStartDate">
+                    </div>
+                    <div class="mb-3">
+                        <label for="pdfEndDate" class="form-label fw-bold">End Date</label>
+                        <input type="date" class="form-control" id="pdfEndDate">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" onclick="downloadCustomPdf()">
+                        <i class="fas fa-file-pdf me-1"></i> Generate PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Fixed Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-brand">
+                    <h4>
+                        <i class="fas fa-headset me-2 text-primary"></i>
+                        SpotOn Support
+                    </h4>
+                </div>
+                <nav class="nav flex-column px-3">
+                    <a class="nav-link" href="/admin/support-manager/dashboard">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="/admin/support-manager/inquiries">
+                        <i class="fas fa-question-circle me-2"></i> Inquiries
+                    </a>
+                    <a class="nav-link active" href="/admin/support-manager/feedback">
+                        <i class="fas fa-star me-2"></i> Feedback
+                    </a>
+                    <hr>
+                    <a class="nav-link" href="/admin/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content with margin -->
+            <div class="main-content">
+                <!-- Header -->
+                <div class="admin-header p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0" style="color: var(--secondary-color); font-weight: 600;">
+                            <i class="fas fa-star me-2" style="color: var(--warning-color);"></i>
+                            Feedback Management
+                        </h3>
+                        <div class="d-flex align-items-center gap-2">
+                            <!-- PDF Export Dropdown -->
+                            <div class="dropdown pdf-dropdown">
+                                <button class="btn btn-pdf dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-file-pdf me-1"></i> Export PDF
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><h6 class="dropdown-header"><i class="fas fa-calendar-day me-1"></i> Period Reports</h6></li>
+                                    <li><a class="dropdown-item" href="/admin/support-manager/feedback/pdf/daily" onclick="event.preventDefault(); downloadPdfViaIframe(this.href)">
+                                        <i class="fas fa-sun me-2 text-warning"></i> Today's Report</a></li>
+                                    <li><a class="dropdown-item" href="/admin/support-manager/feedback/pdf/weekly" onclick="event.preventDefault(); downloadPdfViaIframe(this.href)">
+                                        <i class="fas fa-calendar-week me-2 text-info"></i> This Week's Report</a></li>
+                                    <li><a class="dropdown-item" href="/admin/support-manager/feedback/pdf/monthly" onclick="event.preventDefault(); downloadPdfViaIframe(this.href)">
+                                        <i class="fas fa-calendar-alt me-2 text-primary"></i> This Month's Report</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><h6 class="dropdown-header"><i class="fas fa-sliders-h me-1"></i> Custom Export</h6></li>
+                                    <li><a class="dropdown-item" href="#" onclick="showCustomPdfDatePicker()">
+                                        <i class="fas fa-calendar-check me-2 text-success"></i> Custom Date Range</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="/admin/support-manager/feedback/pdf/all" onclick="event.preventDefault(); downloadPdfViaIframe(this.href)">
+                                        <i class="fas fa-database me-2 text-danger"></i> <strong>All Feedback</strong></a></li>
+                                </ul>
+                            </div>
+                            <span class="badge bg-primary me-2">
+                                Total: <span th:text="${feedbackList != null ? feedbackList.size() : 0}">0</span>
+                            </span>
+                            <span th:if="${feedbackStats != null}" class="badge bg-success">
+                                Avg Rating: <span th:text="${feedbackStats.averageRating != null ? #numbers.formatDecimal(feedbackStats.averageRating, 1, 1) : 'N/A'}">N/A</span>/5
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="container-fluid">
+                    <!-- Flash Messages -->
+                    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <span th:text="${error}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                <!-- Filters -->
+                <div class="card filter-card mb-4">
+                    <div class="card-body">
+                        <form th:action="@{/admin/support-manager/feedback}" method="get" class="row g-3">
+                            <div class="col-md-3">
+                                <label for="search" class="form-label">Search</label>
+                                <input type="text" class="form-control" id="search" name="search" 
+                                       th:value="${search}" placeholder="Search feedback...">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="category" class="form-label">Category</label>
+                                <select class="form-select" id="category" name="category">
+                                    <option value="">All Categories</option>
+                                    <option th:each="cat : ${categories}" 
+                                            th:value="${cat.name()}" 
+                                            th:text="${cat.displayName}"
+                                            th:selected="${selectedCategory == cat.name()}">Category</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="rating" class="form-label">Rating</label>
+                                <select class="form-select" id="rating" name="rating">
+                                    <option value="">All Ratings</option>
+                                    <option th:each="r : ${#numbers.sequence(1, 5)}" 
+                                            th:value="${r}" 
+                                            th:text="${r} + ' Star' + ${r == 1 ? '' : 's'}"
+                                            th:selected="${selectedRating != null and selectedRating == r}">Rating</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label>&nbsp;</label>
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-search me-1"></i> Filter
+                                    </button>
+                                    <a href="/admin/support-manager/feedback" class="btn btn-outline-secondary">
+                                        <i class="fas fa-times me-1"></i> Clear
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Feedback List -->
+                <div class="row">
+                    <div class="col-12">
+                        <div th:if="${feedbackList != null and !feedbackList.empty}" class="card">
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Parking Lot</th>
+                                                <th>User</th>
+                                                <th>Rating</th>
+                                                <th>Title</th>
+                                                <th>Comment</th>
+                                                <th>Category</th>
+                                                <th>Response</th>
+                                                <th>Date</th>
+                                                <th width="160" class="text-center">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr th:each="feedback : ${feedbackList}">
+                                                <td>
+                                                    <i class="fas fa-parking me-1 text-primary"></i>
+                                                    <span th:text="${feedback.parkingLotName}">Parking Lot</span>
+                                                    <br>
+                                                    <small class="text-muted" th:if="${feedback.slotNumber}">
+                                                        Slot <span th:text="${feedback.slotNumber}">A-01</span>
+                                                    </small>
+                                                </td>
+                                                <td>
+                                                    <strong th:text="${feedback.userName}">User Name</strong>
+                                                    <br>
+                                                    <small class="text-muted" th:text="${feedback.userEmail}">user@email.com</small>
+                                                </td>
+                                                <td>
+                                                    <div class="rating-stars">
+                                                        <span th:text="${feedback.starsDisplay}" style="color: #ffc107;">★★★★★</span>
+                                                    </div>
+                                                    <small class="text-muted" th:text="${feedback.rating} + '/5'">5/5</small>
+                                                    <br>
+                                                    <span th:class="'badge ' + ${feedback.ratingBadgeClass} + ' mt-1'" 
+                                                          th:text="${feedback.rating} + ' Stars'">5 Stars</span>
+                                                </td>
+                                                <td>
+                                                    <strong th:text="${feedback.title}">Feedback Title</strong>
+                                                    <br>
+                                                    <small class="text-muted">
+                                                        Res: <span th:text="${feedback.reservationCode ?: 'N/A'}">RES-123456</span>
+                                                    </small>
+                                                </td>
+                                                <td>
+                                                    <span th:text="${feedback.comment != null and feedback.comment.length() > 80 ? feedback.comment.substring(0, 80) + '...' : (feedback.comment ?: 'No comment')}">
+                                                        Feedback comment text...
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-secondary" 
+                                                          th:text="${feedback.category != null ? feedback.category.displayName : 'Other'}">Category</span>
+                                                </td>
+                                                <td>
+                                                    <span th:if="${feedback.hasResponse}" class="badge bg-success">
+                                                        <i class="fas fa-check me-1"></i>Replied
+                                                    </span>
+                                                    <span th:unless="${feedback.hasResponse}" class="badge bg-warning text-dark">
+                                                        <i class="fas fa-clock me-1"></i>Pending
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <small th:text="${#temporals.format(feedback.createdAt, 'MMM dd, yyyy')}">Date</small>
+                                                    <br>
+                                                    <small class="text-muted" th:text="${#temporals.format(feedback.createdAt, 'HH:mm')}">Time</small>
+                                                </td>
+                                                <td class="text-center">
+                                                    <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                                                            th:onclick="'viewFeedback(' + ${feedback.id} + ')'"
+                                                            title="View Details">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-outline-success me-1"
+                                                            th:onclick="'replyFeedback(' + ${feedback.id} + ')'"
+                                                            th:disabled="${feedback.hasResponse}"
+                                                            title="Reply to Feedback">
+                                                        <i class="fas fa-reply"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-outline-danger me-1" 
+                                                            th:onclick="'deleteFeedback(' + ${feedback.id} + ')'"
+                                                            title="Delete Feedback">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                    <a th:href="@{'/admin/support-manager/feedback/pdf/feedback/' + ${feedback.id}}"
+                                                       class="btn btn-sm btn-pdf-sm"
+                                                       onclick="event.preventDefault(); downloadPdfViaIframe(this.href)"
+                                                       title="Download PDF">
+                                                        <i class="fas fa-file-pdf"></i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div th:if="${feedbackList == null or feedbackList.empty}" class="text-center py-5">
+                            <i class="fas fa-star fa-4x text-muted mb-3"></i>
+                            <h4 class="text-muted">No Feedback Found</h4>
+                            <p class="text-muted">
+                                <span th:if="${search != null or selectedCategory != null or selectedRating != null}">
+                                    Try adjusting your filters to see more results.
+                                </span>
+                                <span th:unless="${search != null or selectedCategory != null or selectedRating != null}">
+                                    No feedback has been submitted yet.
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm Delete</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to delete this feedback? This action cannot be undone.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" id="confirmDelete">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Detail / Reply Modal -->
+    <div class="modal fade" id="feedbackModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(135deg, #ffc107, #e0a800); color: #212529;">
+                    <h5 class="modal-title" id="feedbackModalTitle">
+                        <i class="fas fa-star me-2"></i> Feedback Details
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Loading State -->
+                    <div id="feedbackLoadingState" class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2 text-muted">Loading feedback details...</p>
+                    </div>
+
+                    <!-- Feedback Content -->
+                    <div id="feedbackContent" style="display: none;">
+                        <div class="row">
+                            <!-- Left Column - Feedback Details -->
+                            <div class="col-md-8">
+                                <!-- Rating Banner -->
+                                <div class="p-3 mb-3 text-center" style="background: linear-gradient(135deg, #fff3cd, #ffeaa7); border-radius: 8px;">
+                                    <div class="rating-stars" style="font-size: 2rem;" id="fbDetailRating">★★★★★</div>
+                                    <small class="text-muted" id="fbDetailRatingText">5/5</small>
+                                </div>
+
+                                <!-- Feedback Info -->
+                                <div class="card mb-3">
+                                    <div class="card-body">
+                                        <div class="row mb-2">
+                                            <div class="col-md-6">
+                                                <strong>Title:</strong><br>
+                                                <span id="fbDetailTitle">-</span>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <strong>Category:</strong><br>
+                                                <span id="fbDetailCategory" class="badge bg-secondary">-</span>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2">
+                                            <div class="col-md-6">
+                                                <strong>Parking Lot:</strong><br>
+                                                <span id="fbDetailParkingLot">-</span>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <strong>Slot:</strong><br>
+                                                <span id="fbDetailSlot">-</span>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <strong>Reservation:</strong><br>
+                                                <span id="fbDetailReservation">-</span>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <strong>Date:</strong><br>
+                                                <span id="fbDetailDate">-</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Customer Comment -->
+                                <div class="p-3 mb-3" style="background-color: #f8f9fa; border-left: 4px solid #ffc107; border-radius: 4px;">
+                                    <h6 class="mb-2" style="color: var(--secondary-color);">
+                                        <i class="fas fa-comment me-1"></i>
+                                        Customer Comment:
+                                    </h6>
+                                    <p class="mb-0" id="fbDetailComment">-</p>
+                                </div>
+
+                                <!-- Existing Response Display -->
+                                <div id="fbResponseDisplay" class="p-3 mb-3" 
+                                     style="display: none; background-color: #d4edda; border-left: 4px solid var(--success-color); border-radius: 4px;">
+                                    <h6 class="text-success mb-2">
+                                        <i class="fas fa-reply me-1"></i>
+                                        Admin Response:
+                                    </h6>
+                                    <p class="mb-2" id="fbDetailResponse">-</p>
+                                    <small class="text-muted">
+                                        <strong>Responded by:</strong> <span id="fbDetailStaffName">-</span>
+                                        <strong class="ms-3">On:</strong> <span id="fbDetailRespondedAt">-</span>
+                                    </small>
+                                </div>
+
+                                <!-- Response Form -->
+                                <div id="fbResponseForm" style="display: none;">
+                                    <h6 class="text-success mb-3">
+                                        <i class="fas fa-reply me-1"></i>
+                                        Respond to Feedback:
+                                    </h6>
+                                    <form id="feedbackResponseForm">
+                                        <div class="mb-3">
+                                            <label for="fbResponseText" class="form-label">Response <span class="text-danger">*</span></label>
+                                            <textarea class="form-control" id="fbResponseText" name="response" 
+                                                      rows="4" placeholder="Enter your response to the customer..." required></textarea>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="fbStaffNameInput" class="form-label">Your Name <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" id="fbStaffNameInput" name="staffName" 
+                                                   placeholder="Enter your name" required>
+                                        </div>
+                                        <input type="hidden" id="feedbackIdInput" name="feedbackId">
+                                        <button type="submit" class="btn btn-success">
+                                            <i class="fas fa-paper-plane me-1"></i> Send Response
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <div id="fbResponseAlreadySent" style="display: none;">
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check me-1"></i> Response Already Sent
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Right Column - Customer Info -->
+                            <div class="col-md-4">
+                                <div class="card mb-3">
+                                    <div class="card-header bg-info text-white">
+                                        <h6 class="mb-0">
+                                            <i class="fas fa-user me-2"></i>
+                                            Customer Information
+                                        </h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-2">
+                                            <strong>Name:</strong><br>
+                                            <span id="fbDetailUserName">-</span>
+                                        </div>
+                                        <div class="mb-2">
+                                            <strong>Email:</strong><br>
+                                            <span id="fbDetailUserEmail">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let feedbackToDelete = null;
+        let currentFeedbackData = null;
+
+        // ===== Feedback View/Reply Functions =====
+
+        function viewFeedback(feedbackId) {
+            loadFeedbackInModal(feedbackId, 'view');
+        }
+
+        function replyFeedback(feedbackId) {
+            loadFeedbackInModal(feedbackId, 'reply');
+        }
+
+        function loadFeedbackInModal(feedbackId, mode) {
+            // Show loading state
+            document.getElementById('feedbackLoadingState').style.display = 'block';
+            document.getElementById('feedbackContent').style.display = 'none';
+
+            const modal = new bootstrap.Modal(document.getElementById('feedbackModal'));
+            modal.show();
+
+            fetch(`/admin/support-manager/api/feedback/${feedbackId}/details`)
+                .then(response => {
+                    if (!response.ok) throw new Error('Failed to fetch feedback details');
+                    return response.json();
+                })
+                .then(feedback => {
+                    currentFeedbackData = feedback;
+                    populateFeedbackModal(feedback, mode);
+                    document.getElementById('feedbackLoadingState').style.display = 'none';
+                    document.getElementById('feedbackContent').style.display = 'block';
+                })
+                .catch(error => {
+                    console.error('Error loading feedback:', error);
+                    alert('Error loading feedback details. Please try again.');
+                    bootstrap.Modal.getInstance(document.getElementById('feedbackModal')).hide();
+                });
+        }
+
+        function populateFeedbackModal(feedback, mode) {
+            // Set modal title
+            document.getElementById('feedbackModalTitle').innerHTML = 
+                mode === 'reply' 
+                    ? '<i class="fas fa-reply me-2"></i> Reply to Feedback' 
+                    : '<i class="fas fa-star me-2"></i> Feedback Details';
+
+            // Rating
+            const rating = feedback.rating || 0;
+            let stars = '';
+            for (let i = 0; i < 5; i++) {
+                stars += i < rating ? '\u2605' : '\u2606';
+            }
+            document.getElementById('fbDetailRating').textContent = stars;
+            document.getElementById('fbDetailRatingText').textContent = rating + '/5';
+
+            // Feedback info
+            document.getElementById('fbDetailTitle').textContent = feedback.title || '-';
+            document.getElementById('fbDetailCategory').textContent = 
+                feedback.category ? feedback.category.replace(/_/g, ' ') : 'Other';
+            document.getElementById('fbDetailParkingLot').textContent = feedback.parkingLotName || '-';
+            document.getElementById('fbDetailSlot').textContent = feedback.slotNumber || '-';
+            document.getElementById('fbDetailReservation').textContent = feedback.reservationCode || '-';
+            document.getElementById('fbDetailDate').textContent = 
+                feedback.createdAt ? formatDate(feedback.createdAt) : '-';
+
+            // Comment
+            document.getElementById('fbDetailComment').textContent = feedback.comment || 'No comment provided';
+
+            // Customer info
+            document.getElementById('fbDetailUserName').textContent = feedback.userName || '-';
+            document.getElementById('fbDetailUserEmail').textContent = feedback.userEmail || '-';
+
+            // Handle response section
+            const hasResponse = feedback.hasResponse || feedback.supportResponse;
+
+            if (hasResponse) {
+                document.getElementById('fbResponseDisplay').style.display = 'block';
+                document.getElementById('fbDetailResponse').textContent = feedback.supportResponse || '-';
+                document.getElementById('fbDetailStaffName').textContent = feedback.supportStaffName || '-';
+                document.getElementById('fbDetailRespondedAt').textContent = 
+                    feedback.respondedAt ? formatDate(feedback.respondedAt) : '-';
+                document.getElementById('fbResponseForm').style.display = 'none';
+                document.getElementById('fbResponseAlreadySent').style.display = 'block';
+            } else {
+                document.getElementById('fbResponseDisplay').style.display = 'none';
+                document.getElementById('fbResponseAlreadySent').style.display = 'none';
+
+                if (mode === 'reply' || !hasResponse) {
+                    document.getElementById('fbResponseForm').style.display = 'block';
+                    document.getElementById('feedbackIdInput').value = feedback.id;
+                    document.getElementById('fbResponseText').value = '';
+                    document.getElementById('fbStaffNameInput').value = '';
+                } else {
+                    document.getElementById('fbResponseForm').style.display = 'none';
+                }
+            }
+        }
+
+        // Submit feedback response
+        document.getElementById('feedbackResponseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const feedbackId = document.getElementById('feedbackIdInput').value;
+            const response = document.getElementById('fbResponseText').value.trim();
+            const staffName = document.getElementById('fbStaffNameInput').value.trim();
+
+            if (!response || !staffName) {
+                alert('Please fill in both the response and your name.');
+                return;
+            }
+
+            fetch(`/admin/support-manager/api/feedback/${feedbackId}/respond`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ response: response, staffName: staffName })
+            })
+            .then(resp => {
+                if (!resp.ok) {
+                    return resp.text().then(text => { throw new Error(text); });
+                }
+                return resp.json();
+            })
+            .then(updatedFeedback => {
+                // Update the modal to show the response
+                document.getElementById('fbResponseForm').style.display = 'none';
+                document.getElementById('fbResponseDisplay').style.display = 'block';
+                document.getElementById('fbDetailResponse').textContent = updatedFeedback.supportResponse;
+                document.getElementById('fbDetailStaffName').textContent = updatedFeedback.supportStaffName;
+                document.getElementById('fbDetailRespondedAt').textContent = 
+                    updatedFeedback.respondedAt ? formatDate(updatedFeedback.respondedAt) : 'Just now';
+                document.getElementById('fbResponseAlreadySent').style.display = 'block';
+
+                alert('Response sent successfully!');
+                // Reload page after short delay to update table
+                setTimeout(() => location.reload(), 1000);
+            })
+            .catch(error => {
+                console.error('Error sending response:', error);
+                alert('Error sending response: ' + error.message);
+            });
+        });
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', month: 'short', day: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+        }
+
+        // ===== Delete Functions =====
+
+        function deleteFeedback(feedbackId) {
+            feedbackToDelete = feedbackId;
+            const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            modal.show();
+        }
+
+        document.getElementById('confirmDelete').addEventListener('click', function() {
+            if (feedbackToDelete) {
+                fetch(`/admin/support-manager/api/feedback/${feedbackToDelete}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        location.reload();
+                    } else {
+                        alert('Error deleting feedback. Please try again.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error deleting feedback. Please try again.');
+                });
+                
+                const modal = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
+                modal.hide();
+            }
+        });
+
+        // Auto-dismiss alerts after 5 seconds
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+
+        // PDF Export Functions
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.add('show');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('show');
+        }
+
+        function downloadPdfViaIframe(url) {
+            let iframe = document.getElementById('pdf-download-frame');
+            if (!iframe) {
+                iframe = document.createElement('iframe');
+                iframe.id = 'pdf-download-frame';
+                iframe.style.display = 'none';
+                document.body.appendChild(iframe);
+            }
+            showLoading();
+            iframe.src = url;
+            setTimeout(hideLoading, 1000);
+        }
+
+        function showCustomPdfDatePicker() {
+            const modal = new bootstrap.Modal(document.getElementById('customPdfDateModal'));
+            modal.show();
+        }
+
+        function downloadCustomPdf() {
+            const startDate = document.getElementById('pdfStartDate').value;
+            const endDate = document.getElementById('pdfEndDate').value;
+            if (!startDate || !endDate) {
+                alert('Please select both start and end dates.');
+                return;
+            }
+            if (new Date(startDate) > new Date(endDate)) {
+                alert('Start date must be before end date.');
+                return;
+            }
+            const modal = bootstrap.Modal.getInstance(document.getElementById('customPdfDateModal'));
+            modal.hide();
+            downloadPdfViaIframe('/admin/support-manager/feedback/pdf/custom?startDate=' + startDate + '&endDate=' + endDate);
+        }
+    </script>
+<script src="/js/ui-dialogs.js"></script>
+</body>
+</html>

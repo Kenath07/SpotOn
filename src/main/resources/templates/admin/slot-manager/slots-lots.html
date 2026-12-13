@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - Available Lots for Slot Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #1e293b;
+            --accent-color: #0ea5e9;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --light-bg: #f0f9ff;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --text-muted: #64748b;
+            --shadow-light: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-medium: 0 4px 12px rgba(0,0,0,0.12);
+            --shadow-heavy: 0 10px 30px rgba(0,0,0,0.15);
+            --gradient-primary: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        body {
+            overflow-x: hidden;
+            background: linear-gradient(to bottom, #f0f9ff, #ffffff);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+
+        
+        .sidebar {
+            min-height: 100vh;
+            background: var(--white);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            border-right: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+            overflow-x: hidden;
+        }
+        
+        .sidebar .nav-link {
+            color: var(--text-muted);
+            margin: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 12px 16px;
+            font-weight: 500;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+        
+        .sidebar .nav-link.active {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.1);
+            font-weight: 600;
+        }
+        
+        .admin-header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        /* Sidebar branding */
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+        
+        .sidebar-brand h4 {
+            color: var(--secondary-color);
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+        
+        .sidebar hr {
+            border-color: var(--border-color);
+            margin: 16px 8px;
+        }
+        
+        /* Welcome text */
+        .welcome-text {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        
+        /* Container improvements */
+        .container-fluid {
+            max-width: 100%;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+
+        /* Lot Cards */
+        .lot-card {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow-light);
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .lot-card:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-medium);
+            border-color: var(--accent-color);
+        }
+
+        .lot-card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--light-bg);
+        }
+
+        .lot-title {
+            color: var(--secondary-color);
+            font-weight: 600;
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .lot-location {
+            background: var(--light-bg);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            margin-top: 0.5rem;
+        }
+
+        .lot-stats {
+            padding: 1rem 1.5rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 0.5rem;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .slot-sections {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-preview {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .section-item {
+            flex: 1;
+            text-align: center;
+            padding: 0.75rem;
+            border-radius: 8px;
+            background: var(--light-bg);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .section-item:hover {
+            background: var(--accent-color);
+            color: var(--white);
+            transform: translateY(-2px);
+        }
+
+        .section-vip {
+            border-color: var(--warning-color);
+            color: var(--warning-color);
+        }
+
+        .section-vip:hover {
+            background: var(--warning-color);
+            color: var(--white);
+        }
+
+        .section-block-a {
+            border-color: var(--success-color);
+            color: var(--success-color);
+        }
+
+        .section-block-a:hover {
+            background: var(--success-color);
+            color: var(--white);
+        }
+
+        .section-block-b {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .lot-actions {
+            padding: 1.5rem;
+        }
+
+        .btn {
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .btn-primary {
+            background: var(--accent-color);
+            color: var(--white);
+        }
+
+        .btn-outline-primary {
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            background: transparent;
+        }
+
+        .btn-outline-primary:hover {
+            background: var(--accent-color);
+            color: var(--white);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+        }
+
+        /* Animations */
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-in-up {
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Fixed Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-brand">
+                    <h4>
+                        <i class="fas fa-th-large me-2 text-primary"></i>
+                        Slot Manager
+                    </h4>
+                </div>
+                <nav class="nav flex-column px-3">
+                    <a class="nav-link" href="/admin/slot-manager/dashboard">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link active" href="/admin/slot-manager/slots-lots">
+                        <i class="fas fa-building me-2"></i> Available Lots
+                    </a>
+                    <a class="nav-link" href="/admin/slot-manager/slots">
+                        <i class="fas fa-th-large me-2"></i> All Slots
+                    </a>
+                    <hr>
+                    <a class="nav-link" href="/admin/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content with margin -->
+            <div class="main-content">
+                <div class="admin-header p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0" style="color: var(--secondary-color); font-weight: 600;">
+                            <i class="fas fa-th-large me-2" style="color: var(--success-color);"></i>
+                            Available Lots for Slot Management
+                        </h3>
+                    </div>
+                </div>
+
+            <div class="container-fluid">
+                <!-- Flash Messages -->
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show animate-fade-in" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <span th:text="${successMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                
+                <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show animate-fade-in" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <span th:text="${errorMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- Lots Grid -->
+                <div class="row g-4" th:if="${lots != null and !lots.empty}">
+                    <div class="col-xl-3 col-lg-4 col-md-6" th:each="lot, iterStat : ${lots}">
+                        <div class="lot-card animate-fade-in-up" th:style="'animation-delay: ' + ${iterStat.index * 0.1} + 's'">
+                            <!-- Card Header -->
+                            <div class="lot-card-header">
+                                <h5 class="lot-title" th:text="${lot.lotName}">Lot Name</h5>
+                                <div class="lot-location">
+                                    <i class="fas fa-map-marker-alt me-1"></i>
+                                    <span th:text="${lot.location + ' - ' + lot.floorLevel}">Location - Floor</span>
+                                </div>
+                            </div>
+
+                            <!-- Statistics -->
+                            <div class="lot-stats">
+                                <div class="row">
+                                    <div class="col-6 stat-item">
+                                        <div class="stat-number" style="color: var(--secondary-color);" th:text="${lot.totalSlots ?: 0}">0</div>
+                                        <div class="stat-label">Total Slots</div>
+                                    </div>
+                                    <div class="col-6 stat-item">
+                                        <div class="stat-number" style="color: var(--success-color);" th:text="${realAvailableSlots[lot.id] ?: 0}">0</div>
+                                        <div class="stat-label">Available</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Slot Sections Preview -->
+                            <div class="slot-sections">
+                                <h6 class="mb-3" style="color: var(--secondary-color); font-weight: 600;">
+                                    <i class="fas fa-layer-group me-2"></i>Sections
+                                </h6>
+                                <div class="section-preview">
+                                    <div class="section-item section-vip">
+                                        <i class="fas fa-crown mb-1"></i>
+                                        <div style="font-size: 0.75rem; font-weight: 600;">VIP</div>
+                                    </div>
+                                    <div class="section-item section-block-a">
+                                        <i class="fas fa-square mb-1"></i>
+                                        <div style="font-size: 0.75rem; font-weight: 600;">Block A</div>
+                                    </div>
+                                    <div class="section-item section-block-b">
+                                        <i class="fas fa-square mb-1"></i>
+                                        <div style="font-size: 0.75rem; font-weight: 600;">Block B</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="lot-actions">
+                                <div class="d-grid gap-2">
+                                    <a th:href="@{'/admin/slot-manager/lot/' + ${lot.id} + '/slots'}" 
+                                       class="btn btn-outline-primary">
+                                        <i class="fas fa-eye me-2"></i>View Slots
+                                    </a>
+                                    <a th:href="@{'/admin/slot-manager/lot/' + ${lot.id} + '/generate'}" 
+                                       class="btn btn-primary">
+                                        <i class="fas fa-plus me-2"></i>Generate Slots
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div th:if="${lots == null or lots.empty}" class="empty-state animate-fade-in">
+                    <i class="fas fa-building fa-4x mb-4" style="color: var(--border-color);"></i>
+                    <h4 class="text-muted">No Parking Lots Available</h4>
+                    <p class="text-muted">No active parking lots found. Ask the Lot Manager to create some lots first.</p>
+                    <a href="/admin/slot-manager/dashboard" class="btn btn-primary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Add smooth entrance animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Stagger animation for lot cards
+            const cards = document.querySelectorAll('.lot-card');
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+            });
+
+            // Add click animation to cards
+            cards.forEach(card => {
+                card.addEventListener('click', function(e) {
+                    if (!e.target.closest('a')) {
+                        this.style.transform = 'scale(0.98)';
+                        setTimeout(() => {
+                            this.style.transform = '';
+                        }, 150);
+                    }
+                });
+            });
+
+            // Add hover effects to section previews
+            document.querySelectorAll('.section-item').forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-3px) scale(1.05)';
+                });
+                
+                item.addEventListener('mouseleave', function() {
+                    this.style.transform = '';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

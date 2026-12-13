@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Reports - Finance Manager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #1e293b;
+            --accent-color: #0ea5e9;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #0ea5e9;
+            --light-bg: #f0f9ff;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --text-muted: #64748b;
+            --shadow-light: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-medium: 0 4px 8px rgba(0,0,0,0.08);
+            --shadow-heavy: 0 8px 16px rgba(0,0,0,0.12);
+        }
+
+        body {
+            overflow-x: hidden;
+            background-color: var(--light-bg);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Enhanced Chart and Report Styling */
+        .report-card {
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 100%;
+        }
+        
+        .report-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .report-card.active {
+            border: 2px solid var(--accent-color);
+            background: linear-gradient(135deg, var(--accent-color), #0056b3);
+            color: white;
+        }
+        
+        .report-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            margin: 0 auto 15px;
+        }
+        
+        .report-preview {
+            min-height: 400px;
+            background: var(--white);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .date-filter-container {
+            padding: 20px;
+            background: var(--white);
+            border-radius: 10px;
+            box-shadow: var(--shadow-light);
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+            margin: 20px 0;
+        }
+        
+        .report-metric {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow-light);
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--border-color);
+        }
+        
+        .report-metric-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin-right: 15px;
+            font-size: 18px;
+        }
+        
+        .btn-generate-report {
+            background: linear-gradient(135deg, var(--success-color), #1e7e34);
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            color: white;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-generate-report:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+            color: white;
+        }
+        
+        .quick-filter-btn {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 16px;
+            margin: 0 5px 5px 0;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        
+        .quick-filter-btn:hover {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: var(--white);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            border-right: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+            overflow-x: hidden;
+        }
+        
+        .sidebar .nav-link {
+            color: var(--text-muted);
+            margin: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 12px 16px;
+            font-weight: 500;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+        
+        .sidebar .nav-link.active {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.1);
+            font-weight: 600;
+        }
+
+        .admin-header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+
+        .stats-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-light);
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+            margin-bottom: 1.5rem;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .stats-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .stats-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-label {
+            color: #6b7280;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+        }
+
+        .table-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .table-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.5rem 2rem;
+            border: none;
+        }
+
+        .table-content {
+            padding: 0;
+        }
+
+        .table {
+            margin: 0;
+        }
+
+        .table th {
+            background: #f8fafc;
+            border: none;
+            font-weight: 600;
+            color: var(--dark);
+            padding: 1rem;
+        }
+
+        .table td {
+            border: none;
+            padding: 1rem;
+            vertical-align: middle;
+        }
+
+        .table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .badge-status {
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.75rem;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+        }
+
+        .btn-filter {
+            background: linear-gradient(135deg, var(--info), #0ea5e9);
+            border: none;
+            color: white;
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-filter:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.3);
+            color: white;
+        }
+
+        .btn-export {
+            background: linear-gradient(135deg, var(--success), #059669);
+            border: none;
+            color: white;
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-export:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+            color: white;
+        }
+
+        .metric-comparison {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .metric-change {
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .metric-increase {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .metric-decrease {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .discount-usage-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .discount-usage-item:last-child {
+            border-bottom: none;
+        }
+
+        .discount-code {
+            font-family: 'Courier New', monospace;
+            background: #f1f5f9;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .payment-method-stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .payment-method-stat:last-child {
+            border-bottom: none;
+        }
+
+        .method-progress {
+            width: 100px;
+            height: 6px;
+            background: #f1f5f9;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .method-progress-bar {
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            transition: width 0.3s ease;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--secondary-color);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        /* Additional CSS improvements */
+        .card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            transition: all 0.2s ease;
+            background: var(--white);
+        }
+        
+        .card:hover {
+            box-shadow: var(--shadow-medium);
+            transform: translateY(-1px);
+        }
+        
+        /* Badge styling */
+        .badge {
+            font-weight: 500;
+            font-size: 0.8rem;
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+        
+        .text-primary {
+            color: var(--accent-color) !important;
+        }
+        
+        .text-success {
+            color: var(--success-color) !important;
+        }
+        
+        .text-muted {
+            color: var(--text-muted) !important;
+        }
+        
+        /* Container improvements */
+        .container-fluid {
+            max-width: 100%;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+        
+        /* Sidebar branding */
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+        
+        .sidebar-brand h4 {
+            color: var(--secondary-color);
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+        
+        .sidebar hr {
+            border-color: var(--border-color);
+            margin: 16px 8px;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .stats-card {
+                text-align: center;
+            }
+
+            .chart-container {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Fixed Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-brand">
+                    <h4>
+                        <i class="fas fa-dollar-sign me-2 text-primary"></i>
+                        SpotOn Finance
+                    </h4>
+                </div>
+                <nav class="nav flex-column px-3">
+                    <a class="nav-link" href="/admin/finance-manager">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="/admin/finance-manager/pricing">
+                        <i class="fas fa-tags me-2"></i> Lot Pricing
+                    </a>
+                    <a class="nav-link" href="/admin/finance-manager/coupons">
+                        <i class="fas fa-ticket-alt me-2"></i> Discount Coupons
+                    </a>
+                    <a class="nav-link active" href="/admin/finance-manager/reports">
+                        <i class="fas fa-chart-bar me-2"></i> Reports
+                    </a>
+                    <a class="nav-link" href="/admin/finance-manager/payment-history">
+                        <i class="fas fa-history me-2"></i> Payment History
+                    </a>
+                    <hr>
+                    <a class="nav-link" href="/admin/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content with margin -->
+            <div class="main-content">
+                <!-- Header -->
+                <div class="admin-header p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0" style="color: var(--secondary-color); font-weight: 600;">
+                            <i class="fas fa-chart-bar me-2" style="color: var(--accent-color);"></i>
+                            Payment Reports
+                        </h3>
+                        <div class="d-flex align-items-center gap-2">
+                            <button class="btn btn-secondary" onclick="exportReports()">
+                                <i class="fas fa-download me-1"></i>Export Reports
+                            </button>
+                            <button class="btn btn-primary" onclick="refreshData()">
+                                <i class="fas fa-sync-alt me-1"></i>Refresh
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="container-fluid px-4">
+                    <!-- Error Message -->
+                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show mb-4">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <span th:text="${errorMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <!-- Page Header -->
+                    <div class="row align-items-center mb-4">
+                        <div class="col">
+                            <h2 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Payment Reports</h2>
+                            <p class="text-muted">Generate and analyze financial reports and analytics</p>
+                        </div>
+                        <div class="col-auto">
+                            <button class="btn btn-generate-report" id="generatePDFBtn">
+                                <i class="fas fa-file-pdf me-2"></i>Generate PDF Report
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Date Filter Section -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="date-filter-container">
+                                <div class="row align-items-center">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">
+                                            <i class="fas fa-calendar-alt me-2"></i>Report Period
+                                        </label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" id="reportDateRange" readonly>
+                                            <span class="input-group-text">
+                                                <i class="fas fa-calendar"></i>
+                                            </span>
+                                        </div>
+                                        <input type="hidden" id="startDate" />
+                                        <input type="hidden" id="endDate" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Quick Filters</label>
+                                        <div>
+                                            <button class="btn quick-filter-btn" id="lastWeek">Last 7 Days</button>
+                                            <button class="btn quick-filter-btn" id="lastMonth">Last 30 Days</button>
+                                            <button class="btn quick-filter-btn" id="lastYear">Last Year</button>
+                                            <button class="btn quick-filter-btn" id="allTime">All Time</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Report Type Cards -->
+                    <div class="row mb-4">
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="card report-card active" id="revenueReportCard" data-report="revenue">
+                                <div class="card-body text-center">
+                                    <div class="report-icon bg-success">
+                                        <i class="fas fa-dollar-sign"></i>
+                                    </div>
+                                    <h5 class="card-title">Revenue Report</h5>
+                                    <p class="card-text">Analyze payment revenue and trends</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="card report-card" id="paymentReportCard" data-report="payments">
+                                <div class="card-body text-center">
+                                    <div class="report-icon bg-primary">
+                                        <i class="fas fa-credit-card"></i>
+                                    </div>
+                                    <h5 class="card-title">Payment Analysis</h5>
+                                    <p class="card-text">Payment methods and success rates</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="card report-card" id="discountReportCard" data-report="discounts">
+                                <div class="card-body text-center">
+                                    <div class="report-icon bg-warning">
+                                        <i class="fas fa-tags"></i>
+                                    </div>
+                                    <h5 class="card-title">Discount Usage</h5>
+                                    <p class="card-text">Coupon and discount analytics</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="card report-card" id="userReportCard" data-report="users">
+                                <div class="card-body text-center">
+                                    <div class="report-icon bg-info">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                    <h5 class="card-title">Top Spenders</h5>
+                                    <p class="card-text">Customer spending analysis</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Revenue Statistics Cards -->
+                    <div class="row mb-4">
+                <div class="col-lg-3 col-md-6">
+                    <div class="stats-card">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, var(--success), #059669);">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stats-value text-success" th:text="'LKR ' + (${totalRevenue} ?: '0.00')">LKR 125,450.00</div>
+                        <div class="stats-label">Total Revenue</div>
+                        <div class="metric-comparison">
+                            <span class="metric-change metric-increase">
+                                <i class="fas fa-arrow-up me-1"></i>+12.5%
+                            </span>
+                            <small class="text-muted">vs last month</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stats-card">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, var(--primary), var(--secondary));">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="stats-value text-primary" th:text="'LKR ' + (${monthlyRevenue} ?: '0.00')">LKR 15,230.00</div>
+                        <div class="stats-label">This Month</div>
+                        <div class="metric-comparison">
+                            <span class="metric-change metric-increase">
+                                <i class="fas fa-arrow-up me-1"></i>+8.2%
+                            </span>
+                            <small class="text-muted">vs last month</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stats-card">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, var(--info), #0ea5e9);">
+                            <i class="fas fa-week"></i>
+                        </div>
+                        <div class="stats-value text-info" th:text="'LKR ' + (${weeklyRevenue} ?: '0.00')">LKR 3,450.00</div>
+                        <div class="stats-label">This Week</div>
+                        <div class="metric-comparison">
+                            <span class="metric-change metric-decrease">
+                                <i class="fas fa-arrow-down me-1"></i>-2.1%
+                            </span>
+                            <small class="text-muted">vs last week</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stats-card">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, var(--warning), #d97706);">
+                            <i class="fas fa-sun"></i>
+                        </div>
+                        <div class="stats-value text-warning" th:text="'LKR ' + (${dailyRevenue} ?: '0.00')">LKR 567.00</div>
+                        <div class="stats-label">Today</div>
+                        <div class="metric-comparison">
+                            <span class="metric-change metric-increase">
+                                <i class="fas fa-arrow-up me-1"></i>+15.3%
+                            </span>
+                            <small class="text-muted">vs yesterday</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Statistics Cards -->
+            <div class="row mb-4">
+                <!-- Loyalty Revenue Breakdown -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="stats-card" style="border-left: 4px solid #059669;">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, #059669, #10b981);">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="stats-value text-success" th:text="'LKR ' + (${actualRevenue} ?: '0.00')">LKR 100,000.00</div>
+                        <div class="stats-label">Actual Cash Income</div>
+                        <small class="text-muted">Excludes loyalty point payments</small>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="stats-card" style="border-left: 4px solid #7c3aed;">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, #7c3aed, #a855f7);">
+                            <i class="fas fa-gift"></i>
+                        </div>
+                        <div class="stats-value" style="color: #7c3aed;" th:text="'LKR ' + (${totalLoyaltyDiscount} ?: '0.00')">LKR 5,000.00</div>
+                        <div class="stats-label">Loyalty Discounts Given</div>
+                        <small class="text-muted" th:text="${loyaltyPaymentCount} + ' loyalty payments'">0 loyalty payments</small>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="stats-card" style="border-left: 4px solid #f59e0b;">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, #f59e0b, #fbbf24);">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <div class="stats-value text-warning" th:text="${loyaltyPaymentCount} ?: '0'">0</div>
+                        <div class="stats-label">Loyalty Payment Count</div>
+                        <small class="text-muted">Not counted as real income</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Statistics Cards -->
+            <div class="row mb-4">
+                <div class="col-lg-3 col-md-6">
+                    <div class="stats-card">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                        <div class="stats-value" th:text="${totalPayments} ?: '0'">1,234</div>
+                        <div class="stats-label">Total Payments</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stats-card">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, var(--success), #059669);">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stats-value text-success" th:text="${successfulPayments} ?: '0'">1,156</div>
+                        <div class="stats-label">Successful</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stats-card">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, var(--danger), #dc2626);">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                        <div class="stats-value text-danger" th:text="${failedPayments} ?: '0'">78</div>
+                        <div class="stats-label">Failed</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stats-card">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, var(--warning), #d97706);">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                        <div class="stats-value text-warning" id="successRate">93.7%</div>
+                        <div class="stats-label">Success Rate</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Enhanced Chart Section -->
+                <div class="col-lg-8">
+                    <div class="chart-card">
+                        <div class="section-title d-flex justify-content-between align-items-center">
+                            <span id="chartTitle">
+                                <i class="fas fa-chart-line"></i>
+                                Revenue Analytics
+                            </span>
+                            <button class="btn btn-sm btn-outline-primary" id="refreshChartBtn">
+                                <i class="fas fa-refresh me-1"></i>Refresh
+                            </button>
+                        </div>
+                        
+                        <!-- Revenue Report Charts -->
+                        <div id="revenueCharts" class="report-charts">
+                            <div class="chart-container mb-4">
+                                <canvas id="revenueChart"></canvas>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="chart-container" style="height: 250px;">
+                                        <canvas id="revenueByMethodChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="chart-container" style="height: 250px;">
+                                        <canvas id="revenueBreakdownChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Payment Analysis Charts -->
+                        <div id="paymentCharts" class="report-charts" style="display: none;">
+                            <div class="chart-container mb-4">
+                                <canvas id="paymentTrendsChart"></canvas>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="chart-container" style="height: 250px;">
+                                        <canvas id="paymentMethodsChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="chart-container" style="height: 250px;">
+                                        <canvas id="paymentStatusChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Discount Analysis Charts -->
+                        <div id="discountCharts" class="report-charts" style="display: none;">
+                            <div class="chart-container mb-4">
+                                <canvas id="discountUsageChart"></canvas>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="chart-container" style="height: 250px;">
+                                        <canvas id="topCouponsChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="chart-container" style="height: 250px;">
+                                        <canvas id="discountSavingsChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- User Spending Charts -->
+                        <div id="userCharts" class="report-charts" style="display: none;">
+                            <div class="chart-container mb-4">
+                                <canvas id="topSpendersChart"></canvas>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="chart-container" style="height: 250px;">
+                                        <canvas id="userSpendingTrendsChart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="chart-container" style="height: 250px;">
+                                        <canvas id="customerSegmentChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Methods Statistics -->
+                <div class="col-lg-4">
+                    <div class="chart-card">
+                        <div class="section-title">
+                            <i class="fas fa-pie-chart"></i>
+                            Payment Methods
+                        </div>
+                        <div th:if="${paymentMethodStats != null and !paymentMethodStats.isEmpty()}">
+                            <div th:each="stat : ${paymentMethodStats}" class="payment-method-stat">
+                                <div>
+                                    <div class="fw-bold" th:text="${#arrays.length(stat) > 0 ? stat[0] : 'Unknown'}">Credit Card</div>
+                                    <small class="text-muted" th:text="(${#arrays.length(stat) > 1 ? stat[1] : '0'}) + ' payments'">156 payments</small>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold" th:text="${#arrays.length(stat) > 1 ? stat[1] : '0'}">Count</div>
+                                    <div class="method-progress">
+                                        <div class="method-progress-bar" style="width: 50%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:if="${paymentMethodStats == null or paymentMethodStats.isEmpty()}" class="text-center text-muted py-4">
+                            <i class="fas fa-chart-pie fa-2x mb-2"></i>
+                            <p>No payment method data available</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Discount Usage Statistics -->
+                <div class="col-lg-6">
+                    <div class="chart-card">
+                        <div class="section-title">
+                            <i class="fas fa-tags"></i>
+                            Discount Usage
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <div class="stats-value text-success" th:text="${totalDiscountUsage} ?: '0'">89</div>
+                                    <div class="stats-label">Total Uses</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <div class="stats-value text-primary" th:text="'LKR ' + (${totalDiscountAmount} ?: '0.00')">LKR 4,350.00</div>
+                                    <div class="stats-label">Total Savings</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:if="${discountUsageByCode != null and !discountUsageByCode.isEmpty()}">
+                            <div th:each="usage : ${discountUsageByCode}" class="discount-usage-item">
+                                <div>
+                                    <span class="discount-code" th:text="${#arrays.length(usage) > 0 ? usage[0] : 'Unknown'}">SAVE20</span>
+                                    <small class="text-muted ms-2" th:text="(${#arrays.length(usage) > 1 ? usage[1] : '0'}) + ' uses'">23 uses</small>
+                                </div>
+                                <div class="text-end">
+                                    <strong th:text="'LKR ' + (${#arrays.length(usage) > 2} ? ${usage[2]} : '0.00')">LKR 1,150.00</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:if="${discountUsageByCode == null or discountUsageByCode.isEmpty()}" class="text-center text-muted py-4">
+                            <i class="fas fa-tags fa-2x mb-2"></i>
+                            <p>No discount usage data available</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Spenders -->
+                <div class="col-lg-6">
+                    <div class="chart-card">
+                        <div class="section-title">
+                            <i class="fas fa-crown"></i>
+                            Top Spenders
+                        </div>
+                        <div th:if="${topSpenders != null and !topSpenders.isEmpty()}">
+                            <div th:each="spender, iterStat : ${topSpenders}" class="discount-usage-item">
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-primary me-2" th:text="${iterStat.count}">#1</span>
+                                    <div>
+                                        <div class="fw-bold" th:text="${#arrays.length(spender) > 0 ? spender[0] : 'Unknown'}">John Doe</div>
+                                        <small class="text-muted" th:text="${#arrays.length(spender) > 1 ? spender[1] : ''}">john@example.com</small>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <strong th:text="'LKR ' + (${#arrays.length(spender) > 2} ? ${spender[2]} : '0.00')">LKR 2,450.00</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:if="${topSpenders == null or topSpenders.isEmpty()}" class="text-center text-muted py-4">
+                            <i class="fas fa-users fa-2x mb-2"></i>
+                            <p>No spender data available</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Payments Table -->
+            <div class="table-card">
+                <div class="table-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Recent Payments
+                    </h5>
+                </div>
+                <div class="table-content">
+                    <div th:if="${recentPayments != null and !recentPayments.isEmpty()}">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Transaction ID</th>
+                                    <th>User</th>
+                                    <th>Reservation</th>
+                                    <th>Amount</th>
+                                    <th>Method</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Empty state when no payments exist -->
+                                <tr th:if="${#lists.isEmpty(recentPayments)}">
+                                    <td colspan="7" class="text-center py-4">
+                                        <div class="text-muted">
+                                            <i class="fas fa-inbox fa-3x mb-3"></i>
+                                            <h5>No Recent Payments</h5>
+                                            <p>There are no recent payments to display.</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Payment rows -->
+                                <tr th:each="payment : ${recentPayments}" th:unless="${#lists.isEmpty(recentPayments)}">
+                                    <td>
+                                        <code th:text="${payment.transactionId}">TXN-202412251445</code>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold" th:text="${payment.user?.fullName} ?: 'Unknown User'">John Doe</div>
+                                        <small class="text-muted" th:text="${payment.user?.email} ?: 'No Email'">john@example.com</small>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold" th:text="${payment.reservation?.reservationCode} ?: 'N/A'">RES-202412251445</div>
+                                        <small class="text-muted" th:text="${payment.reservation?.vehicle?.licensePlate} ?: 'No Vehicle'">ABC-1234</small>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold" th:text="'LKR ' + ${payment.finalAmount}">LKR 150.00</div>
+                                        <small class="text-muted" th:if="${payment.discountAmount != null and payment.discountAmount > 0}" 
+                                               th:text="'(-LKR ' + ${payment.discountAmount} + ')'">(-LKR 50.00)</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary" th:text="${payment.paymentMethod}">Credit Card</span>
+                                    </td>
+                                    <td>
+                                        <span th:class="'badge-status ' + (${payment.paymentStatus == 'COMPLETED'} ? 'badge-success' : 'badge-danger')"
+                                              th:text="${payment.paymentStatus}">Completed</span>
+                                    </td>
+                                    <td>
+                                        <div th:text="${payment.createdAt != null ? #temporals.format(payment.createdAt, 'MMM dd, yyyy') : 'N/A'}">Dec 25, 2024</div>
+                                        <small class="text-muted" th:text="${payment.createdAt != null ? #temporals.format(payment.createdAt, 'HH:mm') : 'N/A'}">14:45</small>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <button class="btn btn-sm btn-outline-primary" th:onclick="'viewPaymentDetails(' + ${payment.id} + ')'">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-secondary" th:onclick="'downloadReceipt(' + ${payment.id} + ')'">
+                                                <i class="fas fa-download"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div th:if="${recentPayments == null or recentPayments.isEmpty()}" class="text-center text-muted py-5">
+                        <i class="fas fa-receipt fa-3x mb-3"></i>
+                        <h5>No Recent Payments</h5>
+                        <p>Recent payment transactions will appear here</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+                </div> <!-- Close container-fluid px-4 -->
+            </div> <!-- Close col-md-10 p-0 -->
+        </div> <!-- Close row -->
+    </div> <!-- Close container-fluid -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Calculate success rate
+        document.addEventListener('DOMContentLoaded', function() {
+            const successfulPayments = /*[[${successfulPayments}]]*/ 1156;
+            const totalPayments = /*[[${totalPayments}]]*/ 1234;
+            const successRate = totalPayments > 0 ? ((successfulPayments / totalPayments) * 100).toFixed(1) : 0;
+            document.getElementById('successRate').textContent = successRate + '%';
+            
+            // Revenue Chart - Initialize after DOM is ready
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            const revenueChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: generateLastNDaysLabels(30),
+                datasets: [{
+                    label: 'Daily Revenue (LKR)',
+                    data: generateSampleRevenueData(30), // Replace with actual data
+                    borderColor: 'rgb(79, 70, 229)',
+                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: 'rgb(79, 70, 229)',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        borderColor: 'rgb(79, 70, 229)',
+                        borderWidth: 1,
+                        cornerRadius: 8,
+                        displayColors: false,
+                        callbacks: {
+                            label: function(context) {
+                                return 'Revenue: LKR ' + context.parsed.y.toFixed(2);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            maxTicksLimit: 10
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        },
+                        ticks: {
+                            callback: function(value) {
+                                return 'LKR ' + value;
+                            }
+                        }
+                    }
+                },
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                }
+            }
+        });
+        }); // Close DOMContentLoaded
+
+        // Helper functions
+        function generateLastNDaysLabels(days) {
+            const labels = [];
+            for (let i = days - 1; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                labels.push(date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+            }
+            return labels;
+        }
+
+        function generateSampleRevenueData(days) {
+            // This should be replaced with actual data from the server
+            const data = [];
+            for (let i = 0; i < days; i++) {
+                data.push(Math.random() * 1000 + 200);
+            }
+            return data;
+        }
+
+        // Action functions
+        function refreshData() {
+            location.reload();
+        }
+
+        function exportReports() {
+            // Show loading
+            const btn = event.target;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Exporting...';
+            btn.disabled = true;
+
+            // Simulate export process
+            setTimeout(() => {
+                // In a real implementation, this would trigger a server-side export
+                const csvContent = generateCSVReport();
+                downloadCSV(csvContent, 'payment-reports.csv');
+                
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }, 2000);
+        }
+
+        function generateCSVReport() {
+            // Generate CSV content from current data
+            let csv = 'Metric,Value\n';
+            csv += 'Total Revenue,LKR ' + (/*[[${totalRevenue}]]*/ 125450) + '\n';
+            csv += 'Monthly Revenue,LKR ' + (/*[[${monthlyRevenue}]]*/ 15230) + '\n';
+            csv += 'Weekly Revenue,LKR ' + (/*[[${weeklyRevenue}]]*/ 3450) + '\n';
+            csv += 'Daily Revenue,LKR ' + (/*[[${dailyRevenue}]]*/ 567) + '\n';
+            csv += 'Total Payments,' + (/*[[${totalPayments}]]*/ 1234) + '\n';
+            csv += 'Successful Payments,' + (/*[[${successfulPayments}]]*/ 1156) + '\n';
+            csv += 'Failed Payments,' + (/*[[${failedPayments}]]*/ 78) + '\n';
+            return csv;
+        }
+
+        function downloadCSV(content, filename) {
+            const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            if (link.download !== undefined) {
+                const url = URL.createObjectURL(blob);
+                link.setAttribute('href', url);
+                link.setAttribute('download', filename);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+
+        function viewPaymentDetails(paymentId) {
+            // In a real implementation, this would open a modal or navigate to details page
+            alert('View payment details for ID: ' + paymentId);
+        }
+
+        function downloadReceipt(paymentId) {
+            // In a real implementation, this would download the receipt
+            alert('Download receipt for payment ID: ' + paymentId);
+        }
+
+        // Auto-refresh every 5 minutes
+        setInterval(refreshData, 300000);
+
+        // ===== ENHANCED CHART AND PDF GENERATION FUNCTIONALITY =====
+        
+        // Global chart variables
+        let charts = {};
+        
+        // Initialize Date Range Picker
+        $(function() {
+            const today = moment().format('YYYY-MM-DD');
+            const monthAgo = moment().subtract(30, 'days').format('YYYY-MM-DD');
+            
+            $('#reportDateRange').daterangepicker({
+                startDate: monthAgo,
+                endDate: today,
+                opens: 'left',
+                locale: {
+                    format: 'YYYY-MM-DD'
+                },
+                ranges: {
+                   'Today': [moment(), moment()],
+                   'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                   'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                   'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                   'This Month': [moment().startOf('month'), moment().endOf('month')],
+                   'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+                }
+            }, function(start, end, label) {
+                $('#startDate').val(start.format('YYYY-MM-DD'));
+                $('#endDate').val(end.format('YYYY-MM-DD'));
+                refreshCharts();
+            });
+            
+            // Set initial values
+            $('#startDate').val(monthAgo);
+            $('#endDate').val(today);
+        });
+
+        // Quick date filter buttons
+        $('#lastWeek').click(function() {
+            const start = moment().subtract(7, 'days');
+            const end = moment();
+            updateDateRange(start, end);
+        });
+
+        $('#lastMonth').click(function() {
+            const start = moment().subtract(30, 'days');
+            const end = moment();
+            updateDateRange(start, end);
+        });
+
+        $('#lastYear').click(function() {
+            const start = moment().subtract(365, 'days');
+            const end = moment();
+            updateDateRange(start, end);
+        });
+
+        $('#allTime').click(function() {
+            const start = moment('2020-01-01');
+            const end = moment();
+            updateDateRange(start, end);
+        });
+
+        function updateDateRange(start, end) {
+            $('#reportDateRange').data('daterangepicker').setStartDate(start);
+            $('#reportDateRange').data('daterangepicker').setEndDate(end);
+            $('#startDate').val(start.format('YYYY-MM-DD'));
+            $('#endDate').val(end.format('YYYY-MM-DD'));
+            refreshCharts();
+        }
+
+        // Initialize Charts
+        function initializeCharts() {
+            // Revenue Chart
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            charts.revenue = new Chart(revenueCtx, {
+                type: 'line',
+                data: {
+                    labels: generateLastNDaysLabels(30),
+                    datasets: [{
+                        label: 'Daily Revenue (LKR)',
+                        data: generateSampleRevenueData(30),
+                        borderColor: 'rgb(79, 70, 229)',
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: 'rgb(79, 70, 229)',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Revenue Trends (Last 30 Days)'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'LKR ' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Revenue by Payment Method Chart
+            const methodCtx = document.getElementById('revenueByMethodChart').getContext('2d');
+            charts.revenueByMethod = new Chart(methodCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Credit Card', 'PayPal', 'Bank Transfer', 'Digital Wallet'],
+                    datasets: [{
+                        data: [45, 25, 20, 10],
+                        backgroundColor: [
+                            'rgba(79, 70, 229, 0.8)',
+                            'rgba(34, 197, 94, 0.8)',
+                            'rgba(251, 191, 36, 0.8)',
+                            'rgba(239, 68, 68, 0.8)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Revenue by Payment Method'
+                        }
+                    }
+                }
+            });
+
+            // Revenue Breakdown Chart
+            const breakdownCtx = document.getElementById('revenueBreakdownChart').getContext('2d');
+            charts.revenueBreakdown = new Chart(breakdownCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Parking Fees', 'Late Penalties', 'Subscription', 'Other'],
+                    datasets: [{
+                        label: 'Revenue (LKR)',
+                        data: [85000, 15000, 25000, 5000],
+                        backgroundColor: 'rgba(79, 70, 229, 0.8)',
+                        borderColor: 'rgb(79, 70, 229)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Revenue Breakdown'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'LKR ' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Initialize other charts for different report types
+            initializePaymentCharts();
+            initializeDiscountCharts();
+            initializeUserCharts();
+        }
+
+        function initializePaymentCharts() {
+            // Payment Trends Chart
+            const trendsCtx = document.getElementById('paymentTrendsChart').getContext('2d');
+            charts.paymentTrends = new Chart(trendsCtx, {
+                type: 'line',
+                data: {
+                    labels: generateLastNDaysLabels(30),
+                    datasets: [
+                        {
+                            label: 'Successful Payments',
+                            data: generateSampleData(30, 50, 150),
+                            borderColor: 'rgba(34, 197, 94, 1)',
+                            backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                            fill: true
+                        },
+                        {
+                            label: 'Failed Payments',
+                            data: generateSampleData(30, 5, 25),
+                            borderColor: 'rgba(239, 68, 68, 1)',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Payment Success vs Failure Trends'
+                        }
+                    }
+                }
+            });
+
+            // Payment Methods Distribution
+            const methodsCtx = document.getElementById('paymentMethodsChart').getContext('2d');
+            charts.paymentMethods = new Chart(methodsCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Credit Card', 'PayPal', 'Bank Transfer', 'Digital Wallet'],
+                    datasets: [{
+                        data: [120, 80, 60, 40],
+                        backgroundColor: [
+                            'rgba(79, 70, 229, 0.8)',
+                            'rgba(34, 197, 94, 0.8)',
+                            'rgba(251, 191, 36, 0.8)',
+                            'rgba(239, 68, 68, 0.8)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Payment Methods Distribution'
+                        }
+                    }
+                }
+            });
+
+            // Payment Status Chart
+            const statusCtx = document.getElementById('paymentStatusChart').getContext('2d');
+            charts.paymentStatus = new Chart(statusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completed', 'Pending', 'Failed', 'Refunded'],
+                    datasets: [{
+                        data: [85, 8, 5, 2],
+                        backgroundColor: [
+                            'rgba(34, 197, 94, 0.8)',
+                            'rgba(251, 191, 36, 0.8)',
+                            'rgba(239, 68, 68, 0.8)',
+                            'rgba(156, 163, 175, 0.8)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Payment Status Distribution'
+                        }
+                    }
+                }
+            });
+        }
+
+        function initializeDiscountCharts() {
+            // Discount Usage Chart
+            const usageCtx = document.getElementById('discountUsageChart').getContext('2d');
+            charts.discountUsage = new Chart(usageCtx, {
+                type: 'bar',
+                data: {
+                    labels: generateLastNDaysLabels(30),
+                    datasets: [{
+                        label: 'Discount Usage Count',
+                        data: generateSampleData(30, 0, 20),
+                        backgroundColor: 'rgba(251, 191, 36, 0.8)',
+                        borderColor: 'rgb(251, 191, 36)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Daily Discount Usage'
+                        }
+                    }
+                }
+            });
+
+            // Top Coupons Chart
+            const couponsCtx = document.getElementById('topCouponsChart').getContext('2d');
+            charts.topCoupons = new Chart(couponsCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['SAVE20', 'WEEKEND15', 'NEWUSER10', 'LOYALTY25', 'STUDENT5'],
+                    datasets: [{
+                        label: 'Usage Count',
+                        data: [45, 32, 28, 19, 15],
+                        backgroundColor: 'rgba(147, 51, 234, 0.8)'
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Most Used Coupons'
+                        }
+                    }
+                }
+            });
+
+            // Discount Savings Chart
+            const savingsCtx = document.getElementById('discountSavingsChart').getContext('2d');
+            charts.discountSavings = new Chart(savingsCtx, {
+                type: 'line',
+                data: {
+                    labels: generateLastNDaysLabels(30),
+                    datasets: [{
+                        label: 'Total Savings (LKR)',
+                        data: generateSampleData(30, 0, 5000),
+                        borderColor: 'rgb(251, 191, 36)',
+                        backgroundColor: 'rgba(251, 191, 36, 0.1)',
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Customer Savings Over Time'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'LKR ' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initializeUserCharts() {
+            // Top Spenders Chart
+            const spendersCtx = document.getElementById('topSpendersChart').getContext('2d');
+            charts.topSpenders = new Chart(spendersCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['John Doe', 'Jane Smith', 'Bob Wilson', 'Alice Brown', 'Charlie Davis'],
+                    datasets: [{
+                        label: 'Total Spending (LKR)',
+                        data: [15000, 12500, 10800, 9200, 8500],
+                        backgroundColor: 'rgba(34, 197, 94, 0.8)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Top 5 Spending Customers'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'LKR ' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // User Spending Trends Chart
+            const trendsCtx = document.getElementById('userSpendingTrendsChart').getContext('2d');
+            charts.userSpendingTrends = new Chart(trendsCtx, {
+                type: 'line',
+                data: {
+                    labels: generateLastNDaysLabels(30),
+                    datasets: [{
+                        label: 'Average Spending per User (LKR)',
+                        data: generateSampleData(30, 100, 500),
+                        borderColor: 'rgb(34, 197, 94)',
+                        backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Average Spending Trends'
+                        }
+                    }
+                }
+            });
+
+            // Customer Segment Chart
+            const segmentCtx = document.getElementById('customerSegmentChart').getContext('2d');
+            charts.customerSegment = new Chart(segmentCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['High Value', 'Medium Value', 'Low Value', 'New Customers'],
+                    datasets: [{
+                        data: [15, 35, 30, 20],
+                        backgroundColor: [
+                            'rgba(239, 68, 68, 0.8)',
+                            'rgba(251, 191, 36, 0.8)',
+                            'rgba(34, 197, 94, 0.8)',
+                            'rgba(79, 70, 229, 0.8)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Customer Segments (%)'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Report card switching
+        $('.report-card').click(function() {
+            $('.report-card').removeClass('active');
+            $(this).addClass('active');
+            
+            const reportType = $(this).data('report');
+            
+            // Hide all chart containers
+            $('.report-charts').hide();
+            
+            // Show selected chart container
+            $('#' + reportType + 'Charts').show();
+            
+            // Update chart title
+            const titles = {
+                revenue: 'Revenue Analytics',
+                payments: 'Payment Analysis',
+                discounts: 'Discount Analytics',
+                users: 'Customer Analytics'
+            };
+            $('#chartTitle').html('<i class="fas fa-chart-line"></i> ' + titles[reportType]);
+            
+            // Update generating text
+            $('#generatingReportText').text('Generating ' + $(this).find('.card-title').text() + '...');
+        });
+
+        // Refresh charts
+        $('#refreshChartBtn').click(function() {
+            refreshCharts();
+        });
+
+        function refreshCharts() {
+            // In a real implementation, this would fetch new data from the server
+            Object.values(charts).forEach(chart => {
+                if (chart) chart.update();
+            });
+        }
+
+        // Generate PDF Report
+        $('#generatePDFBtn').click(function() {
+            $('#generatingReportModal').modal('show');
+            
+            const reportType = $('.report-card.active').data('report');
+            const reportTitle = $('.report-card.active').find('.card-title').text();
+            
+            setTimeout(function() {
+                generatePDF(reportType, reportTitle);
+            }, 2000);
+        });
+
+        function generatePDF(reportType, reportTitle) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: 'a4'
+            });
+
+            // Add title
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(22);
+            doc.text('SpotOn ' + reportTitle, 20, 20);
+
+            // Add date range
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'normal');
+            doc.text('Period: ' + $('#startDate').val() + ' to ' + $('#endDate').val(), 20, 30);
+
+            // Add generation date
+            const today = new Date();
+            doc.text('Generated on: ' + today.toISOString().split('T')[0], 20, 35);
+
+            // Add description based on report type
+            let description = '';
+            if (reportType === 'revenue') {
+                description = 'This report provides a comprehensive analysis of revenue from all parking transactions, including trends and breakdowns by payment method.';
+            } else if (reportType === 'payments') {
+                description = 'This report analyzes payment transactions, success rates, and method distributions across the parking system.';
+            } else if (reportType === 'discounts') {
+                description = 'This report shows discount coupon usage patterns, savings generated, and coupon performance metrics.';
+            } else if (reportType === 'users') {
+                description = 'This report analyzes customer spending behavior, top spenders, and customer segmentation data.';
+            }
+
+            doc.setFontSize(10);
+            doc.text(description, 20, 45, { maxWidth: 170 });
+
+            // Add summary data
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Executive Summary', 20, 60);
+
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'normal');
+            
+            // Get actual data from the page
+            const totalRevenue = document.querySelector('[th\\:text*="totalRevenue"]')?.textContent || 'LKR 0';
+            const totalPayments = document.querySelector('[th\\:text*="totalPayments"]')?.textContent || '0';
+            const successfulPayments = document.querySelector('[th\\:text*="successfulPayments"]')?.textContent || '0';
+            
+            doc.text('Total Revenue: ' + totalRevenue, 20, 70);
+            doc.text('Total Payments: ' + totalPayments, 20, 75);
+            doc.text('Successful Payments: ' + successfulPayments, 20, 80);
+
+            // Add charts section placeholder
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Analytics Charts', 20, 95);
+
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'italic');
+            doc.text('(Charts would be rendered here in a production implementation)', 20, 105);
+
+            // Add footer
+            doc.setFontSize(8);
+            doc.setFont('helvetica', 'normal');
+            doc.text('Generated by SpotOn Financial Reporting System', 20, 280);
+
+            // Save the PDF
+            doc.save(`SpotOn_${reportType}_Report_${today.toISOString().split('T')[0]}.pdf`);
+
+            // Hide modal
+            setTimeout(function() {
+                $('#generatingReportModal').modal('hide');
+            }, 500);
+        }
+
+        // Helper functions
+        function generateSampleData(days, min, max) {
+            const data = [];
+            for (let i = 0; i < days; i++) {
+                data.push(Math.round(Math.random() * (max - min) + min));
+            }
+            return data;
+        }
+
+        function generateSampleRevenueData(days) {
+            const data = [];
+            const baseRevenue = 2000;
+            for (let i = 0; i < days; i++) {
+                // Simulate weekend spikes
+                const date = moment().subtract(days - i - 1, 'days');
+                const isWeekend = date.day() === 0 || date.day() === 6;
+                const multiplier = isWeekend ? 1.5 : 1;
+                data.push(Math.round((baseRevenue + Math.random() * 1000) * multiplier));
+            }
+            return data;
+        }
+
+        function generateLastNDaysLabels(days) {
+            const labels = [];
+            for (let i = days - 1; i >= 0; i--) {
+                labels.push(moment().subtract(i, 'days').format('MMM DD'));
+            }
+            return labels;
+        }
+
+        // Initialize everything when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                initializeCharts();
+                console.log('Charts initialized successfully');
+            } catch (error) {
+                console.error('Error initializing charts:', error);
+            }
+        });
+    </script>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generating Report Modal -->
+    <div class="modal fade" id="generatingReportModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center py-4">
+                    <div class="mb-3">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                    <h5 id="generatingReportText">Generating Revenue Report...</h5>
+                    <p class="text-muted">This may take a few moments.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+<script src="/js/ui-dialogs.js"></script>
+</body>
+</html>

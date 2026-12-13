@@ -1,0 +1,34 @@
+# Build output - never commit
+target/
+*.jar
+*.war
+
+# Secrets - never commit
+.env
+.env.*
+!.env.example
+
+# IDE and editor files
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.project
+.classpath
+.settings/
+.factorypath
+
+# Tool folders for this workspace
+.freebuff/
+.cloud-attachments/
+.agents/
+
+# OS and misc
+.DS_Store
+*.log
+logs/
+
+# Animation / test-data assets (not needed to run the app)
+src/main/resources/templates/client/animation/
+src/main/resources/static/animations/

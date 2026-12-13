@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - Lot Manager Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #1e293b;
+            --accent-color: #0ea5e9;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --light-bg: #f0f9ff;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --text-muted: #64748b;
+            --shadow-light: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-medium: 0 4px 12px rgba(0,0,0,0.12);
+            --shadow-heavy: 0 10px 30px rgba(0,0,0,0.15);
+            --gradient-primary: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        body {
+            overflow-x: hidden;
+            background: linear-gradient(to bottom, #f0f9ff, #ffffff);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: var(--white);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            border-right: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+            overflow-x: hidden;
+            padding: 2rem 2rem;
+        }
+        
+        .sidebar .nav-link {
+            color: var(--text-muted);
+            margin: 4px 8px;
+            border-radius: 10px;
+            transition: all 0.25s ease;
+            padding: 12px 16px;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.08);
+        }
+        
+        .sidebar .nav-link.active {
+            color: var(--primary-color);
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.1) 0%, rgba(37, 99, 235, 0.05) 100%);
+            font-weight: 600;
+        }
+        
+        .admin-header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: var(--shadow-light);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--white);
+        }
+        
+        .card:hover {
+            box-shadow: var(--shadow-medium);
+            transform: translateY(-2px);
+        }
+        
+        /* Modern stat cards with gradients */
+        .stat-card {
+            background: var(--white);
+            color: var(--secondary-color);
+            cursor: pointer;
+            position: relative;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+        
+        .stat-card-lots::before {
+            background: var(--gradient-primary);
+        }
+        
+        .stat-card-capacity::before {
+            background: var(--gradient-success);
+        }
+        
+        .stat-card-actions::before {
+            background: var(--gradient-warning);
+        }
+        
+        .stat-icon {
+            font-size: 3rem;
+            opacity: 0.85;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .stat-card-lots .stat-icon {
+            color: var(--primary-color);
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        }
+        
+        .stat-card-capacity .stat-icon {
+            color: var(--success-color);
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+        }
+        
+        .stat-card-actions .stat-icon {
+            color: var(--warning-color);
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        }
+        
+        .stat-card:hover .stat-icon {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+        
+        .stat-number {
+            font-size: 2.4rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--secondary-color);
+            letter-spacing: -0.5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        
+        /* Modern table styling */
+        .recent-lots-card {
+            background: var(--white);
+            border: none;
+        }
+        
+        .table {
+            margin-bottom: 0;
+        }
+        
+        .table thead th {
+            background: linear-gradient(to right, #f8fafc, #f1f5f9);
+            color: var(--secondary-color);
+            border-bottom: 2px solid var(--border-color);
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 16px 16px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        
+        .table tbody tr {
+            transition: all 0.25s ease;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .table-hover tbody tr:hover {
+            background: linear-gradient(to right, #f8fafc, #ffffff);
+        }
+        
+        .table td {
+            padding: 16px;
+            vertical-align: middle;
+            color: var(--secondary-color);
+            font-weight: 500;
+        }
+        
+        /* Modern buttons with gradients */
+        .quick-action-btn {
+            border-radius: 10px;
+            padding: 14px 24px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            letter-spacing: 0.3px;
+        }
+        
+        .quick-action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .quick-action-btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-create {
+            background: var(--gradient-success);
+            color: white;
+        }
+        
+        .btn-create:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+        }
+        
+        .btn-view {
+            background: var(--gradient-primary);
+            color: white;
+        }
+        
+        .btn-view:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+            color: white;
+        }
+        
+        .btn-reports {
+            background: var(--white);
+            border: 2px solid var(--border-color);
+            color: var(--secondary-color);
+        }
+        
+        .btn-reports:hover {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .btn-export {
+            background: var(--white);
+            border: 2px solid var(--border-color);
+            color: var(--secondary-color);
+        }
+        
+        .btn-export:hover {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        /* Badge styling */
+        .badge {
+            font-weight: 700;
+            font-size: 0.8rem;
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+        
+        .bg-success {
+            background: var(--gradient-success) !important;
+        }
+        
+        .bg-secondary {
+            background: linear-gradient(135deg, #64748b 0%, #475569 100%) !important;
+        }
+        
+        /* System info card styling - Modern */
+        .system-info-card {
+            border-top: 3px solid var(--gradient-primary);
+        }
+        
+        .system-info-card .card-header {
+            background: linear-gradient(to right, #f8fafc, #f1f5f9);
+            border-bottom: 1px solid var(--border-color);
+            color: var(--secondary-color);
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+        
+        .text-primary {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800 !important;
+            font-size: 1.8rem;
+        }
+        
+        .text-success {
+            background: var(--gradient-success);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800 !important;
+            font-size: 1.8rem;
+        }
+        
+        .text-muted {
+            color: var(--text-muted) !important;
+        }
+        
+        /* Welcome text */
+        .welcome-text {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        
+        /* Loading overlay modern styling */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(248, 249, 250, 0.96);
+            display: none;
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+        
+        .loading-content {
+            background: var(--white);
+            padding: 50px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: var(--shadow-heavy);
+            border: 1px solid var(--border-color);
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Modern alert styling */
+        .alert {
+            border: none;
+            border-radius: 12px;
+            border-left: 4px solid transparent;
+            font-weight: 600;
+        }
+        
+        .alert-success {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%);
+            border-left-color: var(--success-color);
+            color: #047857;
+        }
+        
+        .alert-danger {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(239, 68, 68, 0.05) 100%);
+            border-left-color: var(--danger-color);
+            color: #991b1b;
+        }
+        
+        /* Card header styling */
+        .card-header {
+            border-bottom: 1px solid var(--border-color);
+            background: var(--white);
+            padding: 1.5rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+        }
+        
+        .card-body {
+            padding: 2rem;
+        }
+        
+        /* Info text styling */
+        .info-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 1rem;
+            }
+        }
+        
+        /* Container improvements */
+        .container-fluid {
+            max-width: 100%;
+            padding-left: 0;
+            padding-right: 0;
+        }
+        
+        /* Sidebar branding */
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+        
+        .sidebar-brand h4 {
+            color: var(--secondary-color);
+            font-weight: 800;
+            font-size: 1.3rem;
+            margin: 0;
+            letter-spacing: -0.5px;
+        }
+        
+        .sidebar hr {
+            border-color: var(--border-color);
+            margin: 16px 8px;
+        }
+        
+        /* Card header title styling */
+        .card-header h5 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            margin: 0;
+        }
+        
+        /* Quick actions card */
+        .quick-actions-card {
+            background: var(--white);
+            border-radius: 16px;
+        }
+        
+        .quick-actions-card .card-header {
+            border-bottom: 2px solid var(--border-color);
+            padding: 1.5rem;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <h5 class="mb-2">Loading Dashboard</h5>
+            <p class="text-muted mb-0">Please wait while we fetch your data...</p>
+        </div>
+    </div>
+
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Fixed Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-brand">
+                    <h4>
+                        <i class="fas fa-parking me-2 text-primary"></i>
+                        Lot Manager
+                    </h4>
+                </div>
+                <nav class="nav flex-column px-3">
+                    <a class="nav-link active" href="/admin/lot-manager">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="/admin/lot-manager/lots">
+                        <i class="fas fa-building me-2"></i> All Lots
+                    </a>
+                    <a class="nav-link" href="/admin/lot-manager/create">
+                        <i class="fas fa-plus-circle me-2"></i> Create Lot
+                    </a>
+                    <hr>
+                    <small class="text-muted px-3 mb-2 d-block">Slot Management</small>
+                    <a class="nav-link" href="/admin/lot-manager/slots-lots">
+                        <i class="fas fa-th-large me-2"></i> Manage Slots
+                    </a>
+                    <a class="nav-link" href="/admin/lot-manager/slots">
+                        <i class="fas fa-th me-2"></i> All Slots
+                    </a>
+                    <hr>
+                    <a class="nav-link" href="/admin/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content with margin -->
+            <div class="main-content">
+                <!-- Header -->
+                <div class="admin-header p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0" style="color: var(--secondary-color); font-weight: 600;">
+                            <i class="fas fa-tachometer-alt me-2" style="color: var(--accent-color);"></i>
+                            Dashboard
+                        </h3>
+                        <div class="welcome-text">
+                            <i class="fas fa-user-tie me-1"></i>
+                            Welcome, Lot Manager
+                        </div>
+                    </div>
+                </div>
+
+                <div class="container-fluid" style="padding: 0;">
+                    <!-- Flash Messages -->
+                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <span th:text="${successMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    
+                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <span th:text="${errorMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <!-- Statistics Cards -->
+                    <div class="row mb-4 g-4">
+                        <div class="col-md-4">
+                            <div class="card stat-card stat-card-lots" onclick="navigateToLots()" style="cursor: pointer;">
+                                <div class="card-body text-center py-4">
+                                    <i class="fas fa-building stat-icon"></i>
+                                    <div class="stat-number" th:text="${totalLots ?: 0}" data-target="totalLots">0</div>
+                                    <div class="stat-label">Total Parking Lots</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card stat-card stat-card-capacity" onclick="navigateToLots()" style="cursor: pointer;">
+                                <div class="card-body text-center py-4">
+                                    <i class="fas fa-car stat-icon"></i>
+                                    <div class="stat-number" th:text="${totalCapacity ?: 0}" data-target="totalCapacity">0</div>
+                                    <div class="stat-label">Total Capacity</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card stat-card stat-card-actions" onclick="showQuickActions()" style="cursor: pointer;">
+                                <div class="card-body text-center py-4">
+                                    <i class="fas fa-tools stat-icon"></i>
+                                    <div class="stat-number">Quick</div>
+                                    <div class="stat-label">Actions Available</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Content Row -->
+                    <div class="row g-4">
+                        <!-- Recent Lots -->
+                        <div class="col-lg-8">
+                            <div class="card recent-lots-card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-clock me-2" style="color: var(--primary-color);"></i>
+                                        Recent Parking Lots
+                                    </h5>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Lot Name</th>
+                                                    <th>Location</th>
+                                                    <th>Floor</th>
+                                                    <th>Capacity</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr th:each="lot, lotStat : ${recentLots}" th:if="${lotStat.index lt 5}">
+                                                    <td>
+                                                        <div style="font-weight: 700; color: var(--secondary-color);" th:text="${lot.lotName}"></div>
+                                                        <small class="text-muted" th:if="${lot.description}" 
+                                                               th:text="${#strings.abbreviate(lot.description, 30)}"></small>
+                                                    </td>
+                                                    <td th:text="${lot.location}"></td>
+                                                    <td th:text="${lot.floorLevel}"></td>
+                                                    <td>
+                                                        <span th:text="${lot.totalSlots}"></span>
+                                                        <small class="text-muted"> slots</small>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge" 
+                                                              th:classappend="${lot.isActive} ? 'bg-success' : 'bg-secondary'"
+                                                              th:text="${lot.isActive} ? 'Active' : 'Inactive'"></span>
+                                                    </td>
+                                                </tr>
+                                                <tr th:if="${#lists.isEmpty(recentLots)}">
+                                                    <td colspan="5" class="text-center py-5">
+                                                        <i class="fas fa-folder-open fa-3x mb-3 d-block" style="color: var(--border-color); opacity: 0.5;"></i>
+                                                        <div style="color: var(--text-muted); font-weight: 600;">No lots found. Create your first parking lot!</div>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="text-center border-top" style="margin-top: 1rem; padding-top: 1.5rem;" th:if="${not #lists.isEmpty(recentLots)}">
+                                        <a href="/admin/lot-manager/lots" class="btn quick-action-btn btn-view" style="margin: 0;">
+                                            <i class="fas fa-eye"></i>View All Lots
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="col-lg-4">
+                            <div class="card quick-actions-card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-bolt me-2" style="color: var(--warning-color);"></i>
+                                        Quick Actions
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="d-grid gap-3">
+                                        <button class="btn quick-action-btn btn-create" onclick="navigateWithLoading('/admin/lot-manager/create')">
+                                            <i class="fas fa-plus"></i>Create New Lot
+                                        </button>
+                                        <button class="btn quick-action-btn btn-view" onclick="navigateWithLoading('/admin/lot-manager/lots')">
+                                            <i class="fas fa-building"></i>View All Lots
+                                        </button>
+                                        <button class="btn quick-action-btn btn-reports" onclick="showComingSoon('Reports')">
+                                            <i class="fas fa-chart-bar"></i>View Reports
+                                        </button>
+                                        <button class="btn quick-action-btn btn-export" onclick="showComingSoon('Export')">
+                                            <i class="fas fa-download"></i>Export Data
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- System Info Card -->
+                            <div class="card mt-4 system-info-card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        System Information
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row text-center">
+                                        <div class="col-6">
+                                            <div class="fw-bold text-primary h5 mb-0" id="uptimeHours">0</div>
+                                            <small class="info-label">Hours Online</small>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="fw-bold text-success h5 mb-0">99.9%</div>
+                                            <small class="info-label">Uptime</small>
+                                        </div>
+                                    </div>
+                                    <hr style="border-color: var(--border-color);">
+                                    <div class="small text-muted text-center">
+                                        Last updated: <span id="lastUpdated">Just now</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Simulate loading and animate numbers
+            setTimeout(() => {
+                animateStatNumbers();
+                updateSystemInfo();
+            }, 300);
+
+            // Auto-hide alerts
+            setTimeout(() => {
+                const alerts = document.querySelectorAll('.alert');
+                alerts.forEach(alert => {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                });
+            }, 5000);
+        });
+
+        function animateStatNumbers() {
+            const statNumbers = document.querySelectorAll('.stat-number[data-target]');
+            statNumbers.forEach(element => {
+                const target = parseInt(element.textContent) || 0;
+                animateNumber(element, 0, target, 1000);
+            });
+        }
+
+        function animateNumber(element, start, end, duration) {
+            const range = end - start;
+            const startTime = performance.now();
+
+            function updateNumber(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const current = Math.floor(start + (range * progress));
+                
+                element.textContent = current;
+
+                if (progress < 1) {
+                    requestAnimationFrame(updateNumber);
+                }
+            }
+
+            requestAnimationFrame(updateNumber);
+        }
+
+        function updateSystemInfo() {
+            // Simulate system uptime
+            const uptimeElement = document.getElementById('uptimeHours');
+            const randomUptime = Math.floor(Math.random() * 168) + 24; // 24-192 hours
+            animateNumber(uptimeElement, 0, randomUptime, 800);
+
+            // Update last updated time
+            document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString();
+        }
+
+        function navigateWithLoading(url) {
+            showLoadingOverlay();
+            setTimeout(() => {
+                window.location.href = url;
+            }, 800);
+        }
+
+        function navigateToLots() {
+            navigateWithLoading('/admin/lot-manager/lots');
+        }
+
+        function showQuickActions() {
+            const quickActionsCard = document.querySelector('.col-md-4 .card');
+            quickActionsCard.scrollIntoView({ behavior: 'smooth' });
+            
+            // Add highlight effect
+            quickActionsCard.style.transition = 'all 0.3s ease';
+            quickActionsCard.style.transform = 'scale(1.02)';
+            quickActionsCard.style.boxShadow = '0 10px 30px rgba(111, 66, 193, 0.3)';
+            
+            setTimeout(() => {
+                quickActionsCard.style.transform = '';
+                quickActionsCard.style.boxShadow = '';
+            }, 1000);
+        }
+
+        function showComingSoon(feature) {
+            // Create and show a toast notification
+            const toastHtml = `
+                <div class="toast position-fixed top-0 end-0 m-3" role="alert" style="z-index: 1055;">
+                    <div class="toast-header">
+                        <i class="fas fa-info-circle text-info me-2"></i>
+                        <strong class="me-auto">Coming Soon</strong>
+                        <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+                    </div>
+                    <div class="toast-body">
+                        ${feature} feature is coming soon! Stay tuned for updates.
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', toastHtml);
+            const toast = new bootstrap.Toast(document.querySelector('.toast:last-child'));
+            toast.show();
+            
+            // Remove toast element after it's hidden
+            setTimeout(() => {
+                document.querySelector('.toast:last-child')?.remove();
+            }, 5000);
+        }
+
+        function showLoadingOverlay() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideLoadingOverlay() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+            document.body.style.overflow = '';
+        }
+
+        // Update time every minute
+        setInterval(() => {
+            document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString();
+        }, 60000);
+    </script>
+</body>
+</html>

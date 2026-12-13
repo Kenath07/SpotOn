@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - My Profile</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/profile-page.css}">
+    <link rel="stylesheet" th:href="@{/css/chatbot.css}">
+    
+    <!-- Include reusable styles -->
+    <th:block th:replace="~{client/fragments/styles :: navbar-styles}"></th:block>
+    <th:block th:replace="~{client/fragments/footer :: footer-styles}"></th:block>
+</head>
+<body>
+    <!-- Include Reusable Navigation Bar -->
+    <th:block th:replace="~{client/fragments/navbar :: navbar(activePage='profile')}"></th:block>
+            </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Profile Container -->
+    <div class="profile-container">
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="profile-avatar-large">
+                <span th:text="${user != null ? user.fullName.substring(0,1).toUpperCase() + (user.fullName.indexOf(' ') > 0 ? user.fullName.substring(user.fullName.indexOf(' ')+1, user.fullName.indexOf(' ')+2).toUpperCase() : '') : 'JD'}">JD</span>
+            </div>
+            <h1 class="profile-name" th:text="${user != null ? user.fullName : 'John Doe'}">John Doe</h1>
+            <p class="profile-username" th:text="${user != null ? '@' + user.username : '@johndoe'}">@johndoe</p>
+            
+            <div class="profile-stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="vehicleCount">0</div>
+                    <div class="stat-label">Vehicles</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="reservationCount">0</div>
+                    <div class="stat-label">Reservations</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="memberSince">2024</div>
+                    <div class="stat-label">Member Since</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Personal Information -->
+            <div class="col-lg-4">
+                <div class="profile-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-user"></i>
+                        Personal Information
+                    </h3>
+                    
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">Email Address</div>
+                            <div class="info-value" th:text="${user != null ? user.email : 'john.doe@example.com'}">john.doe@example.com</div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">Phone Number</div>
+                            <div class="info-value" th:text="${user != null ? user.phoneNumber : '+1 (555) 123-4567'}">+1 (555) 123-4567</div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-icon">
+                            <i class="fas fa-id-card"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">Username</div>
+                            <div class="info-value" th:text="${user != null ? user.username : 'johndoe'}">johndoe</div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-edit-profile w-100" onclick="showEditProfileModal()">
+                        <i class="fas fa-edit me-2"></i>
+                        Edit Profile
+                    </button>
+                </div>
+
+                <!-- Loyalty Points Section -->
+                <div class="profile-section" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; margin-top: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <h3 class="section-title" style="color: white; border-bottom: none; padding-bottom: 0; margin-bottom: 0;">
+                            <i class="fas fa-gift"></i>
+                            Loyalty Points
+                        </h3>
+                        <button class="btn btn-sm btn-light" onclick="loadLoyaltyPoints()" title="Refresh loyalty points" style="padding: 4px 8px; font-size: 0.8rem;">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                    <div style="border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 12px; margin-bottom: 12px;"></div>
+                    
+                    <div class="info-item" style="border-bottom: none;">
+                        <div class="info-icon" style="color: white;">
+                            <i class="fas fa-coins"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label" style="color: rgba(255,255,255,0.8);">Available Points</div>
+                            <div class="info-value" style="color: white; font-size: 1.8rem; font-weight: bold;" id="loyaltyPoints">0</div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px;">
+                        <div style="background: rgba(255,255,255,0.1); padding: 12px; border-radius: 6px; text-align: center;">
+                            <div style="font-size: 0.85rem; color: rgba(255,255,255,0.8); margin-bottom: 4px;">Total Earned</div>
+                            <div id="loyaltyEarned" style="font-size: 1.3rem; font-weight: bold; color: white;">0</div>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 12px; border-radius: 6px; text-align: center;">
+                            <div style="font-size: 0.85rem; color: rgba(255,255,255,0.8); margin-bottom: 4px;">Used</div>
+                            <div id="loyaltyUsed" style="font-size: 1.3rem; font-weight: bold; color: white;">0</div>
+                        </div>
+                    </div>
+                    
+                    <p style="font-size: 0.85rem; color: rgba(255,255,255,0.8); margin-top: 12px; margin-bottom: 0;">
+                        <i class="fas fa-info-circle"></i> 5 points = 1 parking discount credit
+                    </p>
+                </div>
+            </div>
+
+            <!-- Vehicle Management -->
+            <div class="col-lg-8">
+                <div class="profile-section">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3 class="section-title mb-0">
+                            <i class="fas fa-car"></i>
+                            My Vehicles
+                        </h3>
+                        <button class="btn btn-primary" onclick="showAddVehicleModal()">
+                            <i class="fas fa-plus me-2"></i>
+                            Add Vehicle
+                        </button>
+                    </div>
+                    
+                    <!-- Loading State -->
+                    <div id="vehiclesLoading" class="text-center p-4">
+                        <div class="loading-spinner"></div>
+                        <p class="mt-2 text-muted">Loading vehicles...</p>
+                    </div>
+                    
+                    <!-- Vehicles Grid -->
+                    <div id="vehiclesGrid" class="vehicle-grid" style="display: none;">
+                        <!-- Vehicles will be loaded here dynamically -->
+                    </div>
+                    
+                    <!-- Empty State -->
+                    <div id="vehiclesEmpty" class="empty-state" style="display: none;">
+                        <div class="empty-icon">
+                            <i class="fas fa-car"></i>
+                        </div>
+                        <h5>No vehicles registered</h5>
+                        <p>Add your first vehicle to start making reservations</p>
+                        <button class="btn btn-primary" onclick="showAddVehicleModal()">
+                            <i class="fas fa-plus me-2"></i>
+                            Add Your First Vehicle
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editProfileModalLabel">
+                        <i class="fas fa-user-edit me-2"></i>Edit Profile
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editProfileForm">
+                        <div class="mb-3">
+                            <label for="editFullName" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="editFullName" name="fullName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editEmail" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="editEmail" name="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editPhoneNumber" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="editPhoneNumber" name="phoneNumber" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editUsername" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="editUsername" name="username" readonly disabled>
+                            <small class="text-muted">Username cannot be changed</small>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveProfileChanges()">
+                        <i class="fas fa-save me-2"></i>Save Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Vehicle Modal -->
+    <div class="modal fade" id="addVehicleModal" tabindex="-1" aria-labelledby="addVehicleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addVehicleModalLabel">
+                        <i class="fas fa-plus me-2"></i>Add New Vehicle
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Vehicle form will be inserted here -->
+                    <div id="vehicleFormContainer">
+                        <!-- Form content will be loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Profile Edit Functionality
+        let editProfileModal;
+        let currentUserData = null;
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            editProfileModal = new bootstrap.Modal(document.getElementById('editProfileModal'));
+            loadUserVehicles();
+            
+            // Store current user data from Thymeleaf
+            currentUserData = {
+                username: /*[[${user.username}]]*/ '',
+                fullName: /*[[${user.fullName}]]*/ '',
+                email: /*[[${user.email}]]*/ '',
+                phoneNumber: /*[[${user.phoneNumber}]]*/ ''
+            };
+        });
+
+        // Show Edit Profile Modal
+        function showEditProfileModal() {
+            // Pre-fill form with current data
+            document.getElementById('editUsername').value = currentUserData.username;
+            document.getElementById('editFullName').value = currentUserData.fullName;
+            document.getElementById('editEmail').value = currentUserData.email;
+            document.getElementById('editPhoneNumber').value = currentUserData.phoneNumber;
+            
+            // Show modal
+            editProfileModal.show();
+        }
+
+        // Save Profile Changes
+        async function saveProfileChanges() {
+            const fullName = document.getElementById('editFullName').value.trim();
+            const email = document.getElementById('editEmail').value.trim();
+            const phoneNumber = document.getElementById('editPhoneNumber').value.trim();
+
+            // Validate inputs
+            if (!fullName || !email || !phoneNumber) {
+                showErrorMessage('All fields are required');
+                return;
+            }
+
+            if (!validateEmail(email)) {
+                showErrorMessage('Please enter a valid email address');
+                return;
+            }
+
+            if (!validatePhoneNumber(phoneNumber)) {
+                showErrorMessage('Please enter a valid phone number');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/user/profile', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        fullName: fullName,
+                        email: email,
+                        phoneNumber: phoneNumber
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Update current user data
+                    currentUserData.fullName = result.user.fullName;
+                    currentUserData.email = result.user.email;
+                    currentUserData.phoneNumber = result.user.phoneNumber;
+
+                    // Update UI
+                    updateProfileUI(result.user);
+
+                    // Close modal
+                    editProfileModal.hide();
+
+                    // Show success message
+                    showSuccessMessage(result.message || 'Profile updated successfully!');
+                } else {
+                    showErrorMessage(result.message || 'Failed to update profile');
+                }
+            } catch (error) {
+                console.error('Error updating profile:', error);
+                showErrorMessage('An error occurred while updating your profile. Please try again.');
+            }
+        }
+
+        // Update Profile UI
+        function updateProfileUI(user) {
+            // Update profile header
+            const profileName = document.querySelector('.profile-name');
+            if (profileName) {
+                profileName.textContent = user.fullName;
+            }
+
+            // Update profile avatar initials
+            const profileAvatar = document.querySelector('.profile-avatar-large span');
+            if (profileAvatar) {
+                const names = user.fullName.split(' ');
+                const initials = names.length > 1 
+                    ? names[0][0].toUpperCase() + names[names.length - 1][0].toUpperCase()
+                    : names[0][0].toUpperCase();
+                profileAvatar.textContent = initials;
+            }
+
+            // Update info sections
+            const emailValue = document.querySelector('.info-item:nth-child(1) .info-value');
+            if (emailValue) {
+                emailValue.textContent = user.email;
+            }
+
+            const phoneValue = document.querySelector('.info-item:nth-child(2) .info-value');
+            if (phoneValue) {
+                phoneValue.textContent = user.phoneNumber;
+            }
+        }
+
+        // Validation helpers
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        function validatePhoneNumber(phone) {
+            // Accept various phone formats
+            const re = /^[\d\s\-\+\(\)]+$/;
+            return phone.length >= 10 && re.test(phone);
+        }
+
+        // Vehicle management functionality
+        let currentVehicles = [];
+        
+        loadUserVehicles();
+
+        async function loadUserVehicles() {
+            try {
+                const response = await fetch('/client/vehicles/api');
+                if (!response.ok) {
+                    throw new Error('Failed to fetch vehicles');
+                }
+                
+                currentVehicles = await response.json();
+                displayVehicles(currentVehicles);
+                updateVehicleStats();
+                
+            } catch (error) {
+                console.error('Error loading vehicles:', error);
+                showVehiclesError();
+            }
+        }
+
+        function displayVehicles(vehicles) {
+            const loading = document.getElementById('vehiclesLoading');
+            const grid = document.getElementById('vehiclesGrid');
+            const empty = document.getElementById('vehiclesEmpty');
+            
+            loading.style.display = 'none';
+            
+            if (vehicles.length === 0) {
+                empty.style.display = 'block';
+                grid.style.display = 'none';
+                return;
+            }
+            
+            empty.style.display = 'none';
+            grid.style.display = 'grid';
+            
+            grid.innerHTML = vehicles.map(vehicle => createVehicleCard(vehicle)).join('');
+        }
+
+        function createVehicleCard(vehicle) {
+            const vehicleType = vehicle.vehicleType.toLowerCase();
+            return `
+                <div class="vehicle-card">
+                    <span class="vehicle-type-badge vehicle-type-${vehicleType}">${vehicle.vehicleTypeDisplayName}</span>
+                    <div class="vehicle-info">
+                        <h5>${vehicle.brand} ${vehicle.model}</h5>
+                        <div class="vehicle-details">
+                            <div><strong>License Plate:</strong> ${vehicle.licensePlate}</div>
+                            <div><strong>Color:</strong> ${vehicle.color}</div>
+                            <div><strong>Year:</strong> ${vehicle.yearManufactured || 'Unknown'}</div>
+                            ${getVehicleSpecificDetails(vehicle)}
+                        </div>
+                        <div class="vehicle-actions">
+                            <button class="btn-action btn-edit" onclick="editVehicle(${vehicle.id})">
+                                <i class="fas fa-edit me-1"></i>Edit
+                            </button>
+                            <button class="btn-action btn-delete" onclick="deleteVehicle(${vehicle.id})">
+                                <i class="fas fa-trash me-1"></i>Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getVehicleSpecificDetails(vehicle) {
+            switch (vehicle.vehicleType) {
+                case 'CAR':
+                    return `
+                        <div><strong>Doors:</strong> ${vehicle.numberOfDoors || 'Unknown'}</div>
+                        <div><strong>Engine:</strong> ${vehicle.engineTypeDisplayName || 'Unknown'}</div>
+                        <div><strong>Transmission:</strong> ${vehicle.transmissionTypeDisplayName || 'Unknown'}</div>
+                    `;
+                case 'BIKE':
+                    return `
+                        <div><strong>Engine:</strong> ${vehicle.engineCapacityDisplay || 'Unknown'}</div>
+                        <div><strong>Type:</strong> ${vehicle.bikeTypeDisplayName || 'Unknown'}</div>
+                        <div><strong>Sidecar:</strong> ${vehicle.hasSidecar ? 'Yes' : 'No'}</div>
+                    `;
+                case 'JEEP':
+                    return `
+                        <div><strong>Drive Type:</strong> ${vehicle.driveTypeDisplayName || 'Unknown'}</div>
+                        <div><strong>Ground Clearance:</strong> ${vehicle.groundClearanceDisplay || 'Unknown'}</div>
+                        <div><strong>Winch:</strong> ${vehicle.hasWinch ? 'Yes' : 'No'}</div>
+                    `;
+                case 'VAN':
+                    return `
+                        <div><strong>Type:</strong> ${vehicle.vanTypeDisplayName || 'Unknown'}</div>
+                        <div><strong>Seats:</strong> ${vehicle.numberOfSeats || 'Unknown'}</div>
+                        <div><strong>Sliding Door:</strong> ${vehicle.hasSlidingDoor ? 'Yes' : 'No'}</div>
+                    `;
+                default:
+                    return '';
+            }
+        }
+
+        function updateVehicleStats() {
+            document.getElementById('vehicleCount').textContent = currentVehicles.length;
+        }
+
+        function showVehiclesError() {
+            const loading = document.getElementById('vehiclesLoading');
+            const grid = document.getElementById('vehiclesGrid');
+            const empty = document.getElementById('vehiclesEmpty');
+            
+            loading.style.display = 'none';
+            grid.style.display = 'none';
+            empty.innerHTML = `
+                <div class="empty-icon text-danger">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h5>Error Loading Vehicles</h5>
+                <p>There was a problem loading your vehicles. Please try again.</p>
+                <button class="btn btn-primary" onclick="loadUserVehicles()">
+                    <i class="fas fa-sync-alt me-2"></i>Retry
+                </button>
+            `;
+            empty.style.display = 'block';
+        }
+
+        function showAddVehicleModal() {
+            // This will be implemented with the vehicle form
+            const modal = new bootstrap.Modal(document.getElementById('addVehicleModal'));
+            loadVehicleForm();
+            modal.show();
+        }
+
+        function loadVehicleForm() {
+            document.getElementById('vehicleFormContainer').innerHTML = `
+                <!-- Vehicle Type Selection -->
+                <div class="mb-4">
+                    <label class="form-label">
+                        <i class="fas fa-car me-2"></i>
+                        Select Vehicle Type
+                    </label>
+                    <select class="form-select" id="vehicleTypeSelect" onchange="loadVehicleTypeForm()">
+                        <option value="">Choose vehicle type...</option>
+                        <option value="CAR">Car</option>
+                        <option value="BIKE">Bike</option>
+                        <option value="JEEP">Jeep</option>
+                        <option value="VAN">Van</option>
+                    </select>
+                </div>
+
+                <!-- Dynamic Form Container -->
+                <div id="vehicleTypeForm" style="display: none;">
+                    <!-- Form will be loaded based on vehicle type -->
+                </div>
+            `;
+        }
+
+        function loadVehicleTypeForm() {
+            const vehicleType = document.getElementById('vehicleTypeSelect').value;
+            const formContainer = document.getElementById('vehicleTypeForm');
+            
+            if (!vehicleType) {
+                formContainer.style.display = 'none';
+                return;
+            }
+            
+            formContainer.style.display = 'block';
+            
+            const commonFields = `
+                <!-- Common Vehicle Information -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">License Plate *</label>
+                        <input type="text" class="form-control" id="licensePlate" required onblur="checkLicensePlate()">
+                        <div id="licensePlateError" class="text-danger" style="display: none;"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Brand *</label>
+                        <input type="text" class="form-control" id="brand" required>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Model *</label>
+                        <input type="text" class="form-control" id="model" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Color *</label>
+                        <input type="text" class="form-control" id="color" required>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Year of Manufacture</label>
+                        <input type="number" class="form-control" id="yearManufactured" min="1900" max="2025">
+                    </div>
+                </div>
+            `;
+            
+            let specificFields = '';
+            
+            switch (vehicleType) {
+                case 'CAR':
+                    specificFields = `
+                        <hr class="my-4">
+                        <h6 class="mb-3"><i class="fas fa-car me-2"></i>Car Specifications</h6>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Number of Doors</label>
+                                <select class="form-select" id="numberOfDoors">
+                                    <option value="2">2 Doors</option>
+                                    <option value="4" selected>4 Doors</option>
+                                    <option value="5">5 Doors</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Engine Type</label>
+                                <select class="form-select" id="engineType">
+                                    <option value="">Select engine type...</option>
+                                    <option value="PETROL">Petrol</option>
+                                    <option value="DIESEL">Diesel</option>
+                                    <option value="HYBRID">Hybrid</option>
+                                    <option value="ELECTRIC">Electric</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Transmission Type</label>
+                                <select class="form-select" id="transmissionType">
+                                    <option value="">Select transmission...</option>
+                                    <option value="MANUAL">Manual</option>
+                                    <option value="AUTOMATIC">Automatic</option>
+                                </select>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'BIKE':
+                    specificFields = `
+                        <hr class="my-4">
+                        <h6 class="mb-3"><i class="fas fa-motorcycle me-2"></i>Bike Specifications</h6>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Engine Capacity (cc)</label>
+                                <input type="number" class="form-control" id="engineCapacity" min="50" step="1">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Bike Type</label>
+                                <select class="form-select" id="bikeType">
+                                    <option value="">Select bike type...</option>
+                                    <option value="SPORT">Sport</option>
+                                    <option value="CRUISER">Cruiser</option>
+                                    <option value="TOURING">Touring</option>
+                                    <option value="SCOOTER">Scooter</option>
+                                    <option value="DIRT">Dirt Bike</option>
+                                    <option value="STANDARD">Standard</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="hasSidecar">
+                                    <label class="form-check-label" for="hasSidecar">
+                                        Has Sidecar
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'JEEP':
+                    specificFields = `
+                        <hr class="my-4">
+                        <h6 class="mb-3"><i class="fas fa-truck me-2"></i>Jeep Specifications</h6>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Drive Type</label>
+                                <select class="form-select" id="driveType">
+                                    <option value="">Select drive type...</option>
+                                    <option value="TWO_WD">2WD</option>
+                                    <option value="FOUR_WD">4WD</option>
+                                    <option value="AWD">AWD</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Ground Clearance (mm)</label>
+                                <input type="number" class="form-control" id="groundClearance" min="100" step="0.1">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Towing Capacity (kg)</label>
+                                <input type="number" class="form-control" id="towingCapacity" min="0" step="0.1">
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check mt-4">
+                                    <input class="form-check-input" type="checkbox" id="hasWinch">
+                                    <label class="form-check-label" for="hasWinch">
+                                        Has Winch
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'VAN':
+                    specificFields = `
+                        <hr class="my-4">
+                        <h6 class="mb-3"><i class="fas fa-shipping-fast me-2"></i>Van Specifications</h6>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Van Type</label>
+                                <select class="form-select" id="vanType">
+                                    <option value="">Select van type...</option>
+                                    <option value="CARGO">Cargo Van</option>
+                                    <option value="PASSENGER">Passenger Van</option>
+                                    <option value="MINIVAN">Minivan</option>
+                                    <option value="PANEL">Panel Van</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Number of Seats</label>
+                                <input type="number" class="form-control" id="numberOfSeats" min="2" value="2">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Cargo Capacity (m³)</label>
+                                <input type="number" class="form-control" id="cargoCapacity" min="1" step="0.1">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Max Payload (kg)</label>
+                                <input type="number" class="form-control" id="maxPayload" min="500" step="0.1">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" id="hasSlidingDoor">
+                                    <label class="form-check-label" for="hasSlidingDoor">
+                                        Has Sliding Door
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+            }
+            
+            formContainer.innerHTML = `
+                <form id="vehicleForm" onsubmit="submitVehicle(event)">
+                    ${commonFields}
+                    ${specificFields}
+                    
+                    <hr class="my-4">
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="submitVehicleBtn">
+                            <i class="fas fa-plus me-2"></i>Add Vehicle
+                        </button>
+                    </div>
+                </form>
+            `;
+        }
+
+        async function checkLicensePlate() {
+            const licensePlate = document.getElementById('licensePlate').value.trim();
+            const errorDiv = document.getElementById('licensePlateError');
+            
+            if (!licensePlate) {
+                errorDiv.style.display = 'none';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/client/vehicles/api/check-license-plate/${encodeURIComponent(licensePlate)}`);
+                const result = await response.json();
+                
+                if (result.exists) {
+                    errorDiv.textContent = 'This license plate is already registered';
+                    errorDiv.style.display = 'block';
+                    document.getElementById('licensePlate').classList.add('is-invalid');
+                } else {
+                    errorDiv.style.display = 'none';
+                    document.getElementById('licensePlate').classList.remove('is-invalid');
+                    document.getElementById('licensePlate').classList.add('is-valid');
+                }
+            } catch (error) {
+                console.error('Error checking license plate:', error);
+            }
+        }
+
+        async function submitVehicle(event) {
+            event.preventDefault();
+            
+            const vehicleType = document.getElementById('vehicleTypeSelect').value;
+            const submitBtn = document.getElementById('submitVehicleBtn');
+            const originalText = submitBtn.innerHTML;
+            
+            // Show loading state
+            submitBtn.innerHTML = '<span class="loading-spinner"></span> Adding...';
+            submitBtn.disabled = true;
+            
+            try {
+                // Get common form data
+                const formData = {
+                    licensePlate: document.getElementById('licensePlate').value.trim(),
+                    brand: document.getElementById('brand').value.trim(),
+                    model: document.getElementById('model').value.trim(),
+                    color: document.getElementById('color').value.trim(),
+                    yearManufactured: document.getElementById('yearManufactured').value ? parseInt(document.getElementById('yearManufactured').value) : null
+                };
+                
+                // Add vehicle-specific data
+                switch (vehicleType) {
+                    case 'CAR':
+                        formData.numberOfDoors = parseInt(document.getElementById('numberOfDoors').value);
+                        formData.engineType = document.getElementById('engineType').value || null;
+                        formData.transmissionType = document.getElementById('transmissionType').value || null;
+                        break;
+                        
+                    case 'BIKE':
+                        formData.engineCapacity = document.getElementById('engineCapacity').value ? parseInt(document.getElementById('engineCapacity').value) : null;
+                        formData.bikeType = document.getElementById('bikeType').value || null;
+                        formData.hasSidecar = document.getElementById('hasSidecar').checked;
+                        break;
+                        
+                    case 'JEEP':
+                        formData.driveType = document.getElementById('driveType').value || null;
+                        formData.groundClearance = document.getElementById('groundClearance').value ? parseFloat(document.getElementById('groundClearance').value) : null;
+                        formData.towingCapacity = document.getElementById('towingCapacity').value ? parseFloat(document.getElementById('towingCapacity').value) : null;
+                        formData.hasWinch = document.getElementById('hasWinch').checked;
+                        break;
+                        
+                    case 'VAN':
+                        formData.vanType = document.getElementById('vanType').value || null;
+                        formData.numberOfSeats = parseInt(document.getElementById('numberOfSeats').value);
+                        formData.cargoCapacity = document.getElementById('cargoCapacity').value ? parseFloat(document.getElementById('cargoCapacity').value) : null;
+                        formData.maxPayload = document.getElementById('maxPayload').value ? parseFloat(document.getElementById('maxPayload').value) : null;
+                        formData.hasSlidingDoor = document.getElementById('hasSlidingDoor').checked;
+                        break;
+                }
+                
+                // Submit to appropriate endpoint
+                const endpoint = `/client/vehicles/api/${vehicleType.toLowerCase()}`;
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('addVehicleModal'));
+                    modal.hide();
+                    
+                    // Show success message
+                    showSuccessMessage(result.message);
+                    
+                    // Reload vehicles
+                    loadUserVehicles();
+                    
+                } else {
+                    showErrorMessage(result.message || 'Failed to add vehicle');
+                }
+                
+            } catch (error) {
+                console.error('Error adding vehicle:', error);
+                showErrorMessage('An error occurred while adding the vehicle. Please try again.');
+            } finally {
+                // Reset button
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        }
+
+        function showSuccessMessage(message) {
+            // Create and show success toast
+            const toastHtml = `
+                <div class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <i class="fas fa-check-circle me-2"></i>${message}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            `;
+            
+            let toastContainer = document.getElementById('toastContainer');
+            if (!toastContainer) {
+                toastContainer = document.createElement('div');
+                toastContainer.id = 'toastContainer';
+                toastContainer.className = 'toast-container position-fixed top-0 end-0 p-3';
+                toastContainer.style.zIndex = '9999';
+                document.body.appendChild(toastContainer);
+            }
+            
+            toastContainer.innerHTML = toastHtml;
+            const toast = new bootstrap.Toast(toastContainer.querySelector('.toast'));
+            toast.show();
+        }
+
+        function showErrorMessage(message) {
+            // Create and show error toast
+            const toastHtml = `
+                <div class="toast align-items-center text-white bg-danger border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <i class="fas fa-exclamation-circle me-2"></i>${message}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            `;
+            
+            let toastContainer = document.getElementById('toastContainer');
+            if (!toastContainer) {
+                toastContainer = document.createElement('div');
+                toastContainer.id = 'toastContainer';
+                toastContainer.className = 'toast-container position-fixed top-0 end-0 p-3';
+                toastContainer.style.zIndex = '9999';
+                document.body.appendChild(toastContainer);
+            }
+            
+            toastContainer.innerHTML = toastHtml;
+            const toast = new bootstrap.Toast(toastContainer.querySelector('.toast'));
+            toast.show();
+        }
+
+        function editVehicle(vehicleId) {
+            // Find the vehicle to edit
+            const vehicle = currentVehicles.find(v => v.id === vehicleId);
+            if (!vehicle) {
+                showErrorMessage('Vehicle not found');
+                return;
+            }
+            
+            // Set up the modal for editing
+            document.getElementById('addVehicleModalLabel').innerHTML = 
+                '<i class="fas fa-edit me-2"></i>Edit Vehicle';
+            
+            // Load the form with existing data
+            loadVehicleForm();
+            
+            // Pre-fill the form after a short delay to ensure form is loaded
+            setTimeout(() => {
+                populateEditForm(vehicle);
+            }, 100);
+            
+            // Show the modal
+            const modal = new bootstrap.Modal(document.getElementById('addVehicleModal'));
+            modal.show();
+        }
+
+        function populateEditForm(vehicle) {
+            // Set vehicle type first
+            document.getElementById('vehicleTypeSelect').value = vehicle.vehicleType;
+            loadVehicleTypeForm();
+            
+            // Wait for type-specific form to load, then populate all fields
+            setTimeout(() => {
+                // Common fields
+                document.getElementById('licensePlate').value = vehicle.licensePlate;
+                document.getElementById('brand').value = vehicle.brand;
+                document.getElementById('model').value = vehicle.model;
+                document.getElementById('color').value = vehicle.color;
+                if (vehicle.yearManufactured) {
+                    document.getElementById('yearManufactured').value = vehicle.yearManufactured;
+                }
+                
+                // Vehicle-specific fields
+                switch (vehicle.vehicleType) {
+                    case 'CAR':
+                        if (vehicle.numberOfDoors) document.getElementById('numberOfDoors').value = vehicle.numberOfDoors;
+                        if (vehicle.engineType) document.getElementById('engineType').value = vehicle.engineType;
+                        if (vehicle.transmissionType) document.getElementById('transmissionType').value = vehicle.transmissionType;
+                        break;
+                        
+                    case 'BIKE':
+                        if (vehicle.engineCapacity) document.getElementById('engineCapacity').value = vehicle.engineCapacity;
+                        if (vehicle.bikeType) document.getElementById('bikeType').value = vehicle.bikeType;
+                        if (vehicle.hasSidecar !== undefined) document.getElementById('hasSidecar').checked = vehicle.hasSidecar;
+                        break;
+                        
+                    case 'JEEP':
+                        if (vehicle.driveType) document.getElementById('driveType').value = vehicle.driveType;
+                        if (vehicle.groundClearance) document.getElementById('groundClearance').value = vehicle.groundClearance;
+                        if (vehicle.towingCapacity) document.getElementById('towingCapacity').value = vehicle.towingCapacity;
+                        if (vehicle.hasWinch !== undefined) document.getElementById('hasWinch').checked = vehicle.hasWinch;
+                        break;
+                        
+                    case 'VAN':
+                        if (vehicle.vanType) document.getElementById('vanType').value = vehicle.vanType;
+                        if (vehicle.numberOfSeats) document.getElementById('numberOfSeats').value = vehicle.numberOfSeats;
+                        if (vehicle.cargoCapacity) document.getElementById('cargoCapacity').value = vehicle.cargoCapacity;
+                        if (vehicle.maxPayload) document.getElementById('maxPayload').value = vehicle.maxPayload;
+                        if (vehicle.hasSlidingDoor !== undefined) document.getElementById('hasSlidingDoor').checked = vehicle.hasSlidingDoor;
+                        break;
+                }
+                
+                // Update the form to handle editing instead of adding
+                const form = document.getElementById('vehicleForm');
+                form.onsubmit = (event) => updateVehicle(event, vehicle.id);
+                
+                // Update submit button
+                const submitBtn = document.getElementById('submitVehicleBtn');
+                submitBtn.innerHTML = '<i class="fas fa-save me-2"></i>Update Vehicle';
+                
+                // Disable license plate field for editing (can't change license plate)
+                document.getElementById('licensePlate').disabled = true;
+                document.getElementById('licensePlate').classList.add('bg-light');
+                
+            }, 200);
+        }
+
+        async function updateVehicle(event, vehicleId) {
+            event.preventDefault();
+            
+            const submitBtn = document.getElementById('submitVehicleBtn');
+            const originalText = submitBtn.innerHTML;
+            
+            // Show loading state
+            submitBtn.innerHTML = '<span class="loading-spinner"></span> Updating...';
+            submitBtn.disabled = true;
+            
+            try {
+                // Get form data (only updatable fields)
+                const formData = {
+                    brand: document.getElementById('brand').value.trim(),
+                    model: document.getElementById('model').value.trim(),
+                    color: document.getElementById('color').value.trim(),
+                    yearManufactured: document.getElementById('yearManufactured').value ? parseInt(document.getElementById('yearManufactured').value) : null
+                };
+                
+                // Submit to update endpoint
+                const response = await fetch(`/client/vehicles/api/${vehicleId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('addVehicleModal'));
+                    modal.hide();
+                    
+                    // Show success message
+                    showSuccessMessage(result.message);
+                    
+                    // Reload vehicles
+                    loadUserVehicles();
+                    
+                } else {
+                    showErrorMessage(result.message || 'Failed to update vehicle');
+                }
+                
+            } catch (error) {
+                console.error('Error updating vehicle:', error);
+                showErrorMessage('An error occurred while updating the vehicle. Please try again.');
+            } finally {
+                // Reset button
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        }
+
+        async function deleteVehicle(vehicleId) {
+            const vehicle = currentVehicles.find(v => v.id === vehicleId);
+            if (!vehicle) {
+                showErrorMessage('Vehicle not found');
+                return;
+            }
+            
+            const confirmMessage = `Are you sure you want to delete ${vehicle.brand} ${vehicle.model} (${vehicle.licensePlate})?`;
+            
+            if (!(await uiConfirm(confirmMessage, {
+                title: 'Remove vehicle', okText: 'Remove', danger: true
+            }))) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/client/vehicles/api/${vehicleId}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showSuccessMessage(result.message);
+                    loadUserVehicles();
+                } else {
+                    showErrorMessage(result.message || 'Failed to delete vehicle');
+                }
+                
+            } catch (error) {
+                console.error('Error deleting vehicle:', error);
+                showErrorMessage('An error occurred while deleting the vehicle. Please try again.');
+            }
+        }
+
+        // Reset modal when hidden
+        document.getElementById('addVehicleModal').addEventListener('hidden.bs.modal', function () {
+            // Reset modal title
+            document.getElementById('addVehicleModalLabel').innerHTML = 
+                '<i class="fas fa-plus me-2"></i>Add New Vehicle';
+                
+            // Clear form container
+            document.getElementById('vehicleFormContainer').innerHTML = '';
+            
+            // Reload form for adding (not editing)
+            loadVehicleForm();
+        });
+
+        // Load loyalty points on page load and set up periodic refresh
+        let loyaltyPointsRefreshInterval;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadLoyaltyPoints();
+            // Refresh loyalty points every 5 seconds to show real-time updates
+            loyaltyPointsRefreshInterval = setInterval(loadLoyaltyPoints, 5000);
+        });
+
+        // Clean up interval when page is unloaded
+        window.addEventListener('beforeunload', function() {
+            if (loyaltyPointsRefreshInterval) {
+                clearInterval(loyaltyPointsRefreshInterval);
+            }
+        });
+
+        async function loadLoyaltyPoints() {
+            try {
+                const response = await fetch('/api/client/loyalty-points');
+                if (!response.ok) {
+                    throw new Error('Failed to fetch loyalty points');
+                }
+                const data = await response.json();
+                
+                // Update the display with smooth animation
+                const pointsElement = document.getElementById('loyaltyPoints');
+                const earnedElement = document.getElementById('loyaltyEarned');
+                const usedElement = document.getElementById('loyaltyUsed');
+                
+                const newRemaining = data.remainingPoints || 0;
+                const newEarned = data.totalEarned || 0;
+                const newUsed = data.totalUsed || 0;
+                
+                // Only update if values changed (reduces DOM thrashing)
+                if (pointsElement.textContent !== newRemaining.toString()) {
+                    pointsElement.textContent = newRemaining;
+                }
+                if (earnedElement.textContent !== newEarned.toString()) {
+                    earnedElement.textContent = newEarned;
+                }
+                if (usedElement.textContent !== newUsed.toString()) {
+                    usedElement.textContent = newUsed;
+                }
+                
+            } catch (error) {
+                console.error('Error loading loyalty points:', error);
+                // Don't update UI on error to avoid flickering
+            }
+        }
+    </script>
+    
+    <!-- Include Reusable Footer -->
+    <th:block th:replace="~{client/fragments/footer :: footer}"></th:block>
+
+    <!-- Include Chatbot Widget -->
+    <th:block th:replace="~{client/fragments/chatbot :: chatbot}"></th:block>
+    
+    <!-- Chatbot Script -->
+    <script th:src="@{/js/chatbot.js}"></script>
+</body>
+</html>

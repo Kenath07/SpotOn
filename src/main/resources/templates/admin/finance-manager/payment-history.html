@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment History - Finance Manager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #1e293b;
+            --accent-color: #0ea5e9;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #0ea5e9;
+            --light-bg: #f0f9ff;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --text-muted: #64748b;
+            --shadow-light: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-medium: 0 4px 12px rgba(0,0,0,0.12);
+            --shadow-heavy: 0 10px 30px rgba(0,0,0,0.15);
+            --gradient-primary: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        body {
+            overflow-x: hidden;
+            background: linear-gradient(to bottom, #f0f9ff, #ffffff);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            background: var(--white);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            border-right: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+            overflow-x: hidden;
+        }
+
+        .sidebar .nav-link {
+            color: var(--text-muted);
+            margin: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 12px 16px;
+            font-weight: 500;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+        
+        .sidebar .nav-link.active {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.1);
+        }
+
+        .admin-header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+
+        .sidebar-brand h4 {
+            color: var(--secondary-color);
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+
+        .sidebar hr {
+            border-color: var(--border-color);
+            margin: 16px 8px;
+        }
+
+        .card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            transition: all 0.2s ease;
+            background: var(--white);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-medium);
+        }
+
+        /* Stat Cards */
+        .stat-card {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .stat-card .stat-icon {
+            font-size: 2rem;
+            opacity: 0.8;
+        }
+
+        .stat-card .stat-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .stat-card-accent {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-light);
+        }
+
+        .filter-btn {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 18px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--secondary-color);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .filter-btn:hover {
+            background: rgba(0,123,255,0.05);
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .filter-btn.active {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            color: white;
+        }
+
+        /* Search Box */
+        .search-box {
+            position: relative;
+        }
+
+        .search-box .form-control {
+            padding-left: 40px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        .search-box .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        /* Table Styling */
+        .payment-table {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .payment-table thead th {
+            background: var(--secondary-color);
+            color: white;
+            font-weight: 600;
+            font-size: 0.82rem;
+            padding: 12px 10px;
+            border: none;
+            white-space: nowrap;
+        }
+
+        .payment-table tbody td {
+            padding: 10px 10px;
+            font-size: 0.85rem;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .payment-table tbody tr {
+            transition: background-color 0.15s ease;
+        }
+
+        .payment-table tbody tr:hover {
+            background-color: rgba(0,123,255,0.03);
+        }
+
+        /* Status Badges */
+        .badge-status {
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-completed { background: rgba(40,167,69,0.12); color: #1e7e34; }
+        .badge-pending { background: rgba(255,193,7,0.15); color: #856404; }
+        .badge-processing { background: rgba(0,123,255,0.12); color: #004085; }
+        .badge-failed { background: rgba(220,53,69,0.12); color: #721c24; }
+        .badge-cancelled { background: rgba(108,117,125,0.12); color: #495057; }
+        .badge-refunded { background: rgba(23,162,184,0.12); color: #0c5460; }
+
+        /* PDF Buttons */
+        .pdf-dropdown .dropdown-menu {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            box-shadow: var(--shadow-heavy);
+            padding: 8px;
+            min-width: 260px;
+        }
+
+        .pdf-dropdown .dropdown-item {
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            transition: all 0.15s ease;
+        }
+
+        .pdf-dropdown .dropdown-item:hover {
+            background: rgba(0,123,255,0.08);
+        }
+
+        .pdf-dropdown .dropdown-item i {
+            width: 22px;
+            text-align: center;
+        }
+
+        .btn-pdf {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            padding: 8px 18px;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-pdf:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(220,53,69,0.3);
+            color: white;
+        }
+
+        .btn-pdf-sm {
+            background: rgba(220,53,69,0.1);
+            border: none;
+            color: #dc3545;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.78rem;
+            transition: all 0.15s ease;
+        }
+
+        .btn-pdf-sm:hover {
+            background: #dc3545;
+            color: white;
+        }
+
+        /* Amount styling */
+        .amount-positive { color: var(--success-color); font-weight: 600; }
+        .amount-discount { color: var(--danger-color); font-size: 0.8rem; }
+        .amount-pending { color: var(--warning-color); font-weight: 600; }
+
+        /* Custom date fields */
+        .custom-date-section {
+            display: none;
+            background: var(--light-bg);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .custom-date-section.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Pagination feel */
+        .results-info {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Empty state */
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .empty-state i {
+            font-size: 3.5rem;
+            color: var(--border-color);
+            margin-bottom: 16px;
+        }
+
+        .empty-state h5 {
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+
+        .empty-state p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.85);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loading-overlay.show {
+            display: flex;
+        }
+
+        .loading-spinner {
+            text-align: center;
+        }
+
+        .loading-spinner .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            color: var(--accent-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+            .payment-table {
+                font-size: 0.78rem;
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tooltip for payment code */
+        .code-text {
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            color: var(--accent-color);
+            cursor: pointer;
+        }
+
+        .code-text:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <div class="spinner-border" role="status"></div>
+            <p class="mt-3 text-muted fw-semibold">Generating PDF Report...</p>
+        </div>
+    </div>
+
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Fixed Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-brand">
+                    <h4>
+                        <i class="fas fa-dollar-sign me-2 text-primary"></i>
+                        SpotOn Finance
+                    </h4>
+                </div>
+                <nav class="nav flex-column px-3">
+                    <a class="nav-link" href="/admin/finance-manager">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="/admin/finance-manager/pricing">
+                        <i class="fas fa-tags me-2"></i> Lot Pricing
+                    </a>
+                    <a class="nav-link" href="/admin/finance-manager/coupons">
+                        <i class="fas fa-ticket-alt me-2"></i> Discount Coupons
+                    </a>
+                    <a class="nav-link" href="/admin/finance-manager/reports">
+                        <i class="fas fa-chart-bar me-2"></i> Reports
+                    </a>
+                    <a class="nav-link active" href="/admin/finance-manager/payment-history">
+                        <i class="fas fa-history me-2"></i> Payment History
+                    </a>
+                    <hr>
+                    <a class="nav-link" href="/admin/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Header -->
+                <div class="admin-header p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                            <h3 class="mb-1" style="color: var(--secondary-color); font-weight: 600;">
+                                <i class="fas fa-history me-2" style="color: var(--accent-color);"></i>
+                                Payment History
+                            </h3>
+                            <p class="mb-0 text-muted small">Complete payment transaction records and export tools</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <!-- PDF Export Dropdown -->
+                            <div class="dropdown pdf-dropdown">
+                                <button class="btn btn-pdf dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-file-pdf me-1"></i> Export PDF
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><h6 class="dropdown-header"><i class="fas fa-calendar-day me-1"></i> Period Reports</h6></li>
+                                    <li>
+                                        <a class="dropdown-item" href="/admin/finance-manager/payment-history/pdf/daily" onclick="event.preventDefault(); downloadPdfViaIframe(this.href)">
+                                            <i class="fas fa-sun me-2 text-warning"></i> Today's Report
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="/admin/finance-manager/payment-history/pdf/weekly" onclick="event.preventDefault(); downloadPdfViaIframe(this.href)">
+                                            <i class="fas fa-calendar-week me-2 text-info"></i> This Week's Report
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="/admin/finance-manager/payment-history/pdf/monthly" onclick="event.preventDefault(); downloadPdfViaIframe(this.href)">
+                                            <i class="fas fa-calendar-alt me-2 text-primary"></i> This Month's Report
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><h6 class="dropdown-header"><i class="fas fa-sliders-h me-1"></i> Custom Export</h6></li>
+                                    <li>
+                                        <a class="dropdown-item" href="#" onclick="showCustomPdfDatePicker()">
+                                            <i class="fas fa-calendar-check me-2 text-success"></i> Custom Date Range
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item" href="/admin/finance-manager/payment-history/pdf/all" onclick="event.preventDefault(); downloadPdfViaIframe(this.href)">
+                                            <i class="fas fa-database me-2 text-danger"></i> <strong>All Payments</strong>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="container-fluid animate-fade-in">
+                    <!-- Flash Messages -->
+                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <span th:text="${successMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <span th:text="${errorMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <!-- Custom PDF Date Picker Modal -->
+                    <div class="modal fade" id="customPdfModal" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content" style="border-radius: 14px; border: none;">
+                                <div class="modal-header border-0 pb-0">
+                                    <h5 class="modal-title fw-bold">
+                                        <i class="fas fa-file-pdf text-danger me-2"></i>Export Custom Date Range PDF
+                                    </h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p class="text-muted small mb-3">Select a date range to generate a PDF report for all payments within that period.</p>
+                                    <form id="customPdfForm" method="get" action="#">
+                                        <div class="row g-3">
+                                            <div class="col-6">
+                                                <label class="form-label fw-semibold small">Start Date</label>
+                                                <input type="date" class="form-control" name="startDate" id="pdfStartDate" required>
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label fw-semibold small">End Date</label>
+                                                <input type="date" class="form-control" name="endDate" id="pdfEndDate" required>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="modal-footer border-0 pt-0">
+                                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="button" class="btn btn-pdf" onclick="downloadCustomPdf()">
+                                        <i class="fas fa-download me-1"></i> Download PDF
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary Stat Cards -->
+                    <div class="row mb-4 g-3">
+                        <div class="col-xl-2 col-md-4 col-sm-6">
+                            <div class="stat-card">
+                                <div class="stat-card-accent" style="background: var(--accent-color);"></div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-receipt stat-icon text-primary me-2"></i>
+                                </div>
+                                <div class="stat-value" th:text="${totalCount ?: 0}">0</div>
+                                <div class="stat-label">Total Transactions</div>
+                            </div>
+                        </div>
+                        <div class="col-xl-2 col-md-4 col-sm-6">
+                            <div class="stat-card">
+                                <div class="stat-card-accent" style="background: var(--success-color);"></div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-check-circle stat-icon text-success me-2"></i>
+                                </div>
+                                <div class="stat-value" th:text="${completedCount ?: 0}">0</div>
+                                <div class="stat-label">Completed</div>
+                            </div>
+                        </div>
+                        <div class="col-xl-2 col-md-4 col-sm-6">
+                            <div class="stat-card">
+                                <div class="stat-card-accent" style="background: var(--warning-color);"></div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-clock stat-icon text-warning me-2"></i>
+                                </div>
+                                <div class="stat-value" th:text="${pendingCount ?: 0}">0</div>
+                                <div class="stat-label">Pending / Unpaid</div>
+                            </div>
+                        </div>
+                        <div class="col-xl-2 col-md-4 col-sm-6">
+                            <div class="stat-card">
+                                <div class="stat-card-accent" style="background: var(--danger-color);"></div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-times-circle stat-icon text-danger me-2"></i>
+                                </div>
+                                <div class="stat-value" th:text="${failedCount ?: 0}">0</div>
+                                <div class="stat-label">Failed</div>
+                            </div>
+                        </div>
+                        <div class="col-xl-2 col-md-4 col-sm-6">
+                            <div class="stat-card">
+                                <div class="stat-card-accent" style="background: #6f42c1;"></div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-money-bill-wave stat-icon" style="color: #6f42c1;"></i>
+                                </div>
+                                <div class="stat-value" th:text="'LKR ' + ${#numbers.formatDecimal(totalRevenue ?: 0, 1, 'COMMA', 2, 'POINT')}">LKR 0.00</div>
+                                <div class="stat-label">Total Revenue</div>
+                            </div>
+                        </div>
+                        <div class="col-xl-2 col-md-4 col-sm-6">
+                            <div class="stat-card">
+                                <div class="stat-card-accent" style="background: var(--info-color);"></div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-tag stat-icon text-info me-2"></i>
+                                </div>
+                                <div class="stat-value" th:text="'LKR ' + ${#numbers.formatDecimal(totalDiscounts ?: 0, 1, 'COMMA', 2, 'POINT')}">LKR 0.00</div>
+                                <div class="stat-label">Discounts Given</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filter & Search Section -->
+                    <div class="filter-section">
+                        <div class="row align-items-end g-3">
+                            <!-- Quick Filters -->
+                            <div class="col-lg-7">
+                                <label class="form-label fw-semibold small text-muted mb-2">
+                                    <i class="fas fa-filter me-1"></i> Quick Filter
+                                </label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a th:href="@{/admin/finance-manager/payment-history(filter='all')}"
+                                       class="filter-btn" th:classappend="${activeFilter == 'all' ? ' active' : ''}">
+                                        <i class="fas fa-globe me-1"></i> All
+                                    </a>
+                                    <a th:href="@{/admin/finance-manager/payment-history(filter='today')}"
+                                       class="filter-btn" th:classappend="${activeFilter == 'today' ? ' active' : ''}">
+                                        <i class="fas fa-sun me-1"></i> Today
+                                    </a>
+                                    <a th:href="@{/admin/finance-manager/payment-history(filter='week')}"
+                                       class="filter-btn" th:classappend="${activeFilter == 'week' ? ' active' : ''}">
+                                        <i class="fas fa-calendar-week me-1"></i> This Week
+                                    </a>
+                                    <a th:href="@{/admin/finance-manager/payment-history(filter='month')}"
+                                       class="filter-btn" th:classappend="${activeFilter == 'month' ? ' active' : ''}">
+                                        <i class="fas fa-calendar-alt me-1"></i> This Month
+                                    </a>
+                                    <a th:href="@{/admin/finance-manager/payment-history(filter='unpaid')}"
+                                       class="filter-btn" th:classappend="${activeFilter == 'unpaid' ? ' active' : ''}">
+                                        <i class="fas fa-exclamation-triangle me-1"></i> Unpaid
+                                    </a>
+                                    <button class="filter-btn" th:classappend="${activeFilter == 'custom' ? ' active' : ''}" onclick="toggleCustomDateFilter()">
+                                        <i class="fas fa-calendar-check me-1"></i> Custom
+                                    </button>
+                                </div>
+
+                                <!-- Custom Date Filter -->
+                                <div class="custom-date-section" id="customDateFilter" th:classappend="${activeFilter == 'custom' ? ' show' : ''}">
+                                    <form method="get" action="/admin/finance-manager/payment-history">
+                                        <input type="hidden" name="filter" value="custom">
+                                        <div class="row g-2 align-items-end">
+                                            <div class="col-md-4">
+                                                <label class="form-label small fw-semibold">Start Date</label>
+                                                <input type="date" class="form-control form-control-sm" name="startDate"
+                                                       th:value="${startDate}" required>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label small fw-semibold">End Date</label>
+                                                <input type="date" class="form-control form-control-sm" name="endDate"
+                                                       th:value="${endDate}" required>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <button type="submit" class="btn btn-sm btn-primary w-100">
+                                                    <i class="fas fa-search me-1"></i> Apply
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- Search & Status Filter -->
+                            <div class="col-lg-5">
+                                <form method="get" action="/admin/finance-manager/payment-history" id="searchForm">
+                                    <input type="hidden" name="filter" th:value="${activeFilter}">
+                                    <input type="hidden" name="startDate" th:value="${startDate}" th:if="${startDate}">
+                                    <input type="hidden" name="endDate" th:value="${endDate}" th:if="${endDate}">
+                                    <div class="row g-2">
+                                        <div class="col-md-5">
+                                            <label class="form-label fw-semibold small text-muted mb-2">Status</label>
+                                            <select class="form-select form-select-sm" name="status" onchange="document.getElementById('searchForm').submit()">
+                                                <option value="all" th:selected="${statusFilter == null or statusFilter == 'all'}">All Statuses</option>
+                                                <option value="COMPLETED" th:selected="${statusFilter == 'COMPLETED'}">Completed</option>
+                                                <option value="PENDING" th:selected="${statusFilter == 'PENDING'}">Pending</option>
+                                                <option value="PROCESSING" th:selected="${statusFilter == 'PROCESSING'}">Processing</option>
+                                                <option value="FAILED" th:selected="${statusFilter == 'FAILED'}">Failed</option>
+                                                <option value="CANCELLED" th:selected="${statusFilter == 'CANCELLED'}">Cancelled</option>
+                                                <option value="REFUNDED" th:selected="${statusFilter == 'REFUNDED'}">Refunded</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <label class="form-label fw-semibold small text-muted mb-2">
+                                                <i class="fas fa-search me-1"></i> Search
+                                            </label>
+                                            <div class="search-box">
+                                                <i class="fas fa-search search-icon"></i>
+                                                <input type="text" class="form-control form-control-sm" name="search"
+                                                       placeholder="Booking ID, Payment Code, Name..."
+                                                       th:value="${searchTerm}"
+                                                       onkeydown="if(event.key==='Enter') document.getElementById('searchForm').submit()">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Results Info -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="results-info">
+                            <i class="fas fa-list me-1"></i>
+                            Showing <strong th:text="${payments != null ? payments.size() : 0}">0</strong> transactions
+                            <span th:if="${searchTerm != null and !searchTerm.isEmpty()}">
+                                for "<strong th:text="${searchTerm}"></strong>"
+                            </span>
+                            <span th:if="${activeFilter == 'custom' and startDate != null}">
+                                from <strong th:text="${startDate}"></strong> to <strong th:text="${endDate}"></strong>
+                            </span>
+                        </div>
+                        <div th:if="${pendingAmount != null and pendingAmount > 0}">
+                            <span class="badge bg-warning text-dark">
+                                <i class="fas fa-exclamation-triangle me-1"></i>
+                                Pending: LKR <span th:text="${#numbers.formatDecimal(pendingAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Payment Table -->
+                    <div class="card">
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table payment-table mb-0" th:if="${payments != null and !payments.isEmpty()}">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center">#</th>
+                                            <th>Payment Code</th>
+                                            <th>Booking ID</th>
+                                            <th>Customer</th>
+                                            <th>Method</th>
+                                            <th class="text-end">Amount</th>
+                                            <th class="text-end">Discount</th>
+                                            <th class="text-end">Final</th>
+                                            <th class="text-center">Status</th>
+                                            <th class="text-center">Loyalty</th>
+                                            <th>Date</th>
+                                            <th class="text-center">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="payment, iterStat : ${payments}">
+                                            <td class="text-center text-muted" th:text="${iterStat.count}">1</td>
+                                            <td>
+                                                <span class="code-text" th:text="${payment.paymentCode}" 
+                                                      th:title="${payment.paymentCode}"
+                                                      onclick="copyToClipboard(this.textContent)">PAY-xxx</span>
+                                            </td>
+                                            <td>
+                                                <span class="code-text" 
+                                                      th:text="${payment.reservation != null ? payment.reservation.reservationCode : 'N/A'}"
+                                                      th:title="${payment.reservation != null ? payment.reservation.reservationCode : ''}">RES-xxx</span>
+                                            </td>
+                                            <td>
+                                                <div th:if="${payment.user != null}">
+                                                    <div class="fw-semibold" style="font-size:0.83rem;" th:text="${payment.user.fullName}">John Doe</div>
+                                                    <small class="text-muted" th:text="${payment.user.email}">email@test.com</small>
+                                                </div>
+                                                <span th:if="${payment.user == null}" class="text-muted">N/A</span>
+                                            </td>
+                                            <td>
+                                                <span th:if="${payment.paymentMethod != null}">
+                                                    <i class="fas fa-credit-card me-1 text-muted" th:if="${payment.paymentMethod.name() == 'CREDIT_CARD'}"></i>
+                                                    <i class="fas fa-credit-card me-1 text-muted" th:if="${payment.paymentMethod.name() == 'DEBIT_CARD'}"></i>
+                                                    <i class="fas fa-wallet me-1 text-muted" th:if="${payment.paymentMethod.name() == 'DIGITAL_WALLET'}"></i>
+                                                    <i class="fas fa-university me-1 text-muted" th:if="${payment.paymentMethod.name() == 'BANK_TRANSFER'}"></i>
+                                                    <i class="fas fa-mobile-alt me-1 text-muted" th:if="${payment.paymentMethod.name() == 'MOBILE_PAYMENT'}"></i>
+                                                    <i class="fas fa-gift me-1" style="color: #7c3aed;" th:if="${payment.paymentMethod.name() == 'LOYALTY_POINTS'}"></i>
+                                                    <span th:text="${payment.paymentMethod.displayName}" style="font-size:0.82rem;">Credit Card</span>
+                                                </span>
+                                                <span th:if="${payment.paymentMethod == null}" class="text-muted">N/A</span>
+                                            </td>
+                                            <td class="text-end">
+                                                <span style="font-size:0.83rem;">LKR <span th:text="${#numbers.formatDecimal(payment.totalAmount ?: 0, 1, 'COMMA', 2, 'POINT')}">0.00</span></span>
+                                            </td>
+                                            <td class="text-end">
+                                                <span th:if="${payment.discountAmount != null and payment.discountAmount > 0}" class="amount-discount">
+                                                    -LKR <span th:text="${#numbers.formatDecimal(payment.discountAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                                                    <br>
+                                                    <small class="text-muted" th:if="${payment.discountCodeUsed != null}" th:text="${payment.discountCodeUsed}">CODE</small>
+                                                </span>
+                                                <span th:unless="${payment.discountAmount != null and payment.discountAmount > 0}" class="text-muted" style="font-size:0.82rem;">-</span>
+                                            </td>
+                                            <td class="text-end">
+                                                <span class="fw-bold" style="font-size:0.85rem;"
+                                                      th:classappend="${payment.paymentStatus.name() == 'COMPLETED' ? 'amount-positive' : (payment.paymentStatus.name() == 'PENDING' or payment.paymentStatus.name() == 'PROCESSING' ? 'amount-pending' : '')}">
+                                                    LKR <span th:text="${#numbers.formatDecimal(payment.finalAmount ?: 0, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                                                </span>
+                                                <br th:if="${payment.refundAmount != null and payment.refundAmount > 0}">
+                                                <small class="text-danger" th:if="${payment.refundAmount != null and payment.refundAmount > 0}"
+                                                       th:text="'Refund LKR ' + ${#numbers.formatDecimal(payment.refundAmount, 1, 'COMMA', 2, 'POINT')}">Refund LKR 0.00</small>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge-status"
+                                                      th:classappend="${payment.paymentStatus.name() == 'COMPLETED' ? 'badge-completed' : 
+                                                            (payment.paymentStatus.name() == 'PENDING' ? 'badge-pending' : 
+                                                            (payment.paymentStatus.name() == 'PROCESSING' ? 'badge-processing' : 
+                                                            (payment.paymentStatus.name() == 'FAILED' ? 'badge-failed' : 
+                                                            (payment.paymentStatus.name() == 'CANCELLED' ? 'badge-cancelled' : 'badge-refunded'))))}"
+                                                      th:text="${payment.paymentStatus.displayName}">Completed</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <!-- Loyalty payment indicator -->
+                                                <span th:if="${payment.loyaltyPointsUsed != null and payment.loyaltyPointsUsed > 0}">
+                                                    <span th:if="${payment.paymentMethod.name() == 'LOYALTY_POINTS'}" 
+                                                          class="badge rounded-pill" 
+                                                          style="background-color: #7c3aed; color: white; font-size: 0.72rem;">
+                                                        <i class="fas fa-gift me-1"></i>Full Loyalty
+                                                    </span>
+                                                    <span th:unless="${payment.paymentMethod.name() == 'LOYALTY_POINTS'}" 
+                                                          class="badge rounded-pill" 
+                                                          style="background-color: #a855f7; color: white; font-size: 0.72rem;">
+                                                        <i class="fas fa-star me-1"></i><span th:text="${payment.loyaltyPointsUsed}">0</span> pts
+                                                    </span>
+                                                    <br>
+                                                    <small class="text-muted" style="font-size: 0.7rem;" 
+                                                           th:text="'-LKR ' + ${#numbers.formatDecimal(payment.loyaltyPointsDiscount ?: 0, 1, 'COMMA', 2, 'POINT')}">-LKR 0.00</small>
+                                                </span>
+                                                <span th:unless="${payment.loyaltyPointsUsed != null and payment.loyaltyPointsUsed > 0}" class="text-muted" style="font-size:0.82rem;">-</span>
+                                            </td>
+                                            <td>
+                                                <div style="font-size:0.82rem;" th:text="${payment.createdAt != null ? #temporals.format(payment.createdAt, 'MMM dd, yyyy') : 'N/A'}">Jan 01, 2026</div>
+                                                <small class="text-muted" th:text="${payment.createdAt != null ? #temporals.format(payment.createdAt, 'hh:mm a') : ''}">12:00 PM</small>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <!-- Empty State -->
+                                <div th:if="${payments == null or payments.isEmpty()}" class="empty-state">
+                                    <i class="fas fa-receipt"></i>
+                                    <h5>No Payment Transactions Found</h5>
+                                    <p th:if="${searchTerm != null and !searchTerm.isEmpty()}">
+                                        No results match your search "<span th:text="${searchTerm}"></span>". Try a different search term.
+                                    </p>
+                                    <p th:unless="${searchTerm != null and !searchTerm.isEmpty()}">
+                                        There are no payment transactions for the selected filter period.
+                                    </p>
+                                    <a href="/admin/finance-manager/payment-history" class="btn btn-outline-primary btn-sm mt-2">
+                                        <i class="fas fa-redo me-1"></i> Reset Filters
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Summary -->
+                    <div class="row mt-4 mb-4 g-3" th:if="${payments != null and !payments.isEmpty()}">
+                        <div class="col-md-3">
+                            <div class="card border-success">
+                                <div class="card-body text-center py-3">
+                                    <small class="text-muted">Actual Cash Income</small>
+                                    <h4 class="text-success mb-0 mt-1">LKR <span th:text="${#numbers.formatDecimal(actualRevenue ?: 0, 1, 'COMMA', 2, 'POINT')}">0.00</span></h4>
+                                    <small class="text-muted">Excludes loyalty-only payments</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card" style="border-color: #7c3aed;">
+                                <div class="card-body text-center py-3">
+                                    <small class="text-muted">Loyalty Discounts</small>
+                                    <h4 style="color: #7c3aed;" class="mb-0 mt-1">LKR <span th:text="${#numbers.formatDecimal(totalLoyaltyDiscount ?: 0, 1, 'COMMA', 2, 'POINT')}">0.00</span></h4>
+                                    <small class="text-muted"><span th:text="${loyaltyPaymentCount}">0</span> loyalty payments (not income)</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-warning">
+                                <div class="card-body text-center py-3">
+                                    <small class="text-muted">Pending Amount</small>
+                                    <h4 class="text-warning mb-0 mt-1">LKR <span th:text="${#numbers.formatDecimal(pendingAmount ?: 0, 1, 'COMMA', 2, 'POINT')}">0.00</span></h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-info">
+                                <div class="card-body text-center py-3">
+                                    <small class="text-muted">Total Discounts</small>
+                                    <h4 class="text-info mb-0 mt-1">LKR <span th:text="${#numbers.formatDecimal(totalDiscounts ?: 0, 1, 'COMMA', 2, 'POINT')}">0.00</span></h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Toggle custom date filter section
+        function toggleCustomDateFilter() {
+            const section = document.getElementById('customDateFilter');
+            section.classList.toggle('show');
+        }
+
+        // Show loading overlay when generating PDFs
+        function showLoading() {
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.classList.add('show');
+        }
+
+        function hideLoading() {
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.classList.remove('show');
+        }
+
+        function downloadPdfViaIframe(url) {
+            let iframe = document.getElementById('pdf-download-frame');
+            if (!iframe) {
+                iframe = document.createElement('iframe');
+                iframe.id = 'pdf-download-frame';
+                iframe.style.display = 'none';
+                document.body.appendChild(iframe);
+            }
+            showLoading();
+            iframe.src = url;
+            setTimeout(hideLoading, 1000);
+        }
+
+        // Show custom PDF date picker modal
+        function showCustomPdfDatePicker() {
+            const modal = new bootstrap.Modal(document.getElementById('customPdfModal'));
+            // Set default dates
+            const today = new Date().toISOString().split('T')[0];
+            const firstOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
+            document.getElementById('pdfStartDate').value = firstOfMonth;
+            document.getElementById('pdfEndDate').value = today;
+            modal.show();
+        }
+
+        // Download custom date range PDF
+        function downloadCustomPdf() {
+            const startDate = document.getElementById('pdfStartDate').value;
+            const endDate = document.getElementById('pdfEndDate').value;
+
+            if (!startDate || !endDate) {
+                alert('Please select both start and end dates.');
+                return;
+            }
+
+            if (new Date(startDate) > new Date(endDate)) {
+                alert('Start date cannot be after end date.');
+                return;
+            }
+
+            downloadPdfViaIframe('/admin/finance-manager/payment-history/pdf/custom?startDate=' + startDate + '&endDate=' + endDate);
+            
+            // Close modal
+            bootstrap.Modal.getInstance(document.getElementById('customPdfModal')).hide();
+        }
+
+        // Copy text to clipboard
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                // Show temporary tooltip
+                const tooltip = document.createElement('div');
+                tooltip.textContent = 'Copied!';
+                tooltip.style.cssText = 'position:fixed;top:20px;right:20px;background:#28a745;color:white;padding:8px 16px;border-radius:6px;font-size:0.85rem;z-index:99999;animation:fadeIn 0.3s ease;';
+                document.body.appendChild(tooltip);
+                setTimeout(() => tooltip.remove(), 1500);
+            });
+        }
+
+        // Auto-dismiss alerts after 5 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                const alerts = document.querySelectorAll('.alert');
+                alerts.forEach(alert => {
+                    try {
+                        const bsAlert = new bootstrap.Alert(alert);
+                        bsAlert.close();
+                    } catch(e) {}
+                });
+            }, 5000);
+        });
+    </script>
+<script src="/js/ui-dialogs.js"></script>
+</body>
+</html>

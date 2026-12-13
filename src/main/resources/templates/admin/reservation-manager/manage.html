@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - Reservation Manager - Manage Reservations</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #1e293b;
+            --accent-color: #0ea5e9;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #0ea5e9;
+            --light-bg: #f0f9ff;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --text-muted: #64748b;
+            --shadow-light: 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-medium: 0 4px 12px rgba(0, 0, 0, 0.12);
+            --gradient-primary: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        body {
+            overflow-x: hidden;
+            background: linear-gradient(to bottom, #f0f9ff, #ffffff);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            background: var(--white);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            z-index: 1000;
+            border-right: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+
+        .sidebar-brand h4 {
+            color: var(--secondary-color);
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+            overflow-x: hidden;
+        }
+
+        .sidebar .nav-link {
+            color: var(--text-muted);
+            margin: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 12px 16px;
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .sidebar .nav-link:hover {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+
+        .sidebar .nav-link.active {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.1);
+            font-weight: 600;
+        }
+
+        .sidebar hr {
+            border-color: var(--border-color);
+            margin: 16px 8px;
+        }
+
+        .admin-header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+
+        .welcome-text {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--white);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-medium);
+            transform: translateY(-2px);
+        }
+
+        .card.stat-card {
+            position: relative;
+            overflow: hidden;
+            background: var(--white);
+        }
+
+        .card.stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-primary);
+        }
+
+        .card.stat-card:nth-child(2)::before {
+            background: var(--gradient-success);
+        }
+
+        .card.stat-card:nth-child(3)::before {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .card.stat-card:nth-child(4)::before {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+        }
+
+        .reservation-card {
+            border-left: 4px solid var(--accent-color);
+            margin-bottom: 15px;
+        }
+
+        .reservation-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 4px 8px;
+        }
+
+        .action-btn {
+            padding: 4px 8px;
+            font-size: 0.75rem;
+        }
+
+        /* PDF Buttons */
+        .pdf-dropdown .dropdown-menu {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 8px;
+            min-width: 280px;
+        }
+
+        .pdf-dropdown .dropdown-item {
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+            color: var(--secondary-color);
+        }
+
+        .pdf-dropdown .dropdown-item:hover {
+            background: rgba(37, 99, 235, 0.08);
+            color: var(--primary-color);
+            transform: translateX(4px);
+        }
+
+        .pdf-dropdown .dropdown-item i {
+            width: 22px;
+            text-align: center;
+        }
+
+        .btn-pdf {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            padding: 10px 20px;
+            font-size: 0.85rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+        }
+
+        .btn-pdf:hover {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.35);
+            color: white;
+        }
+
+        .btn-pdf-sm {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: #dc2626;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-pdf-sm:hover {
+            background: #ef4444;
+            color: white;
+            border-color: #ef4444;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+        }
+
+        .form-control,
+        .form-select {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            background: var(--white);
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.1);
+            color: var(--secondary-color);
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loading-overlay.show {
+            display: flex;
+        }
+
+        .loading-spinner {
+            text-align: center;
+        }
+
+        .loading-spinner .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            color: var(--accent-color);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <div class="spinner-border" role="status"></div>
+            <p class="mt-3 text-muted fw-semibold">Generating PDF Report...</p>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <h4><i class="fas fa-calendar-check me-2 text-primary"></i>SpotOn Reservation</h4>
+        </div>
+
+        <nav class="nav flex-column px-3">
+            <a href="/admin/reservation-manager/dashboard" class="nav-link">
+                <i class="fas fa-chart-pie me-2"></i> Dashboard
+            </a>
+            <a href="/admin/reservation-manager/reservations" class="nav-link">
+                <i class="fas fa-calendar-plus me-2"></i> Book for Client
+            </a>
+            <a href="/admin/reservation-manager/manage" class="nav-link active">
+                <i class="fas fa-cogs me-2"></i> Manage Reservations
+            </a>
+            <hr>
+            <a href="/admin/logout" class="nav-link">
+                <i class="fas fa-sign-out-alt me-2"></i> Logout
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <div class="admin-header p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3 class="mb-0" style="color: var(--secondary-color); font-weight: 600;">
+                        <i class="fas fa-cogs me-2" style="color: var(--accent-color);"></i>
+                        Manage Reservations
+                    </h3>
+                    <nav aria-label="breadcrumb" class="mt-2">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="/admin/reservation-manager/dashboard">Dashboard</a>
+                            </li>
+                            <li class="breadcrumb-item active">Manage Reservations</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                    <!-- PDF Export Dropdown -->
+                    <div class="dropdown pdf-dropdown">
+                        <button class="btn btn-pdf dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                            <i class="fas fa-file-pdf me-1"></i> Export PDF
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <h6 class="dropdown-header"><i class="fas fa-calendar-day me-1"></i> Period Reports</h6>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="/api/admin/reservation-manager/pdf/daily"
+                                    onclick="event.preventDefault(); downloadPdf(this.href, 'Today_Reservations.pdf')">
+                                    <i class="fas fa-sun me-2 text-warning"></i> Today's Report
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="/api/admin/reservation-manager/pdf/weekly"
+                                    onclick="event.preventDefault(); downloadPdf(this.href, 'Weekly_Reservations.pdf')">
+                                    <i class="fas fa-calendar-week me-2 text-info"></i> This Week's Report
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="/api/admin/reservation-manager/pdf/monthly"
+                                    onclick="event.preventDefault(); downloadPdf(this.href, 'Monthly_Reservations.pdf')">
+                                    <i class="fas fa-calendar-alt me-2 text-primary"></i> This Month's Report
+                                </a>
+                            </li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li>
+                                <h6 class="dropdown-header"><i class="fas fa-sliders-h me-1"></i> Custom Export</h6>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="#" onclick="showCustomPdfDatePicker()">
+                                    <i class="fas fa-calendar-check me-2 text-success"></i> Custom Date Range
+                                </a>
+                            </li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="/api/admin/reservation-manager/pdf/all"
+                                    onclick="event.preventDefault(); downloadPdf(this.href, 'All_Reservations.pdf')">
+                                    <i class="fas fa-database me-2 text-danger"></i> <strong>All Reservations</strong>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="welcome-text">
+                        <i class="fas fa-user-tie me-1"></i> Reservation Manager
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container-fluid">
+            <!-- Quick Stats -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h4 class="text-primary mb-2" id="totalReservations">0</h4>
+                            <p class="mb-0">Total Reservations</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h4 class="text-success mb-2" id="activeReservations">0</h4>
+                            <p class="mb-0">Active Now</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h4 class="text-warning mb-2" id="todaysReservations">0</h4>
+                            <p class="mb-0">Today's Bookings</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h4 class="text-info mb-2" id="completedToday">0</h4>
+                            <p class="mb-0">Completed Today</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-12 mb-2">
+                            <label class="form-label fw-semibold"><i class="fas fa-search me-1"></i> Search
+                                Reservations</label>
+                            <input type="text" id="bookingSearch" class="form-control"
+                                placeholder="Search by Booking ID, Vehicle Name, License Plate..."
+                                onkeyup="applyFilters()">
+                            <div class="mt-1" id="adminSearchInfo" style="display: none;">
+                                <small class="text-muted"><i class="fas fa-info-circle me-1"></i><span
+                                        id="adminSearchText"></span></small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Status Filter</label>
+                            <select id="statusFilter" class="form-select" onchange="applyFilters()">
+                                <option value="">All Statuses</option>
+                                <option value="PENDING">Pending</option>
+                                <option value="CONFIRMED">Confirmed</option>
+                                <option value="IN_PROGRESS">In Progress</option>
+                                <option value="COMPLETED">Completed</option>
+                                <option value="CANCELLED">Cancelled</option>
+                                <option value="NO_SHOW">No Show</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Date Filter</label>
+                            <select id="dateFilter" class="form-select" onchange="applyFilters()">
+                                <option value="">All Time</option>
+                                <option value="today">Today</option>
+                                <option value="ongoing">Ongoing</option>
+                                <option value="this_week">This Week</option>
+                                <option value="this_month">This Month</option>
+                                <option value="last_month">Last Month</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Search Client</label>
+                            <input type="text" id="clientSearch" class="form-control" placeholder="Name or phone..."
+                                onkeyup="applyFilters()">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">&nbsp;</label>
+                            <div class="d-grid">
+                                <button class="btn btn-primary" onclick="refreshReservations()">
+                                    <i class="fas fa-sync-alt me-2"></i>Refresh
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reservations List -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-alt me-2"></i>
+                        All Reservations
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="reservationsContainer">
+                        <div class="text-center py-4">
+                            <i class="fas fa-spinner fa-spin fa-2x mb-3"></i>
+                            <p>Loading reservations...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+    </div>
+
+    <!-- Custom PDF Date Picker Modal -->
+    <div class="modal fade" id="customPdfModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 14px; border: none;">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">
+                        <i class="fas fa-file-pdf text-danger me-2"></i>Export Custom Date Range PDF
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small mb-3">Select a date range to generate a PDF report for all reservations
+                        within that period.</p>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold small">Start Date</label>
+                            <input type="date" class="form-control" id="pdfStartDate" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold small">End Date</label>
+                            <input type="date" class="form-control" id="pdfEndDate" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-pdf" onclick="downloadCustomPdf()">
+                        <i class="fas fa-download me-1"></i> Download PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reservation Details Modal -->
+    <div class="modal fade" id="reservationModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-info-circle me-2"></i>Reservation Details
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="reservationDetails">
+                        <!-- Details will be loaded here -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <div id="reservationActions">
+                        <!-- Action buttons will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let allReservations = [];
+        let filteredReservations = [];
+
+        document.addEventListener('DOMContentLoaded', function () {
+            loadReservations();
+            loadStatistics();
+        });
+
+        async function loadReservations() {
+            try {
+                const response = await fetch('/api/admin/reservation-manager/reservations');
+                if (!response.ok) throw new Error('Failed to load reservations');
+
+                allReservations = await response.json();
+                filteredReservations = [...allReservations];
+
+                displayReservations(filteredReservations);
+                updateStats();
+
+            } catch (error) {
+                console.error('Error loading reservations:', error);
+                document.getElementById('reservationsContainer').innerHTML = `
+                    <div class="text-center text-danger py-4">
+                        <i class="fas fa-exclamation-circle fa-2x mb-3"></i>
+                        <p>Error loading reservations. Please try again.</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function loadStatistics() {
+            try {
+                const response = await fetch('/api/admin/reservation-manager/statistics');
+                if (response.ok) {
+                    const stats = await response.json();
+                    document.getElementById('totalReservations').textContent = stats.totalReservations;
+                    document.getElementById('activeReservations').textContent = stats.ongoingReservations;
+                    document.getElementById('todaysReservations').textContent = stats.todaysReservations;
+                    document.getElementById('completedToday').textContent = stats.completedToday;
+                }
+            } catch (error) {
+                console.error('Error loading statistics:', error);
+            }
+        }
+
+        function highlightText(text, searchTerms) {
+            if (!text || !searchTerms || searchTerms.length === 0) return text || '';
+            
+            let highlighted = text.toString();
+            // Filter out empty terms and escape regex special characters
+            const terms = searchTerms.filter(t => t && t.trim()).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+            
+            if (terms.length === 0) return highlighted;
+            
+            // Create a regex to match any of the terms, case-insensitive
+            const regex = new RegExp(`(${terms.join('|')})`, 'gi');
+            return highlighted.replace(regex, '<mark style="background-color: #fef08a; padding: 0 2px; border-radius: 2px; color: #854d0e;">$1</mark>');
+        }
+
+        function displayReservations(reservations) {
+            const container = document.getElementById('reservationsContainer');
+
+            if (reservations.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-calendar-times fa-2x mb-3"></i>
+                        <p>No reservations found matching your criteria</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const clientSearch = document.getElementById('clientSearch').value.trim();
+            const bookingSearch = document.getElementById('bookingSearch').value.trim();
+            
+            // Collect all search terms for highlighting
+            const allSearchTerms = [];
+            if (clientSearch) allSearchTerms.push(...clientSearch.split(/\s+/));
+            if (bookingSearch) allSearchTerms.push(...bookingSearch.split(/\s+/));
+
+            const reservationsHTML = reservations.map(reservation => `
+                <div class="reservation-card card">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-3">
+                                <h6 class="mb-1">
+                                    <i class="fas fa-ticket-alt me-2"></i>
+                                    ${highlightText(reservation.reservationCode, allSearchTerms)}
+                                </h6>
+                                <small class="text-muted">
+                                    ${formatDateTime(reservation.createdAt)}
+                                    ${reservation.createdByAdmin ? '<br><span class="badge bg-info">Admin Created</span>' : ''}
+                                </small>
+                            </div>
+                            <div class="col-md-2">
+                                <strong>${highlightText(reservation.userName, allSearchTerms)}</strong><br>
+                                <small class="text-muted">${highlightText(reservation.userPhone, allSearchTerms) || 'N/A'}</small>
+                            </div>
+                            <div class="col-md-2">
+                                <strong>${highlightText(reservation.slotNumber, allSearchTerms)}</strong><br>
+                                <small class="text-muted">${highlightText(reservation.slotLocation, allSearchTerms)}</small>
+                            </div>
+                            <div class="col-md-2">
+                                <strong>${highlightText(reservation.vehicleLicensePlate, allSearchTerms)}</strong><br>
+                                <small class="text-muted">${highlightText(reservation.vehicleBrand, allSearchTerms)} ${highlightText(reservation.vehicleModel, allSearchTerms)}</small>
+                            </div>
+                            <div class="col-md-2">
+                                <strong>${formatTime(reservation.startTime)}</strong><br>
+                                <small class="text-muted">to ${formatTime(reservation.endTime)}</small>
+                            </div>
+                            <div class="col-md-1">
+                                <div class="d-flex flex-column gap-2">
+                                    <span class="badge status-badge ${getStatusBadgeClass(reservation.status)}">${reservation.status}</span>
+                                    <div class="btn-group-vertical">
+                                        <button class="btn btn-outline-primary action-btn" onclick="viewReservationDetails(${reservation.id})">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <a th:href="@{'/api/admin/reservation-manager/pdf/reservation/' + ${reservation.id}}" class="btn btn-pdf-sm action-btn" title="Download PDF" onclick="event.preventDefault(); downloadPdf(this.href, 'Reservation_${reservation.reservationCode}.pdf')">
+                                            <i class="fas fa-file-pdf"></i>
+                                        </a>
+                                        ${canCancelReservation(reservation) ? `
+                                            <button class="btn btn-outline-danger action-btn" onclick="cancelReservation(${reservation.id})">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = reservationsHTML;
+        }
+
+        function applyFilters() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const dateFilter = document.getElementById('dateFilter').value;
+            const clientSearch = document.getElementById('clientSearch').value.toLowerCase();
+            const bookingSearch = document.getElementById('bookingSearch').value.trim().toLowerCase();
+            const adminSearchInfo = document.getElementById('adminSearchInfo');
+
+            filteredReservations = allReservations.filter(reservation => {
+                // Status filter
+                if (statusFilter && reservation.status !== statusFilter) {
+                    return false;
+                }
+
+                // Date filter
+                if (dateFilter) {
+                    const reservationDate = new Date(reservation.startTime);
+                    const now = new Date();
+
+                    switch (dateFilter) {
+                        case 'today':
+                            if (reservationDate.toDateString() !== now.toDateString()) {
+                                return false;
+                            }
+                            break;
+                        case 'ongoing':
+                            if (reservation.status !== 'IN_PROGRESS') {
+                                return false;
+                            }
+                            break;
+                        case 'this_week': {
+                            const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() + 1);
+                            weekStart.setHours(0, 0, 0, 0);
+                            if (reservationDate < weekStart) {
+                                return false;
+                            }
+                            break;
+                        }
+                        case 'this_month':
+                            if (reservationDate.getMonth() !== now.getMonth() || reservationDate.getFullYear() !== now.getFullYear()) {
+                                return false;
+                            }
+                            break;
+                        case 'last_month': {
+                            const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                            if (reservationDate.getMonth() !== lastMonth.getMonth() || reservationDate.getFullYear() !== lastMonth.getFullYear()) {
+                                return false;
+                            }
+                            break;
+                        }
+                    }
+                }
+
+                // Client search (word-by-word matching)
+                if (clientSearch) {
+                    const searchWords = clientSearch.split(/\s+/);
+                    const searchableText = `${reservation.userName || ''} ${reservation.userPhone || ''}`.toLowerCase();
+                    
+                    if (!searchWords.every(word => searchableText.includes(word))) {
+                        return false;
+                    }
+                }
+
+                // Booking ID / Vehicle search (word-by-word matching)
+                if (bookingSearch) {
+                    const searchWords = bookingSearch.split(/\s+/);
+                    const searchableText = [
+                        reservation.reservationCode || '',
+                        reservation.vehicleLicensePlate || '',
+                        reservation.vehicleBrand || '',
+                        reservation.vehicleModel || '',
+                        reservation.slotNumber || '',
+                        reservation.slotLocation || '',
+                        reservation.userName || '',
+                        reservation.userPhone || '',
+                        (reservation.vehicleBrand || '') + ' ' + (reservation.vehicleModel || '')
+                    ].join(' ').toLowerCase();
+
+                    if (!searchWords.every(word => searchableText.includes(word))) {
+                        return false;
+                    }
+                }
+
+                return true;
+            });
+
+            // Update search info
+            if (bookingSearch) {
+                adminSearchInfo.style.display = 'block';
+                document.getElementById('adminSearchText').textContent =
+                    `Found ${filteredReservations.length} reservation${filteredReservations.length !== 1 ? 's' : ''} matching "${document.getElementById('bookingSearch').value.trim()}"`;
+            } else {
+                adminSearchInfo.style.display = 'none';
+            }
+
+            displayReservations(filteredReservations);
+        }
+
+        async function viewReservationDetails(reservationId) {
+            try {
+                const response = await fetch(`/api/admin/reservation-manager/reservations/${reservationId}`);
+                if (!response.ok) throw new Error('Failed to load reservation details');
+
+                const reservation = await response.json();
+
+                const detailsHTML = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Reservation Information</h6>
+                            <table class="table table-sm">
+                                <tr><td><strong>Code:</strong></td><td>${reservation.reservationCode}</td></tr>
+                                <tr><td><strong>Status:</strong></td><td><span class="badge ${getStatusBadgeClass(reservation.status)}">${reservation.status}</span></td></tr>
+                                <tr><td><strong>Created:</strong></td><td>${formatDateTime(reservation.createdAt)}</td></tr>
+                                <tr><td><strong>QR Code:</strong></td><td>${reservation.qrCode || 'N/A'}</td></tr>
+                                ${reservation.createdByAdmin ? '<tr><td><strong>Type:</strong></td><td><span class="badge bg-info">Admin Created</span></td></tr>' : ''}
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Client Information</h6>
+                            <table class="table table-sm">
+                                <tr><td><strong>Name:</strong></td><td>${reservation.userName}</td></tr>
+                                <tr><td><strong>Email:</strong></td><td>${reservation.userEmail || 'N/A'}</td></tr>
+                                <tr><td><strong>Phone:</strong></td><td>${reservation.userPhone || 'N/A'}</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Parking Details</h6>
+                            <table class="table table-sm">
+                                <tr><td><strong>Slot:</strong></td><td>${reservation.slotNumber}</td></tr>
+                                <tr><td><strong>Location:</strong></td><td>${reservation.slotLocation}</td></tr>
+                                <tr><td><strong>Start Time:</strong></td><td>${formatDateTime(reservation.startTime)}</td></tr>
+                                <tr><td><strong>End Time:</strong></td><td>${formatDateTime(reservation.endTime)}</td></tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Vehicle & Cost</h6>
+                            <table class="table table-sm">
+                                <tr><td><strong>Vehicle:</strong></td><td>${reservation.vehicleBrand} ${reservation.vehicleModel}</td></tr>
+                                <tr><td><strong>License:</strong></td><td>${reservation.vehicleLicensePlate}</td></tr>
+                                <tr><td><strong>Estimated Cost:</strong></td><td>LKR ${reservation.estimatedCost || '0.00'}</td></tr>
+                                <tr><td><strong>Final Cost:</strong></td><td>LKR ${reservation.finalCost || 'Pending'}</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                    ${reservation.notes ? `
+                        <div class="row">
+                            <div class="col-12">
+                                <h6>Notes</h6>
+                                <div class="alert alert-info">${reservation.notes}</div>
+                            </div>
+                        </div>
+                    ` : ''}
+                `;
+
+                document.getElementById('reservationDetails').innerHTML = detailsHTML;
+
+                // Add action buttons
+                const actionsHTML = canCancelReservation(reservation) ? `
+                    <button class="btn btn-danger" onclick="cancelReservation(${reservation.id}); bootstrap.Modal.getInstance(document.getElementById('reservationModal')).hide();">
+                        <i class="fas fa-times me-2"></i>Cancel Reservation
+                    </button>
+                ` : '';
+
+                document.getElementById('reservationActions').innerHTML = actionsHTML;
+
+                // Show modal
+                const modal = new bootstrap.Modal(document.getElementById('reservationModal'));
+                modal.show();
+
+            } catch (error) {
+                console.error('Error loading reservation details:', error);
+                showAlert('Error loading reservation details', 'error');
+            }
+        }
+
+        async function cancelReservation(reservationId) {
+            if (!(await uiConfirm('Are you sure you want to cancel this reservation?',
+                { title: 'Cancel reservation', okText: 'Yes, cancel', danger: true }))) return;
+
+            try {
+                const response = await fetch(`/api/admin/reservation-manager/reservations/${reservationId}/cancel`, {
+                    method: 'POST'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('Reservation cancelled successfully', 'success');
+                    loadReservations();
+                    loadStatistics();
+                } else {
+                    showAlert(result.message || 'Failed to cancel reservation', 'error');
+                }
+
+            } catch (error) {
+                console.error('Error cancelling reservation:', error);
+                showAlert('Error cancelling reservation', 'error');
+            }
+        }
+
+        function refreshReservations() {
+            loadReservations();
+            loadStatistics();
+        }
+
+        function updateStats() {
+            const total = allReservations.length;
+            const active = allReservations.filter(r => r.status === 'IN_PROGRESS').length;
+            const today = allReservations.filter(r => new Date(r.startTime).toDateString() === new Date().toDateString()).length;
+            const completed = allReservations.filter(r => r.status === 'COMPLETED' && new Date(r.endTime).toDateString() === new Date().toDateString()).length;
+
+            document.getElementById('totalReservations').textContent = total;
+            document.getElementById('activeReservations').textContent = active;
+            document.getElementById('todaysReservations').textContent = today;
+            document.getElementById('completedToday').textContent = completed;
+        }
+
+        function canCancelReservation(reservation) {
+            return ['PENDING', 'CONFIRMED'].includes(reservation.status);
+        }
+
+        function getStatusBadgeClass(status) {
+            switch (status) {
+                case 'PENDING': return 'bg-warning';
+                case 'CONFIRMED': return 'bg-primary';
+                case 'IN_PROGRESS': return 'bg-info';
+                case 'COMPLETED': return 'bg-success';
+                case 'CANCELLED': return 'bg-secondary';
+                case 'NO_SHOW': return 'bg-danger';
+                default: return 'bg-secondary';
+            }
+        }
+
+        function formatDateTime(dateString) {
+            if (!dateString) return 'N/A';
+            return new Date(dateString).toLocaleString();
+        }
+
+        function formatTime(dateString) {
+            if (!dateString) return 'N/A';
+            return new Date(dateString).toLocaleTimeString();
+        }
+
+        // Show loading overlay when generating PDFs
+        function showLoading() {
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.classList.add('show');
+        }
+
+        function hideLoading() {
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.classList.remove('show');
+        }
+
+        async function downloadPdf(url, filename = 'SpotOn_Report.pdf') {
+            try {
+                showLoading();
+
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        throw new Error('Your session has expired. Please log in again.');
+                    }
+                    throw new Error('Failed to generate PDF. Server error.');
+                }
+
+                const blob = await response.blob();
+                const downloadUrl = window.URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = downloadUrl;
+                link.setAttribute('download', filename);
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.URL.revokeObjectURL(downloadUrl);
+
+            } catch (error) {
+                console.error('Error downloading PDF:', error);
+                alert(error.message || 'Error downloading PDF. Please try again.');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Show custom PDF date picker modal
+        function showCustomPdfDatePicker() {
+            const modal = new bootstrap.Modal(document.getElementById('customPdfModal'));
+            // Set default dates
+            const today = new Date().toISOString().split('T')[0];
+            const firstOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
+            document.getElementById('pdfStartDate').value = firstOfMonth;
+            document.getElementById('pdfEndDate').value = today;
+            modal.show();
+        }
+
+        // Download custom date range PDF
+        function downloadCustomPdf() {
+            const startDate = document.getElementById('pdfStartDate').value;
+            const endDate = document.getElementById('pdfEndDate').value;
+
+            if (!startDate || !endDate) {
+                alert('Please select both start and end dates.');
+                return;
+            }
+
+            if (new Date(startDate) > new Date(endDate)) {
+                alert('Start date cannot be after end date.');
+                return;
+            }
+
+            downloadPdf('/api/admin/reservation-manager/pdf/custom?startDate=' + startDate + '&endDate=' + endDate, `Reservations_${startDate}_to_${endDate}.pdf`);
+
+            // Close modal
+            bootstrap.Modal.getInstance(document.getElementById('customPdfModal')).hide();
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.top = '20px';
+            alertDiv.style.right = '20px';
+            alertDiv.style.zIndex = '9999';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alertDiv);
+
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.parentNode.removeChild(alertDiv);
+                }
+            }, 5000);
+        }
+    </script>
+<script src="/js/ui-dialogs.js"></script>
+</body>
+</html>

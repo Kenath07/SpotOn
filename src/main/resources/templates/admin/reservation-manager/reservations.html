@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - Reservation Manager - Book for Client</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #1e293b;
+            --accent-color: #0ea5e9;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #0ea5e9;
+            --light-bg: #f0f9ff;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --text-muted: #64748b;
+            --shadow-light: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-medium: 0 4px 12px rgba(0,0,0,0.12);
+            --card-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --hover-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            --gradient-primary: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        body {
+            overflow-x: hidden;
+            background: linear-gradient(to bottom, #f0f9ff, #ffffff);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: var(--white);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            z-index: 1000;
+            border-right: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+        
+        .sidebar-brand h4 {
+            color: var(--secondary-color);
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+            overflow-x: hidden;
+        }
+        
+        .sidebar .nav-link {
+            color: var(--text-muted);
+            margin: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 12px 16px;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+        
+        .sidebar .nav-link.active {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.1);
+            font-weight: 600;
+        }
+        
+        .sidebar hr {
+            border-color: var(--border-color);
+            margin: 16px 8px;
+        }
+        
+        .admin-header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .welcome-text {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Parking layout visualization */
+        .parking-map-container {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: var(--shadow-light);
+            margin-bottom: 30px;
+            position: relative;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+        
+        .parking-map-container:hover {
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .parking-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .vip-area {
+            background: linear-gradient(135deg, #fff9c4 0%, #fff3a0 100%);
+            border: 2px dashed #ffd700;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .vip-area::before {
+            content: 'VIP SECTION';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ffd700;
+            color: #333;
+            padding: 2px 15px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+        
+        .regular-areas {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .block-a, .block-b {
+            flex: 1;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            position: relative;
+            min-height: 100px;
+        }
+        
+        .block-a {
+            background: linear-gradient(135deg, #c6f6d5 0%, #9ae6b4 100%);
+            border: 2px dashed #48bb78;
+        }
+        
+        .block-a::before {
+            content: 'BLOCK A (RIGHT SIDE)';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #48bb78;
+            color: white;
+            padding: 2px 15px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+        
+        .block-b {
+            background: linear-gradient(135deg, #bee3f8 0%, #90cdf4 100%);
+            border: 2px dashed #4299e1;
+        }
+        
+        .block-b::before {
+            content: 'BLOCK B (LEFT SIDE)';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #4299e1;
+            color: white;
+            padding: 2px 15px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        /* Slot rendering styles */
+        .slot-row-aligned {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            position: relative;
+        }
+        
+        .row-label-aligned {
+            width: 30px;
+            font-weight: bold;
+            color: #718096;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+        
+        .slots-container-aligned {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        
+        .parking-slot-aligned {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            font-size: 0.75rem;
+        }
+        
+        .slot-available {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+        }
+        
+        .slot-occupied {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+            color: white;
+        }
+        
+        .slot-reserved {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+            color: white;
+        }
+        
+        .slot-blocked {
+            background: linear-gradient(135deg, #a0aec0, #718096);
+            color: white;
+            opacity: 0.8;
+            cursor: not-allowed;
+        }
+
+        .slot-locked {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: 2px solid #c92a2a;
+            cursor: not-allowed;
+            position: relative;
+        }
+
+        .slot-locked::after {
+            content: '\f023';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            font-size: 8px;
+            color: white;
+        }
+        
+        .slot-vip.slot-available {
+            background: linear-gradient(135deg, #ffd700, #f6e05e);
+            color: #2d3748;
+        }
+        
+        .parking-slot-aligned:not(.slot-blocked):not(.slot-occupied):not(.slot-reserved):not(.slot-locked):hover {
+            transform: scale(1.1);
+            z-index: 10;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Status indicators */
+        .status-indicator {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-available { background: #48bb78; }
+        .status-occupied { background: #e53e3e; }
+        .status-reserved { background: #d53f8c; }
+        .status-blocked { background: #a0aec0; }
+        .status-locked { background: #ff6b6b; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* User search section */
+        .user-search-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 20px;
+        }
+
+        .user-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .user-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.1);
+        }
+
+        .user-card.selected {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-color: #667eea;
+        }
+
+        .vehicle-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 5px 0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .vehicle-card:hover {
+            border-color: #48bb78;
+            background: rgba(72, 187, 120, 0.05);
+        }
+
+        .vehicle-card.selected {
+            background: linear-gradient(135deg, rgba(72, 187, 120, 0.1) 0%, rgba(56, 161, 105, 0.1) 100%);
+            border-color: #48bb78;
+        }
+
+        /* Legend */
+        .legend-slot {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        
+        .legend-slot.slot-available {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+        }
+        
+        .legend-slot.slot-occupied {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+        }
+        
+        .legend-slot.slot-reserved {
+            background: linear-gradient(135deg, #d53f8c, #b83280);
+        }
+        
+        .legend-slot.slot-blocked {
+            background: linear-gradient(135deg, #a0aec0, #718096);
+        }
+
+        .legend-slot.slot-locked {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        }
+        
+        .legend-slot.slot-vip {
+            background: linear-gradient(135deg, #ffd700, #f6e05e);
+        }
+
+        /* Modal styles */
+        .booking-modal .modal-body {
+            padding: 2rem;
+        }
+
+        .info-card {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .slot-preview {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* Modern form styling */
+        .form-control,
+        .form-select {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 0.625rem 0.875rem;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.1);
+            outline: none;
+        }
+
+        /* Modern button styling */
+        .btn-primary {
+            background: var(--gradient-primary);
+            border: none;
+            color: white;
+            font-weight: 500;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.3);
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border: none;
+            color: white;
+            font-weight: 500;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <h4><i class="fas fa-calendar-check me-2 text-primary"></i>SpotOn Reservation</h4>
+        </div>
+        
+        <nav class="nav flex-column px-3">
+            <a href="/admin/reservation-manager/dashboard" class="nav-link">
+                <i class="fas fa-chart-pie me-2"></i> Dashboard
+            </a>
+            <a href="/admin/reservation-manager/reservations" class="nav-link active">
+                <i class="fas fa-calendar-plus me-2"></i> Book for Client
+            </a>
+            <a href="/admin/reservation-manager/manage" class="nav-link">
+                <i class="fas fa-cogs me-2"></i> Manage Reservations
+            </a>
+            <hr>
+            <a href="/admin/logout" class="nav-link">
+                <i class="fas fa-sign-out-alt me-2"></i> Logout
+            </a>
+        </nav>
+    </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Header -->
+                <div class="admin-header p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-0" style="color: var(--secondary-color); font-weight: 600;">
+                                <i class="fas fa-calendar-plus me-2" style="color: var(--accent-color);"></i>
+                                Book Parking for Client
+                            </h3>
+                            <nav aria-label="breadcrumb" class="mt-2">
+                                <ol class="breadcrumb mb-0">
+                                    <li class="breadcrumb-item"><a href="/admin/reservation-manager/dashboard">Dashboard</a></li>
+                                    <li class="breadcrumb-item active">Book for Client</li>
+                                </ol>
+                            </nav>
+                        </div>
+                        <div class="welcome-text">
+                            <i class="fas fa-user-tie me-1"></i> SpotOn Reservation
+                        </div>
+                    </div>
+                </div>
+
+                <div class="container-fluid">
+                    <!-- User Search Section -->
+                    <div class="user-search-section">
+                        <h5 class="mb-3">
+                            <i class="fas fa-search me-2"></i>
+                            Find Client by Phone Number
+                        </h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="input-group mb-3">
+                                    <span class="input-group-text">
+                                        <i class="fas fa-phone"></i>
+                                    </span>
+                                    <input type="text" id="phoneSearch" class="form-control" 
+                                           placeholder="Enter phone number (e.g., 0776892127)" 
+                                           onkeyup="searchUserByPhone()" 
+                                           onkeypress="handlePhoneEnter(event)">
+                                    <button class="btn btn-primary" onclick="searchUserByPhone()">
+                                        <i class="fas fa-search"></i> Search
+                                    </button>
+                                </div>
+                                <small class="text-muted">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Enter the client's phone number to find their account
+                                </small>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="alert alert-info mb-0">
+                                    <i class="fas fa-lightbulb me-2"></i>
+                                    <strong>Search Tips:</strong><br>
+                                    • Enter full phone number (10 digits)<br>
+                                    • Include country code if international<br>
+                                    • Results will appear below
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Search Results Area -->
+                        <div class="mt-4">
+                            <div id="userSearchResults">
+                                <div class="text-center text-muted py-4">
+                                    <i class="fas fa-search fa-3x mb-3 opacity-50"></i>
+                                    <h6>Search for a Client</h6>
+                                    <p class="mb-0">Enter a phone number above to find matching clients</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                        <!-- Selected User and Vehicle -->
+                        <div id="selectedUserSection" style="display: none;" class="mt-4">
+                            <div class="card border-success">
+                                <div class="card-header bg-success text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-user-check me-2"></i>
+                                        Selected Client & Vehicle
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="border-end pe-3">
+                                                <h6 class="text-muted mb-2">
+                                                    <i class="fas fa-user me-1"></i> Client Information
+                                                </h6>
+                                                <div id="selectedUserCard" class="user-card selected">
+                                                    <!-- Selected user details will be populated here -->
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6 class="text-muted mb-2">
+                                                <i class="fas fa-car me-1"></i> Select Vehicle
+                                            </h6>
+                                            <div id="selectedVehicleCard">
+                                                <div class="text-center text-muted py-3">
+                                                    <i class="fas fa-car fa-2x mb-2 opacity-50"></i>
+                                                    <p class="mb-0">Select a client first to see their vehicles</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lot Selector -->
+                    <div class="lot-selector animate-fade-in">
+                        <div class="row align-items-center">
+                            <div class="col-md-3">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-map-marker-alt me-2"></i>
+                                    Select Parking Lot
+                                </h5>
+                            </div>
+                            <div class="col-md-6">
+                                <select class="form-select lot-dropdown" id="lotSelector">
+                                    <option value="">Loading lots...</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 text-end">
+                                <button class="btn btn-outline-primary" onclick="refreshSlots()">
+                                    <i class="fas fa-sync-alt me-2"></i>Refresh
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Parking Map Visualization -->
+                    <div class="parking-map-container animate-fade-in" id="parkingMapContainer" style="display: none;">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0">
+                                <i class="fas fa-map me-2"></i>
+                                Select Parking Slot
+                            </h5>
+                            <div class="text-muted">
+                                <small>Click on an available slot to book for the client</small>
+                            </div>
+                        </div>
+                        
+                        <div class="parking-layout">
+                            <!-- VIP Area -->
+                            <div class="vip-area">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <span class="badge bg-success px-3 py-2" id="vipAvailable">0 Available</span>
+                                        <span class="badge bg-danger px-3 py-2" id="vipOccupied">0 Occupied</span>
+                                    </div>
+                                </div>
+                                
+                                <div id="vipSlotsGrid" class="vip-slots-container">
+                                    <!-- VIP slots will be loaded here -->
+                                </div>
+                            </div>
+                            
+                            <!-- Regular areas -->
+                            <div class="regular-areas">
+                                <!-- Block B (Left Side) -->
+                                <div class="block-b">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <div>
+                                            <span class="badge bg-success px-3 py-2" id="blockBAvailable">0 Available</span>
+                                            <span class="badge bg-danger px-3 py-2" id="blockBOccupied">0 Occupied</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="blockBSlotsGrid" class="block-slots-container">
+                                        <!-- Block B slots will be loaded here -->
+                                    </div>
+                                </div>
+                                
+                                <!-- Block A (Right Side) -->
+                                <div class="block-a">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <div>
+                                            <span class="badge bg-success px-3 py-2" id="blockAAvailable">0 Available</span>
+                                            <span class="badge bg-danger px-3 py-2" id="blockAOccupied">0 Occupied</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="blockASlotsGrid" class="block-slots-container">
+                                        <!-- Block A slots will be loaded here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="legend-container animate-fade-in" id="legendContainer" style="display: none;">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="mb-3">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Slot Status Legend
+                                </h6>
+                                <div class="row">
+                                    <div class="col-md-2">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <div class="legend-slot slot-available me-2"></div>
+                                            <span>Available</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <div class="legend-slot slot-occupied me-2"></div>
+                                            <span>Occupied</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <div class="legend-slot slot-reserved me-2"></div>
+                                            <span>Reserved</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <div class="legend-slot slot-blocked me-2"></div>
+                                            <span>Blocked</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <div class="legend-slot slot-locked me-2"></div>
+                                            <span>Temporarily Locked</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <div class="legend-slot slot-vip me-2"></div>
+                                            <span>VIP Premium</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div class="modal fade" id="bookingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg booking-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-calendar-plus me-2"></i>Book Slot for Client
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="bookingContent">
+                        <!-- Booking form will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let currentLots = [];
+        let currentSlots = [];
+        let selectedLotId = null;
+        let selectedUser = null;
+        let selectedVehicle = null;
+        let selectedSlot = null;
+        let slotLocks = new Map(); // Track temporarily locked slots
+        let lockTimeout = 30000; // 30 seconds lock timeout
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadParkingLots();
+            
+            // Set up lot selector change handler
+            document.getElementById('lotSelector').addEventListener('change', function() {
+                selectedLotId = this.value;
+                if (selectedLotId) {
+                    loadSlotsForLot(selectedLotId);
+                    document.getElementById('parkingMapContainer').style.display = 'block';
+                    document.getElementById('legendContainer').style.display = 'block';
+                } else {
+                    clearSlotDisplay();
+                    document.getElementById('parkingMapContainer').style.display = 'none';
+                    document.getElementById('legendContainer').style.display = 'none';
+                }
+            });
+
+            // Clean up expired locks every 10 seconds
+            setInterval(cleanupExpiredLocks, 10000);
+        });
+
+        async function loadParkingLots() {
+            try {
+                console.log('Loading parking lots...');
+                
+                const response = await fetch('/api/client/reservations/lots');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                currentLots = await response.json();
+                
+                console.log('Loaded lots:', currentLots);
+
+                populateLotSelector();
+                
+            } catch (error) {
+                console.error('Error loading parking lots:', error);
+                showErrorMessage('Failed to load parking lots. Please refresh the page.');
+            }
+        }
+
+        function populateLotSelector() {
+            const selector = document.getElementById('lotSelector');
+            selector.innerHTML = '<option value="">Select a parking lot</option>';
+            
+            currentLots.forEach(lot => {
+                const option = document.createElement('option');
+                option.value = lot.id;
+                option.textContent = `${lot.lotName} - ${lot.floorLevel}`;
+                selector.appendChild(option);
+            });
+        }
+
+        async function loadSlotsForLot(lotId) {
+            try {
+                console.log('Loading slots for lot:', lotId);
+                
+                showLoadingState();
+                
+                const response = await fetch(`/api/client/reservations/lots/${lotId}/slots`);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
+                }
+                
+                const responseText = await response.text();
+                let slots;
+                try {
+                    slots = JSON.parse(responseText);
+                } catch (parseError) {
+                    throw new Error('Invalid JSON response from server');
+                }
+                
+                currentSlots = slots || [];
+                
+                if (currentSlots.length > 0) {
+                    renderSlotsInLayout();
+                } else {
+                    showNoSlotsMessage();
+                }
+                
+            } catch (error) {
+                console.error('Error loading slots:', error);
+                const errorMessage = `Failed to load slots: ${error.message}`;
+                showErrorInContainers(errorMessage);
+            }
+        }
+
+        function showLoadingState() {
+            const loadingHTML = '<div class="text-center p-3"><i class="fas fa-spinner fa-spin"></i> Loading slots...</div>';
+            document.getElementById('vipSlotsGrid').innerHTML = loadingHTML;
+            document.getElementById('blockASlotsGrid').innerHTML = loadingHTML;
+            document.getElementById('blockBSlotsGrid').innerHTML = loadingHTML;
+        }
+
+        function showErrorInContainers(message) {
+            const errorHTML = `<div class="text-center p-3 text-danger"><i class="fas fa-exclamation-circle me-2"></i>${message}</div>`;
+            document.getElementById('vipSlotsGrid').innerHTML = errorHTML;
+            document.getElementById('blockASlotsGrid').innerHTML = errorHTML;
+            document.getElementById('blockBSlotsGrid').innerHTML = errorHTML;
+        }
+
+        function showNoSlotsMessage() {
+            const message = 'No slots found for this parking lot';
+            const messageHTML = `<div class="text-center text-muted p-3">${message}</div>`;
+            document.getElementById('vipSlotsGrid').innerHTML = messageHTML;
+            document.getElementById('blockASlotsGrid').innerHTML = messageHTML;
+            document.getElementById('blockBSlotsGrid').innerHTML = messageHTML;
+        }
+
+        function renderSlotsInLayout() {
+            console.log('Rendering slots in layout...');
+            
+            if (!currentSlots || !Array.isArray(currentSlots)) {
+                showNoSlotsMessage();
+                return;
+            }
+            
+            // Filter slots by section
+            const vipSlots = currentSlots.filter(slot => slot.slotSection === 'VIP');
+            const blockASlots = currentSlots.filter(slot => slot.slotSection === 'BLOCK_A');
+            const blockBSlots = currentSlots.filter(slot => slot.slotSection === 'BLOCK_B');
+            
+            // Render each section
+            renderSlotSection('vipSlotsGrid', vipSlots, 'vip');
+            renderSlotSection('blockASlotsGrid', blockASlots, 'block-a');
+            renderSlotSection('blockBSlotsGrid', blockBSlots, 'block-b');
+            
+            updateStatistics();
+        }
+
+        function renderSlotSection(containerId, slots, sectionClass) {
+            const container = document.getElementById(containerId);
+            if (!container || !slots || slots.length === 0) {
+                container.innerHTML = '<div class="text-center text-muted p-3">No slots in this section</div>';
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            // Group slots by row
+            const rowGroups = {};
+            slots.forEach(slot => {
+                const rowKey = `R${slot.rowNumber}`;
+                if (!rowGroups[rowKey]) {
+                    rowGroups[rowKey] = [];
+                }
+                rowGroups[rowKey].push(slot);
+            });
+            
+            // Render rows
+            Object.keys(rowGroups).sort().forEach(rowKey => {
+                const rowSlots = rowGroups[rowKey].sort((a, b) => a.columnNumber - b.columnNumber);
+                
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'slot-row-aligned';
+                
+                // Add row label
+                const rowLabel = document.createElement('div');
+                rowLabel.className = 'row-label-aligned';
+                rowLabel.textContent = rowKey;
+                rowDiv.appendChild(rowLabel);
+                
+                // Add slots container
+                const slotsContainer = document.createElement('div');
+                slotsContainer.className = 'slots-container-aligned';
+                
+                rowSlots.forEach(slot => {
+                    const slotDiv = document.createElement('div');
+                    
+                    // Determine slot status including locking
+                    let statusClass = 'available';
+                    let displayStatus = 'Available';
+                    let isClickable = true;
+                    
+                    // Check if slot is temporarily locked by this admin session
+                    if (slotLocks.has(slot.id)) {
+                        statusClass = 'locked';
+                        displayStatus = 'Temporarily Locked';
+                        isClickable = false;
+                    } else if (slot.isBlocked) {
+                        statusClass = 'blocked';
+                        displayStatus = 'Blocked';
+                        isClickable = false;
+                    } else if (slot.slotStatus) {
+                        switch(slot.slotStatus) {
+                            case 'AVAILABLE':
+                                statusClass = 'available';
+                                displayStatus = 'Available';
+                                isClickable = true;
+                                break;
+                            case 'OCCUPIED':
+                                statusClass = 'occupied';
+                                displayStatus = 'Occupied';
+                                isClickable = false;
+                                break;
+                            case 'RESERVED':
+                                statusClass = 'reserved';
+                                displayStatus = 'Reserved';
+                                isClickable = false;
+                                break;
+                            case 'BLOCKED':
+                                statusClass = 'blocked';
+                                displayStatus = 'Blocked';
+                                isClickable = false;
+                                break;
+                            default:
+                                statusClass = 'available';
+                                displayStatus = 'Available';
+                                isClickable = true;
+                        }
+                    }
+                    
+                    slotDiv.className = `parking-slot-aligned slot-${sectionClass} slot-${statusClass}`;
+                    slotDiv.setAttribute('data-slot-id', slot.id);
+                    slotDiv.setAttribute('title', `${slot.slotNumber} - ${displayStatus}`);
+                    slotDiv.textContent = slot.columnNumber;
+                    
+                    if (isClickable) {
+                        slotDiv.onclick = () => selectSlotForBooking(slot);
+                    }
+                    
+                    // Add status indicator
+                    const statusIndicator = document.createElement('div');
+                    statusIndicator.className = `status-indicator status-${statusClass}`;
+                    slotDiv.appendChild(statusIndicator);
+                    
+                    slotsContainer.appendChild(slotDiv);
+                });
+                
+                rowDiv.appendChild(slotsContainer);
+                container.appendChild(rowDiv);
+            });
+        }
+
+        function updateStatistics() {
+            if (!currentSlots || !Array.isArray(currentSlots)) {
+                return;
+            }
+            
+            // Calculate stats for each section
+            const vipStats = currentSlots.filter(s => s.slotSection === 'VIP');
+            const blockAStats = currentSlots.filter(s => s.slotSection === 'BLOCK_A');
+            const blockBStats = currentSlots.filter(s => s.slotSection === 'BLOCK_B');
+            
+            // Update VIP badges
+            const vipAvailable = vipStats.filter(s => s.slotStatus === 'AVAILABLE' && !slotLocks.has(s.id)).length;
+            const vipOccupied = vipStats.filter(s => s.slotStatus === 'OCCUPIED' || s.slotStatus === 'RESERVED' || slotLocks.has(s.id)).length;
+            document.getElementById('vipAvailable').textContent = `${vipAvailable} Available`;
+            document.getElementById('vipOccupied').textContent = `${vipOccupied} Occupied/Reserved`;
+            
+            // Update Block A badges
+            const aAvailable = blockAStats.filter(s => s.slotStatus === 'AVAILABLE' && !slotLocks.has(s.id)).length;
+            const aOccupied = blockAStats.filter(s => s.slotStatus === 'OCCUPIED' || s.slotStatus === 'RESERVED' || slotLocks.has(s.id)).length;
+            document.getElementById('blockAAvailable').textContent = `${aAvailable} Available`;
+            document.getElementById('blockAOccupied').textContent = `${aOccupied} Occupied/Reserved`;
+            
+            // Update Block B badges
+            const bAvailable = blockBStats.filter(s => s.slotStatus === 'AVAILABLE' && !slotLocks.has(s.id)).length;
+            const bOccupied = blockBStats.filter(s => s.slotStatus === 'OCCUPIED' || s.slotStatus === 'RESERVED' || slotLocks.has(s.id)).length;
+            document.getElementById('blockBAvailable').textContent = `${bAvailable} Available`;
+            document.getElementById('blockBOccupied').textContent = `${bOccupied} Occupied/Reserved`;
+        }
+
+        // Slot locking mechanism
+        function lockSlotTemporarily(slotId) {
+            const lockExpiry = Date.now() + lockTimeout;
+            slotLocks.set(slotId, lockExpiry);
+            
+            // Update UI to show slot as locked
+            const slotElement = document.querySelector(`[data-slot-id="${slotId}"]`);
+            if (slotElement) {
+                slotElement.className = slotElement.className.replace(/slot-(available|occupied|reserved|blocked)/, 'slot-locked');
+                slotElement.onclick = null;
+                slotElement.setAttribute('title', slotElement.getAttribute('title') + ' (Temporarily Locked)');
+            }
+            
+            updateStatistics();
+            console.log(`Slot ${slotId} locked until ${new Date(lockExpiry).toLocaleTimeString()}`);
+        }
+
+        function unlockSlot(slotId) {
+            slotLocks.delete(slotId);
+            
+            // Refresh the slot display to show correct status
+            if (selectedLotId) {
+                loadSlotsForLot(selectedLotId);
+            }
+            
+            console.log(`Slot ${slotId} unlocked`);
+        }
+
+        function cleanupExpiredLocks() {
+            const now = Date.now();
+            const expiredLocks = [];
+            
+            slotLocks.forEach((expiry, slotId) => {
+                if (now > expiry) {
+                    expiredLocks.push(slotId);
+                }
+            });
+            
+            expiredLocks.forEach(slotId => {
+                unlockSlot(slotId);
+            });
+            
+            if (expiredLocks.length > 0) {
+                console.log(`Cleaned up ${expiredLocks.length} expired slot locks`);
+            }
+        }
+
+        function selectSlotForBooking(slot) {
+            console.log('Slot selected for booking:', slot);
+            
+            // Check if user and vehicle are selected
+            if (!selectedUser) {
+                showAlert('Please select a client first', 'warning');
+                return;
+            }
+            
+            if (!selectedVehicle) {
+                showAlert('Please select a vehicle for the client', 'warning');
+                return;
+            }
+            
+            if (slot.slotStatus === 'AVAILABLE' && !slotLocks.has(slot.id)) {
+                selectedSlot = slot;
+                
+                // Lock the slot temporarily
+                lockSlotTemporarily(slot.id);
+                
+                showBookingModal(slot);
+            } else {
+                showAlert(`Slot ${slot.slotNumber} is not available for booking`, 'warning');
+            }
+        }
+
+        // User search functionality
+        async function searchUserByPhone() {
+            const phoneNumber = document.getElementById('phoneSearch').value.trim();
+            
+            if (phoneNumber.length < 3) {
+                document.getElementById('userSearchResults').innerHTML = `
+                    <div class="text-center text-muted py-3">
+                        <i class="fas fa-search fa-2x mb-2"></i>
+                        <p>Enter at least 3 digits to search</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            try {
+                document.getElementById('userSearchResults').innerHTML = `
+                    <div class="text-center py-3">
+                        <i class="fas fa-spinner fa-spin"></i> Searching...
+                    </div>
+                `;
+                
+                const response = await fetch(`/api/admin/reservation-manager/users/search?phone=${encodeURIComponent(phoneNumber)}`);
+                
+                if (!response.ok) {
+                    throw new Error('Search failed');
+                }
+                
+                const users = await response.json();
+                displayUserSearchResults(users);
+                
+            } catch (error) {
+                console.error('Error searching users:', error);
+                document.getElementById('userSearchResults').innerHTML = `
+                    <div class="text-center text-danger py-3">
+                        <i class="fas fa-exclamation-circle me-2"></i>Error searching users
+                    </div>
+                `;
+            }
+        }
+
+        function handlePhoneEnter(event) {
+            if (event.key === 'Enter') {
+                searchUserByPhone();
+            }
+        }
+
+        function displayUserSearchResults(users) {
+            const container = document.getElementById('userSearchResults');
+            
+            if (users.length === 0) {
+                container.innerHTML = `
+                    <div class="alert alert-warning text-center">
+                        <i class="fas fa-user-slash fa-2x mb-3"></i>
+                        <h6>No Clients Found</h6>
+                        <p class="mb-0">No users found with this phone number. Please check the number and try again.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const resultHeader = `
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="mb-0 text-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Found ${users.length} client${users.length > 1 ? 's' : ''}
+                    </h6>
+                    <small class="text-muted">Click on a client to select</small>
+                </div>
+            `;
+            
+            const usersHTML = users.map(user => `
+                <div class="user-card border border-2 border-light rounded-3 p-3 mb-2" onclick="selectUser(${user.id})" data-user-id="${user.id}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-user-circle fa-2x text-primary me-3"></i>
+                                <div>
+                                    <h6 class="mb-0 fw-bold">${user.fullName}</h6>
+                                    <span class="badge bg-primary bg-opacity-10 text-primary">Verified Client</span>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <small class="text-muted d-block">
+                                        <i class="fas fa-envelope me-1 text-info"></i>
+                                        <strong>Email:</strong> ${user.email}
+                                    </small>
+                                </div>
+                                <div class="col-md-6">
+                                    <small class="text-muted d-block">
+                                        <i class="fas fa-phone me-1 text-success"></i>
+                                        <strong>Phone:</strong> ${user.phoneNumber}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <button class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-mouse-pointer me-1"></i>
+                                Select
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            container.innerHTML = resultHeader + usersHTML;
+        }
+
+        async function selectUser(userId) {
+            try {
+                // Get full user details
+                const userResponse = await fetch(`/api/admin/reservation-manager/users/${userId}`);
+                if (!userResponse.ok) throw new Error('Failed to get user details');
+                
+                selectedUser = await userResponse.json();
+                
+                // Update UI
+                document.querySelectorAll('.user-card').forEach(card => {
+                    card.classList.remove('selected');
+                });
+                document.querySelector(`[data-user-id="${userId}"]`).classList.add('selected');
+                
+                // Show selected user section
+                document.getElementById('selectedUserSection').style.display = 'block';
+                
+                // Update selected user card
+                document.getElementById('selectedUserCard').innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">
+                                <i class="fas fa-user me-2"></i>${selectedUser.fullName}
+                            </h6>
+                            <small class="text-muted">
+                                <i class="fas fa-envelope me-1"></i>${selectedUser.email}<br>
+                                <i class="fas fa-phone me-1"></i>${selectedUser.phoneNumber}
+                            </small>
+                        </div>
+                        <div class="text-end">
+                            <button class="btn btn-sm btn-outline-danger" onclick="clearSelectedUser()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                // Load user's vehicles
+                loadUserVehicles(userId);
+                
+            } catch (error) {
+                console.error('Error selecting user:', error);
+                showAlert('Error loading user details', 'error');
+            }
+        }
+
+        async function loadUserVehicles(userId) {
+            try {
+                document.getElementById('selectedVehicleCard').innerHTML = `
+                    <div class="text-center py-3">
+                        <i class="fas fa-spinner fa-spin"></i> Loading vehicles...
+                    </div>
+                `;
+                
+                const response = await fetch(`/api/admin/reservation-manager/users/${userId}/vehicles`);
+                if (!response.ok) throw new Error('Failed to load vehicles');
+                
+                const vehicles = await response.json();
+                
+                if (vehicles.length === 0) {
+                    document.getElementById('selectedVehicleCard').innerHTML = `
+                        <div class="alert alert-info text-center">
+                            <i class="fas fa-car fa-2x mb-3"></i>
+                            <h6>No Vehicles Registered</h6>
+                            <p class="mb-0">This client has no registered vehicles yet.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                const vehiclesHTML = `
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">
+                                <i class="fas fa-car me-2 text-info"></i>Available Vehicles
+                            </h6>
+                            <span class="badge bg-info">${vehicles.length} vehicle${vehicles.length > 1 ? 's' : ''}</span>
+                        </div>
+                        <small class="text-muted">Click on a vehicle to select it for booking</small>
+                    </div>
+                    ${vehicles.map(vehicle => `
+                        <div class="vehicle-card border border-2 rounded-3 p-3 mb-2 bg-light" onclick="selectVehicle(${vehicle.id})" data-vehicle-id="${vehicle.id}">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="fas fa-car fa-lg text-info me-3"></i>
+                                        <div>
+                                            <h6 class="mb-0 fw-bold">${vehicle.brand} ${vehicle.model}</h6>
+                                            <div class="d-flex gap-2 mt-1">
+                                                <span class="badge bg-primary bg-opacity-10 text-primary">
+                                                    <i class="fas fa-id-card me-1"></i>${vehicle.licensePlate}
+                                                </span>
+                                                ${vehicle.vehicleType ? `<span class="badge bg-info bg-opacity-10 text-info">${vehicle.vehicleType}</span>` : ''}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <i class="fas fa-check-circle text-success vehicle-selected-icon" style="display: none;"></i>
+                                    <button class="btn btn-outline-info btn-sm vehicle-select-btn">
+                                        <i class="fas fa-mouse-pointer me-1"></i>
+                                        Select
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                `;
+                
+                document.getElementById('selectedVehicleCard').innerHTML = vehiclesHTML;
+                
+            } catch (error) {
+                console.error('Error loading vehicles:', error);
+                document.getElementById('selectedVehicleCard').innerHTML = `
+                    <div class="text-center text-danger py-3">
+                        <i class="fas fa-exclamation-circle me-2"></i>Error loading vehicles
+                    </div>
+                `;
+            }
+        }
+
+        function selectVehicle(vehicleId) {
+            // Find the vehicle object
+            selectedVehicle = { id: vehicleId };
+            
+            // Update UI - remove selection from all vehicles
+            document.querySelectorAll('.vehicle-card').forEach(card => {
+                card.classList.remove('selected', 'border-success');
+                card.classList.add('border-light');
+                const icon = card.querySelector('.vehicle-selected-icon');
+                const btn = card.querySelector('.vehicle-select-btn');
+                if (icon) icon.style.display = 'none';
+                if (btn) btn.style.display = 'block';
+            });
+            
+            // Add selection to chosen vehicle
+            const selectedCard = document.querySelector(`[data-vehicle-id="${vehicleId}"]`);
+            if (selectedCard) {
+                selectedCard.classList.add('selected', 'border-success');
+                selectedCard.classList.remove('border-light');
+                const icon = selectedCard.querySelector('.vehicle-selected-icon');
+                const btn = selectedCard.querySelector('.vehicle-select-btn');
+                if (icon) icon.style.display = 'block';
+                if (btn) btn.style.display = 'none';
+            }
+            
+            // Show success message
+            showAlert('Vehicle selected successfully! You can now choose a parking slot.', 'success');
+        }
+
+        function clearSelectedUser() {
+            selectedUser = null;
+            selectedVehicle = null;
+            document.getElementById('selectedUserSection').style.display = 'none';
+            document.querySelectorAll('.user-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+        }
+
+        async function showBookingModal(slot) {
+            const modalHtml = `
+                <div class="slot-preview">
+                    <i class="fas fa-car fa-3x text-primary mb-3"></i>
+                    <h4>${slot.slotNumber}</h4>
+                    <span class="badge ${slot.slotSection === 'VIP' ? 'bg-warning' : 'bg-info'}">${slot.slotSection}</span>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="info-card">
+                            <i class="fas fa-user text-primary"></i>
+                            <div class="ms-3">
+                                <small class="text-muted">Client</small>
+                                <div><strong>${selectedUser.fullName}</strong></div>
+                                <small>${selectedUser.phoneNumber}</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="info-card">
+                            <i class="fas fa-car text-primary"></i>
+                            <div class="ms-3">
+                                <small class="text-muted">Vehicle</small>
+                                <div id="selectedVehicleInfo">Loading...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">Start Time</label>
+                        <input type="datetime-local" id="bookingStartTime" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">End Time</label>
+                        <input type="datetime-local" id="bookingEndTime" class="form-control">
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label">Notes (Optional)</label>
+                    <textarea id="bookingNotes" class="form-control" rows="3" placeholder="Any special instructions or notes for this booking..."></textarea>
+                </div>
+                
+                <div id="costEstimate" class="alert alert-info" style="display: none;">
+                    <!-- Cost estimate will be shown here -->
+                </div>
+                
+                <div class="d-grid">
+                    <button class="btn btn-success btn-lg" onclick="confirmAdminBooking()">
+                        <i class="fas fa-check me-2"></i>Confirm Booking for Client
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('bookingContent').innerHTML = modalHtml;
+
+            // Set minimum date/time to prevent past bookings
+            const now = new Date();
+            const minDateTimeString = now.toISOString().slice(0, 16);
+            const startTimeInput = document.getElementById('bookingStartTime');
+            const endTimeInput = document.getElementById('bookingEndTime');
+            
+            // Set minimum datetime for both inputs
+            startTimeInput.setAttribute('min', minDateTimeString);
+            endTimeInput.setAttribute('min', minDateTimeString);
+
+            // Set default times - current time or 1 hour from now
+            const startTime = new Date(now.getTime() + 60 * 60 * 1000); // 1 hour from now
+            const endTime = new Date(startTime.getTime() + 2 * 60 * 60 * 1000); // 2 hours later
+            
+            startTimeInput.value = startTime.toISOString().slice(0, 16);
+            endTimeInput.value = endTime.toISOString().slice(0, 16);
+
+            // Load vehicle details
+            await loadVehicleDetails();
+
+            // Add event listeners for validation and cost calculation
+            startTimeInput.addEventListener('change', function() {
+                validateBookingDateTime();
+                calculateBookingCost();
+            });
+            
+            endTimeInput.addEventListener('change', function() {
+                validateBookingDateTime();
+                calculateBookingCost();
+            });
+            
+            // Real-time validation on input
+            startTimeInput.addEventListener('input', validateBookingDateTime);
+            endTimeInput.addEventListener('input', validateBookingDateTime);
+
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('bookingModal'));
+            modal.show();
+
+            // Calculate initial cost
+            calculateBookingCost();
+        }
+        
+        function validateBookingDateTime() {
+            const startTimeInput = document.getElementById('bookingStartTime');
+            const endTimeInput = document.getElementById('bookingEndTime');
+            const now = new Date();
+            
+            if (!startTimeInput || !endTimeInput) return true;
+            
+            // Validate start time is not in the past
+            if (startTimeInput.value) {
+                const selectedStartTime = new Date(startTimeInput.value);
+                if (selectedStartTime < now) {
+                    startTimeInput.setCustomValidity('Start time cannot be in the past. Please select a current or future time.');
+                    startTimeInput.reportValidity();
+                    return false;
+                } else {
+                    startTimeInput.setCustomValidity('');
+                }
+                
+                // Update minimum end time based on start time
+                const minEndTime = new Date(selectedStartTime.getTime() + 60 * 60000); // 1 hour after start
+                const minEndTimeString = minEndTime.toISOString().slice(0, 16);
+                endTimeInput.setAttribute('min', minEndTimeString);
+            }
+            
+            // Validate end time is after start time
+            if (endTimeInput.value && startTimeInput.value) {
+                const selectedEndTime = new Date(endTimeInput.value);
+                const selectedStartTime = new Date(startTimeInput.value);
+                const minDuration = 60 * 60000; // 1 hour in milliseconds
+                
+                if (selectedEndTime <= selectedStartTime) {
+                    endTimeInput.setCustomValidity('End time must be after start time');
+                    endTimeInput.reportValidity();
+                    return false;
+                } else if (selectedEndTime - selectedStartTime < minDuration) {
+                    endTimeInput.setCustomValidity('Minimum reservation duration is 1 hour');
+                    endTimeInput.reportValidity();
+                    return false;
+                } else {
+                    endTimeInput.setCustomValidity('');
+                }
+            }
+            
+            return true;
+        }
+
+        async function loadVehicleDetails() {
+            try {
+                const response = await fetch(`/api/admin/reservation-manager/vehicles/${selectedVehicle.id}`);
+                if (response.ok) {
+                    const vehicle = await response.json();
+                    selectedVehicle = vehicle;
+                    document.getElementById('selectedVehicleInfo').innerHTML = `
+                        <strong>${vehicle.brand} ${vehicle.model}</strong><br>
+                        <small>${vehicle.licensePlate}</small>
+                    `;
+                } else {
+                    document.getElementById('selectedVehicleInfo').innerHTML = 'Selected Vehicle';
+                }
+            } catch (error) {
+                console.error('Error loading vehicle details:', error);
+                document.getElementById('selectedVehicleInfo').innerHTML = 'Selected Vehicle';
+            }
+        }
+
+        async function calculateBookingCost() {
+            const startTime = document.getElementById('bookingStartTime').value;
+            const endTime = document.getElementById('bookingEndTime').value;
+            
+            if (!startTime || !endTime || !selectedSlot) return;
+
+            try {
+                const response = await fetch('/api/client/reservations/calculate-price', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        slotId: selectedSlot.id,
+                        startTime: startTime,
+                        endTime: endTime
+                    })
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    document.getElementById('costEstimate').innerHTML = `
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong><i class="fas fa-money-bill-wave"></i> Estimated Cost: LKR ${result.estimatedCost}</strong><br>
+                                <small>Duration: ${result.duration} at LKR ${result.hourlyRate}/hour</small>
+                            </div>
+                            ${result.isVip ? '<span class="badge bg-warning">VIP Section</span>' : ''}
+                        </div>
+                    `;
+                    document.getElementById('costEstimate').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error calculating cost:', error);
+            }
+        }
+
+        async function confirmAdminBooking() {
+            // Validate date/time before proceeding
+            if (!validateBookingDateTime()) {
+                showAlert('Please correct the date and time errors before confirming', 'warning');
+                return;
+            }
+            
+            // Additional validation for past dates
+            const now = new Date();
+            const startTime = new Date(document.getElementById('bookingStartTime').value);
+            const endTime = new Date(document.getElementById('bookingEndTime').value);
+            
+            if (startTime < now) {
+                showAlert('Start time cannot be in the past. Please select a current or future time.', 'danger');
+                return;
+            }
+            
+            if (endTime <= startTime) {
+                showAlert('End time must be after start time', 'danger');
+                return;
+            }
+            
+            const durationHours = (endTime - startTime) / (1000 * 60 * 60);
+            if (durationHours < 1) {
+                showAlert('Minimum reservation duration is 1 hour', 'danger');
+                return;
+            }
+            
+            const confirmBtn = document.querySelector('#bookingModal .btn-success');
+            confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Creating Booking...';
+            confirmBtn.disabled = true;
+
+            try {
+                const bookingData = {
+                    clientUserId: selectedUser.id,
+                    vehicleId: selectedVehicle.id,
+                    parkingSlotId: selectedSlot.id,
+                    startTime: document.getElementById('bookingStartTime').value,
+                    endTime: document.getElementById('bookingEndTime').value,
+                    notes: document.getElementById('bookingNotes').value,
+                    isAdminCreated: true
+                };
+                
+                const response = await fetch('/api/admin/reservation-manager/reservations', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(bookingData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Confirm the reservation automatically
+                    await fetch(`/api/admin/reservation-manager/reservations/${result.reservation.id}/confirm`, { 
+                        method: 'POST' 
+                    });
+                    
+                    showAlert(`Booking created successfully for ${selectedUser.fullName}! Reservation Code: ${result.reservation.reservationCode}`, 'success');
+                    
+                    // Close modal and reset
+                    bootstrap.Modal.getInstance(document.getElementById('bookingModal')).hide();
+                    resetBookingState();
+                    
+                    // Refresh slots
+                    refreshSlots();
+                } else {
+                    showAlert(result.message || 'Failed to create booking', 'danger');
+                    // Unlock the slot since booking failed
+                    unlockSlot(selectedSlot.id);
+                }
+            } catch (error) {
+                console.error('Error creating booking:', error);
+                showAlert('Error creating booking. Please try again.', 'danger');
+                // Unlock the slot since booking failed
+                unlockSlot(selectedSlot.id);
+            } finally {
+                confirmBtn.innerHTML = '<i class="fas fa-check me-2"></i>Confirm Booking for Client';
+                confirmBtn.disabled = false;
+            }
+        }
+
+        function resetBookingState() {
+            selectedSlot = null;
+            // Don't clear user and vehicle selection - admin might want to book multiple slots
+        }
+
+        function clearSlotDisplay() {
+            document.getElementById('vipSlotsGrid').innerHTML = '<div class="text-center text-muted p-3">Select a parking lot to view slots</div>';
+            document.getElementById('blockASlotsGrid').innerHTML = '<div class="text-center text-muted p-3">Select a parking lot to view slots</div>';
+            document.getElementById('blockBSlotsGrid').innerHTML = '<div class="text-center text-muted p-3">Select a parking lot to view slots</div>';
+        }
+
+        function refreshSlots() {
+            if (selectedLotId) {
+                loadSlotsForLot(selectedLotId);
+            } else {
+                loadParkingLots();
+            }
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.top = '20px';
+            alertDiv.style.right = '20px';
+            alertDiv.style.zIndex = '9999';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.parentNode.removeChild(alertDiv);
+                }
+            }, 7000);
+        }
+
+        function showErrorMessage(message) {
+            const containers = ['vipSlotsGrid', 'blockASlotsGrid', 'blockBSlotsGrid'];
+            containers.forEach(id => {
+                document.getElementById(id).innerHTML = `<div class="text-center text-danger p-3"><i class="fas fa-exclamation-circle me-2"></i>${message}</div>`;
+            });
+        }
+
+        // Handle modal close to unlock slot
+        document.getElementById('bookingModal').addEventListener('hidden.bs.modal', function () {
+            if (selectedSlot && slotLocks.has(selectedSlot.id)) {
+                unlockSlot(selectedSlot.id);
+            }
+        });
+    </script>
+</body>
+</html>

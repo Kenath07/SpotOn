@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - Create Parking Lot</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #1e293b;
+            --accent-color: #0ea5e9;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --light-bg: #f0f9ff;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --text-muted: #64748b;
+            --shadow-light: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-medium: 0 4px 12px rgba(0,0,0,0.12);
+            --shadow-heavy: 0 10px 30px rgba(0,0,0,0.15);
+            --gradient-primary: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        body {
+            overflow-x: hidden;
+            background: linear-gradient(to bottom, #f0f9ff, #ffffff);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: var(--white);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            z-index: 1000;
+            border-right: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+            overflow-x: hidden;
+        }
+        
+        .sidebar .nav-link {
+            color: var(--text-muted);
+            margin: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 12px 16px;
+            font-weight: 500;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+        
+        .sidebar .nav-link.active {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.1);
+            font-weight: 600;
+        }
+        
+        .admin-header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            background: var(--white);
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.1);
+        }
+        
+        .btn-create {
+            background: var(--gradient-success);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+        }
+        
+        .btn-create:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+        }
+        
+        /* Location and floor selection styling */
+        .location-option, .floor-option {
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid var(--border-color) !important;
+            border-radius: 12px !important;
+        }
+        
+        .location-option:hover, .floor-option:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+            border-color: var(--primary-color) !important;
+        }
+        
+        .selected-location {
+            border-color: var(--success-color) !important;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(16, 185, 129, 0.02) 100%) !important;
+            box-shadow: var(--shadow-medium) !important;
+        }
+        
+        .selected-floor {
+            border-color: var(--primary-color) !important;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(37, 99, 235, 0.02) 100%) !important;
+            box-shadow: var(--shadow-medium) !important;
+        }
+        
+        /* Form validation styling */
+        .form-control.is-invalid, .form-select.is-invalid {
+            border-color: var(--danger-color);
+            box-shadow: 0 0 0 0.2rem rgba(239, 68, 68, 0.1);
+        }
+        
+        .form-control.is-valid, .form-select.is-valid {
+            border-color: var(--success-color);
+            box-shadow: 0 0 0 0.2rem rgba(16, 185, 129, 0.1);
+        }
+        
+        /* Loading overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(240, 249, 255, 0.95);
+            display: none;
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(2px);
+        }
+        
+        .loading-content {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: var(--shadow-heavy);
+            border: 1px solid var(--border-color);
+        }
+        
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--success-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Validation icons */
+        .validation-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        
+        .input-group-validation {
+            position: relative;
+        }
+        
+        .validation-success {
+            color: var(--success-color);
+            opacity: 1;
+        }
+        
+        .validation-error {
+            color: var(--danger-color);
+            opacity: 1;
+        }
+        
+        .input-touched .validation-icon {
+            display: block;
+        }
+        
+        /* Alert styling */
+        .alert {
+            border: none;
+            border-radius: 12px;
+            border-left: 4px solid transparent;
+        }
+        
+        .alert-danger {
+            background-color: rgba(239, 68, 68, 0.1);
+            border-left-color: var(--danger-color);
+            color: #721c24;
+        }
+        
+        /* Button states */
+        .btn-create:disabled {
+            background: var(--text-muted) !important;
+            border-color: var(--text-muted) !important;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .btn-secondary {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            color: var(--secondary-color);
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--light-bg);
+            border-color: var(--text-muted);
+            color: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        /* Breadcrumb styling */
+        .breadcrumb {
+            background: transparent;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .breadcrumb-item a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        .breadcrumb-item.active {
+            color: var(--text-muted);
+        }
+        
+        /* Progress bar styling */
+        .progress {
+            height: 6px;
+            border-radius: 3px;
+            background-color: var(--border-color);
+            margin-top: 16px;
+        }
+        
+        .progress-bar {
+            background: var(--gradient-success);
+            border-radius: 3px;
+        }
+        
+        .progress-bar-container {
+            display: none;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+        
+        /* Container improvements */
+        .container-fluid {
+            max-width: 100%;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+        
+        /* Sidebar styling */
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+        
+        .sidebar-brand h4 {
+            color: var(--secondary-color);
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+        
+        .sidebar hr {
+            border-color: var(--border-color);
+            margin: 16px 8px;
+        }
+
+        /* Floating Help Button */
+        .floating-help-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 56px;
+            height: 56px;
+            background: var(--gradient-primary);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+
+        .floating-help-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+        }
+
+        /* Help Modal */
+        .help-modal {
+            display: none;
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 380px;
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: var(--shadow-heavy);
+            border: 1px solid var(--border-color);
+            z-index: 998;
+            animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .help-modal.active {
+            display: block;
+        }
+
+        .help-modal-header {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 16px 20px;
+            border-radius: 16px 16px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .help-modal-header h6 {
+            margin: 0;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .help-modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .help-modal-body {
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .help-modal-body ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .help-modal-body li {
+            margin: 12px 0;
+            color: var(--secondary-color);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .help-modal-body strong {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <h5 class="mb-2">Creating Parking Lot</h5>
+            <p class="text-muted mb-0">Please wait while we process your request...</p>
+            <div class="progress-bar-container">
+                <div class="progress">
+                    <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Fixed Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-brand">
+                    <h4>
+                        <i class="fas fa-parking me-2 text-primary"></i>
+                        Lot Manager
+                    </h4>
+                </div>
+                <nav class="nav flex-column px-3">
+                    <a class="nav-link" href="/admin/lot-manager">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="/admin/lot-manager/lots">
+                        <i class="fas fa-building me-2"></i> All Lots
+                    </a>
+                    <a class="nav-link active" href="/admin/lot-manager/create">
+                        <i class="fas fa-plus-circle me-2"></i> Create Lot
+                    </a>
+                    <hr>
+                    <small class="text-muted px-3 mb-2 d-block">Slot Management</small>
+                    <a class="nav-link" href="/admin/lot-manager/slots-lots">
+                        <i class="fas fa-th-large me-2"></i> Manage Slots
+                    </a>
+                    <a class="nav-link" href="/admin/lot-manager/slots">
+                        <i class="fas fa-th me-2"></i> All Slots
+                    </a>
+                    <hr>
+                    <a class="nav-link" href="/admin/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Header -->
+                <div class="admin-header p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0" style="color: var(--secondary-color); font-weight: 600;">
+                            <i class="fas fa-plus-circle me-2" style="color: var(--success-color);"></i>
+                            Create New Parking Lot
+                        </h3>
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb mb-0">
+                                <li class="breadcrumb-item"><a href="/admin/lot-manager">Dashboard</a></li>
+                                <li class="breadcrumb-item"><a href="/admin/lot-manager/lots">Parking Lots</a></li>
+                                <li class="breadcrumb-item active">Create</li>
+                            </ol>
+                        </nav>
+                    </div>
+                </div>
+
+                <div class="container-fluid">
+                    <!-- Flash Messages -->
+                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <span th:text="${errorMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <!-- Create Lot Form -->
+                    <div class="row justify-content-center">
+                        <div class="col-md-8">
+                            <div class="card">
+                                <div class="card-header" style="background: var(--light-bg); border-bottom: 1px solid var(--border-color);">
+                                    <h5 class="mb-0" style="color: var(--secondary-color); font-weight: 600;">
+                                        <i class="fas fa-building me-2" style="color: var(--success-color);"></i>
+                                        Parking Lot Information
+                                    </h5>
+                                </div>
+                                <div class="card-body p-4">
+                                    <form th:action="@{/admin/lot-manager/create}" th:object="${parkingLot}" method="post" id="createLotForm" novalidate>
+                                        
+                                        <!-- Lot Name with Enhanced Validation -->
+                                        <div class="mb-3">
+                                            <label for="lotName" class="form-label">
+                                                <i class="fas fa-tag me-2"></i>Lot Name *
+                                            </label>
+                                            <div class="input-group-validation">
+                                                <input type="text" class="form-control" id="lotName" th:field="*{lotName}" 
+                                                       placeholder="e.g., Garden Area Parking - Section A" required
+                                                       minlength="3" maxlength="100">
+                                                <i class="fas fa-check validation-icon validation-success"></i>
+                                                <i class="fas fa-times validation-icon validation-error"></i>
+                                            </div>
+                                            <div class="invalid-feedback" id="lotNameError"></div>
+                                            <div class="form-text">Enter a descriptive name (3-100 characters)</div>
+                                        </div>
+
+                                        <!-- Location Selection with Enhanced Validation -->
+                                        <div class="mb-4">
+                                            <label class="form-label">
+                                                <i class="fas fa-map-marker-alt me-2"></i>Select Parking Location *
+                                            </label>
+                                            <div class="row g-3">
+                                                <!-- Garden Area -->
+                                                <div class="col-md-4">
+                                                    <div class="location-card" data-location="Garden Area">
+                                                        <div class="card border-2 location-option">
+                                                            <div class="card-body text-center p-3">
+                                                                <i class="fas fa-tree fa-3x text-success mb-2"></i>
+                                                                <h6>Garden Area</h6>
+                                                                <small class="text-muted">Open air parking</small>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- Main Building -->
+                                                <div class="col-md-8">
+                                                    <div class="location-card" data-location="Main Building">
+                                                        <div class="card border-2 location-option">
+                                                            <div class="card-body text-center p-3">
+                                                                <i class="fas fa-building fa-3x text-primary mb-2"></i>
+                                                                <h6>Main Building</h6>
+                                                                <small class="text-muted">Multi-floor covered parking</small>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <input type="hidden" id="location" th:field="*{location}" required>
+                                            <div class="invalid-feedback" id="locationError" style="display: block;"></div>
+                                        </div>
+
+                                        <!-- Floor Level Selection -->
+                                        <div class="mb-4" id="floorSelection" style="display: none;">
+                                            <label class="form-label">
+                                                <i class="fas fa-layer-group me-2"></i>Select Floor Level *
+                                            </label>
+                                            <div class="row g-2" id="floorOptions"></div>
+                                            <input type="hidden" id="floorLevel" th:field="*{floorLevel}" required>
+                                            <div class="invalid-feedback" id="floorError" style="display: block;"></div>
+                                        </div>
+
+                                        <!-- Description with Character Counter -->
+                                        <div class="mb-3">
+                                            <label for="description" class="form-label">
+                                                <i class="fas fa-info-circle me-2"></i>Description
+                                            </label>
+                                            <div class="input-group-validation">
+                                                <textarea class="form-control" id="description" th:field="*{description}" 
+                                                          rows="3" placeholder="Describe the parking lot features, accessibility, etc."
+                                                          maxlength="500"></textarea>
+                                            </div>
+                                            <div class="form-text">
+                                                <span id="charCount">0</span>/500 characters
+                                            </div>
+                                        </div>
+
+                                        <!-- Total Slots with Enhanced Validation -->
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="totalSlots" class="form-label">
+                                                        <i class="fas fa-car me-2"></i>Number of Parking Slots *
+                                                    </label>
+                                                    <div class="input-group-validation">
+                                                        <input type="number" class="form-control" id="totalSlots" 
+                                                               th:field="*{totalSlots}" placeholder="e.g., 50" 
+                                                               min="1" max="500" required>
+                                                        <i class="fas fa-check validation-icon validation-success"></i>
+                                                        <i class="fas fa-times validation-icon validation-error"></i>
+                                                    </div>
+                                                    <div class="invalid-feedback" id="totalSlotsError"></div>
+                                                    <div class="form-text">Must be between 1 and 500 slots</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="lotStatus" class="form-label">
+                                                        <i class="fas fa-traffic-light me-2"></i>Initial Status
+                                                    </label>
+                                                    <select class="form-select" id="lotStatus" th:field="*{lotStatus}">
+                                                        <option th:each="status : ${T(com.SpotOn.model.ParkingLot.LotStatus).values()}" 
+                                                                th:value="${status}" th:text="${status.displayName}"></option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Active Status -->
+                                        <div class="mb-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="isActive" 
+                                                       th:field="*{isActive}" checked>
+                                                <label class="form-check-label" for="isActive">
+                                                    <strong>Active</strong> - Make this parking lot available for operations
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <!-- Form Validation Summary -->
+                                        <div class="alert alert-danger" id="validationSummary" style="display: none;">
+                                            <h6><i class="fas fa-exclamation-triangle me-2"></i>Please fix the following errors:</h6>
+                                            <ul id="validationList"></ul>
+                                        </div>
+
+                                        <div class="d-flex justify-content-between">
+                                            <a href="/admin/lot-manager/lots" class="btn btn-secondary">
+                                                <i class="fas fa-arrow-left me-2"></i>Cancel
+                                            </a>
+                                            <button type="submit" class="btn btn-create" id="submitBtn" disabled>
+                                                <i class="fas fa-save me-2"></i>Create Parking Lot
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- Location Selection Help -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Help Button -->
+    <button class="floating-help-btn" id="helpBtn" title="View Instructions">
+        <i class="fas fa-question"></i>
+    </button>
+
+    <!-- Help Modal -->
+    <div class="help-modal" id="helpModal">
+        <div class="help-modal-header">
+            <h6>
+                <i class="fas fa-lightbulb"></i>
+                Location Selection Guide
+            </h6>
+            <button class="help-modal-close" id="closeHelpBtn">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="help-modal-body">
+            <ul>
+                <li><strong>Garden Area:</strong> Open-air parking suitable for all vehicle types</li>
+                <li><strong>Main Building:</strong> Multi-floor covered parking with different levels</li>
+                <li><strong>Floor Levels:</strong> Ground Floor, 1st Floor, 2nd Floor, 3rd Floor, 4th Floor, 5th Floor</li>
+                <li><strong>Slot Management:</strong> Individual slots will be managed by Slot Manager</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Floating Help Button Handler
+        document.addEventListener('DOMContentLoaded', function() {
+            const helpBtn = document.getElementById('helpBtn');
+            const helpModal = document.getElementById('helpModal');
+            const closeHelpBtn = document.getElementById('closeHelpBtn');
+
+            helpBtn.addEventListener('click', function() {
+                helpModal.classList.toggle('active');
+            });
+
+            closeHelpBtn.addEventListener('click', function() {
+                helpModal.classList.remove('active');
+            });
+
+            // Close modal when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!helpModal.contains(e.target) && !helpBtn.contains(e.target)) {
+                    helpModal.classList.remove('active');
+                }
+            });
+
+            // Enhanced form validation and user experience
+            const form = document.getElementById('createLotForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const validationSummary = document.getElementById('validationSummary');
+            const validationList = document.getElementById('validationList');
+            
+            // Real-time validation
+            const lotNameInput = document.getElementById('lotName');
+            const totalSlotsInput = document.getElementById('totalSlots');
+            const descriptionInput = document.getElementById('description');
+            const charCount = document.getElementById('charCount');
+            
+            // Location and floor validation
+            const locationCards = document.querySelectorAll('.location-card');
+            const floorSelection = document.getElementById('floorSelection');
+            const floorOptions = document.getElementById('floorOptions');
+            const locationInput = document.getElementById('location');
+            const floorInput = document.getElementById('floorLevel');
+            
+            let validationState = {
+                lotName: false,
+                location: false,
+                floor: false,
+                totalSlots: false
+            };
+
+            // Track if fields have been touched
+            let fieldsTouched = {
+                lotName: false,
+                totalSlots: false
+            };
+
+            // Real-time validation for lot name - show icons only after first input
+            lotNameInput.addEventListener('input', function() {
+                if (!fieldsTouched.lotName) {
+                    fieldsTouched.lotName = true;
+                    this.closest('.input-group-validation').classList.add('input-touched');
+                }
+                validateLotName();
+                updateSubmitButton();
+            });
+
+            // Real-time validation for total slots - show icons only after first input
+            totalSlotsInput.addEventListener('input', function() {
+                if (!fieldsTouched.totalSlots) {
+                    fieldsTouched.totalSlots = true;
+                    this.closest('.input-group-validation').classList.add('input-touched');
+                }
+                validateTotalSlots();
+                updateSubmitButton();
+            });
+
+            // Character counter for description
+            descriptionInput.addEventListener('input', function() {
+                charCount.textContent = this.value.length;
+                if (this.value.length > 450) {
+                    charCount.style.color = '#dc3545';
+                } else if (this.value.length > 400) {
+                    charCount.style.color = '#ffc107';
+                } else {
+                    charCount.style.color = '#6c757d';
+                }
+            });
+
+            // Location selection with enhanced validation
+            locationCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const location = this.dataset.location;
+                    
+                    locationCards.forEach(c => {
+                        c.querySelector('.card').classList.remove('selected-location');
+                    });
+                    this.querySelector('.card').classList.add('selected-location');
+                    
+                    locationInput.value = location;
+                    validationState.location = true;
+                    hideError('locationError');
+                    
+                    showFloorOptions(location);
+                    updateSubmitButton();
+                });
+            });
+
+            // Form submission with loading indicator
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                if (validateForm()) {
+                    showLoadingOverlay();
+                    simulateProgress();
+                    
+                    // Submit form after animation
+                    setTimeout(() => {
+                        form.submit();
+                    }, 2000);
+                } else {
+                    showValidationSummary();
+                }
+            });
+
+            function validateLotName() {
+                const value = lotNameInput.value.trim();
+                const isValid = value.length >= 3 && value.length <= 100;
+                
+                if (!fieldsTouched.lotName) return true; // Don't show validation before first input
+                
+                if (value.length === 0) {
+                    showFieldError(lotNameInput, 'lotNameError', 'Lot name is required');
+                    validationState.lotName = false;
+                } else if (value.length < 3) {
+                    showFieldError(lotNameInput, 'lotNameError', 'Lot name must be at least 3 characters');
+                    validationState.lotName = false;
+                } else if (value.length > 100) {
+                    showFieldError(lotNameInput, 'lotNameError', 'Lot name cannot exceed 100 characters');
+                    validationState.lotName = false;
+                } else {
+                    showFieldSuccess(lotNameInput, 'lotNameError');
+                    validationState.lotName = true;
+                }
+                
+                return isValid;
+            }
+
+            function validateTotalSlots() {
+                const value = parseInt(totalSlotsInput.value);
+                const isValid = value >= 1 && value <= 500;
+                
+                if (!fieldsTouched.totalSlots) return true; // Don't show validation before first input
+                
+                if (isNaN(value) || value < 1) {
+                    showFieldError(totalSlotsInput, 'totalSlotsError', 'Please enter a valid number of slots (minimum 1)');
+                    validationState.totalSlots = false;
+                } else if (value > 500) {
+                    showFieldError(totalSlotsInput, 'totalSlotsError', 'Maximum 500 slots allowed');
+                    validationState.totalSlots = false;
+                } else {
+                    showFieldSuccess(totalSlotsInput, 'totalSlotsError');
+                    validationState.totalSlots = true;
+                }
+                
+                return isValid;
+            }
+
+            function showFieldError(field, errorId, message) {
+                field.classList.add('is-invalid');
+                field.classList.remove('is-valid');
+                document.getElementById(errorId).textContent = message;
+                
+                const parent = field.closest('.input-group-validation');
+                if (parent && parent.classList.contains('input-touched')) {
+                    const successIcon = parent.querySelector('.validation-success');
+                    const errorIcon = parent.querySelector('.validation-error');
+                    if (successIcon) successIcon.style.display = 'none';
+                    if (errorIcon) errorIcon.style.display = 'block';
+                }
+            }
+
+            function showFieldSuccess(field, errorId) {
+                field.classList.remove('is-invalid');
+                field.classList.add('is-valid');
+                document.getElementById(errorId).textContent = '';
+                
+                const parent = field.closest('.input-group-validation');
+                if (parent && parent.classList.contains('input-touched')) {
+                    const successIcon = parent.querySelector('.validation-success');
+                    const errorIcon = parent.querySelector('.validation-error');
+                    if (errorIcon) errorIcon.style.display = 'none';
+                    if (successIcon) successIcon.style.display = 'block';
+                }
+            }
+
+            function hideError(errorId) {
+                const errorElement = document.getElementById(errorId);
+                if (errorElement) {
+                    errorElement.textContent = '';
+                }
+            }
+
+            function showFloorOptions(location) {
+                const floorData = {
+                    'Garden Area': [
+                        { value: 'Ground Level', display: 'Ground Level', icon: 'fas fa-seedling' }
+                    ],
+                    'Main Building': [
+                        { value: 'Ground Floor', display: 'Ground Floor', icon: 'fas fa-store' },
+                        { value: '1st Floor', display: '1st Floor', icon: 'fas fa-building' },
+                        { value: '2nd Floor', display: '2nd Floor', icon: 'fas fa-building' },
+                        { value: '3rd Floor', display: '3rd Floor', icon: 'fas fa-building' },
+                        { value: '4th Floor', display: '4th Floor', icon: 'fas fa-building' },
+                        { value: '5th Floor', display: '5th Floor', icon: 'fas fa-building' }
+                    ]
+                };
+
+                const floors = floorData[location] || [];
+                floorOptions.innerHTML = '';
+                
+                floors.forEach(floor => {
+                    const floorCard = document.createElement('div');
+                    floorCard.className = 'col-md-2';
+                    floorCard.innerHTML = `
+                        <div class="card border-2 floor-option" data-floor="${floor.value}" style="cursor: pointer;">
+                            <div class="card-body text-center p-2">
+                                <i class="${floor.icon} fa-2x text-secondary mb-1"></i>
+                                <small class="d-block">${floor.display}</small>
+                            </div>
+                        </div>
+                    `;
+                    floorOptions.appendChild(floorCard);
+                });
+                
+                // Add click handlers for floor options
+                document.querySelectorAll('.floor-option').forEach(card => {
+                    card.addEventListener('click', function() {
+                        const floor = this.dataset.floor;
+                        
+                        document.querySelectorAll('.floor-option').forEach(c => 
+                            c.classList.remove('selected-floor'));
+                        this.classList.add('selected-floor');
+                        
+                        floorInput.value = floor;
+                        validationState.floor = true;
+                        hideError('floorError');
+                        updateSubmitButton();
+                    });
+                });
+                
+                floorSelection.style.display = 'block';
+            }
+
+            function updateSubmitButton() {
+                const allValid = Object.values(validationState).every(valid => valid);
+                submitBtn.disabled = !allValid;
+                
+                if (allValid) {
+                    submitBtn.classList.remove('btn-secondary');
+                    submitBtn.classList.add('btn-create');
+                } else {
+                    submitBtn.classList.add('btn-secondary');
+                    submitBtn.classList.remove('btn-create');
+                }
+            }
+
+            function validateForm() {
+                let isValid = true;
+                const errors = [];
+
+                if (!validateLotName()) {
+                    errors.push('Please enter a valid lot name (3-100 characters)');
+                    isValid = false;
+                }
+
+                if (!locationInput.value) {
+                    document.getElementById('locationError').textContent = 'Please select a location';
+                    errors.push('Please select a parking location');
+                    isValid = false;
+                }
+
+                if (!floorInput.value && floorSelection.style.display !== 'none') {
+                    document.getElementById('floorError').textContent = 'Please select a floor level';
+                    errors.push('Please select a floor level');
+                    isValid = false;
+                }
+
+                if (!validateTotalSlots()) {
+                    errors.push('Please enter a valid number of parking slots (1-500)');
+                    isValid = false;
+                }
+
+                return isValid;
+            }
+
+            function showValidationSummary() {
+                const errors = [];
+                
+                if (!validationState.lotName) errors.push('Valid lot name required');
+                if (!validationState.location) errors.push('Location selection required');
+                if (!validationState.floor) errors.push('Floor level selection required');
+                if (!validationState.totalSlots) errors.push('Valid number of slots required');
+                
+                if (errors.length > 0) {
+                    validationList.innerHTML = errors.map(error => `<li>${error}</li>`).join('');
+                    validationSummary.style.display = 'block';
+                    validationSummary.scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+
+            function showLoadingOverlay() {
+                loadingOverlay.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+
+            function simulateProgress() {
+                const progressBar = document.querySelector('.progress-bar');
+                const progressContainer = document.querySelector('.progress-bar-container');
+                progressContainer.style.display = 'block';
+                
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += Math.random() * 30;
+                    if (progress > 100) progress = 100;
+                    
+                    progressBar.style.width = progress + '%';
+                    
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                    }
+                }, 200);
+            }
+
+            // Initialize - don't show validation icons initially
+            charCount.textContent = descriptionInput.value.length;
+        });
+    </script>
+</body>
+</html>

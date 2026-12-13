@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - Loyalty Manager Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #1e293b;
+            --accent-color: #0ea5e9;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #0ea5e9;
+            --light-bg: #f0f9ff;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --text-muted: #64748b;
+            --shadow-light: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-medium: 0 4px 12px rgba(0,0,0,0.12);
+            --shadow-heavy: 0 10px 30px rgba(0,0,0,0.15);
+            --gradient-primary: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        body {
+            overflow-x: hidden;
+            background: linear-gradient(to bottom, #f0f9ff, #ffffff);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: var(--white);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            border-right: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+            overflow-x: hidden;
+        }
+        
+        .sidebar .nav-link {
+            color: var(--text-muted);
+            margin: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 12px 16px;
+            font-weight: 500;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+        
+        .sidebar .nav-link.active {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.1);
+        }
+        
+        .admin-header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            transition: all 0.2s ease;
+            background: var(--white);
+        }
+        
+        .card:hover {
+            box-shadow: var(--shadow-medium);
+            transform: translateY(-1px);
+        }
+        
+        .stat-card {
+            background: var(--white);
+            color: var(--secondary-color);
+            cursor: pointer;
+            position: relative;
+            border-left: 4px solid transparent;
+        }
+        
+        .stat-card-users {
+            border-left-color: var(--danger-color);
+        }
+        
+        .stat-card-points {
+            border-left-color: var(--warning-color);
+        }
+        
+        .stat-card-awarded {
+            border-left-color: var(--success-color);
+        }
+        
+        .stat-icon {
+            font-size: 2.5rem;
+            opacity: 0.7;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+        }
+        
+        .stat-card-users .stat-icon {
+            color: var(--danger-color);
+        }
+        
+        .stat-card-points .stat-icon {
+            color: var(--warning-color);
+        }
+        
+        .stat-card-awarded .stat-icon {
+            color: var(--success-color);
+        }
+        
+        .stat-card:hover .stat-icon {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+        
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: var(--secondary-color);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        
+        .quick-action-btn {
+            border-radius: 8px;
+            padding: 14px 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+            text-decoration: none;
+        }
+        
+        .quick-action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .btn-view {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            color: white;
+        }
+        
+        .btn-view:hover {
+            background: #0056b3;
+            border-color: #0056b3;
+            color: white;
+        }
+        
+        .welcome-text {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .sidebar-brand {
+            padding: 20px 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--secondary-color);
+        }
+
+        .sidebar-brand i {
+            color: var(--accent-color);
+            margin-right: 8px;
+        }
+
+        .page-title {
+            color: var(--secondary-color);
+            font-weight: 700;
+            margin-bottom: 24px;
+            font-size: 1.8rem;
+        }
+
+        .header-padding {
+            padding: 24px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fas fa-gift"></i>SpotOn Loyalty
+        </div>
+        <ul class="nav flex-column p-3">
+            <li class="nav-item">
+                <a class="nav-link active" href="/admin/loyalty-manager/dashboard-page">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/admin/loyalty-manager/top-bookers">
+                    <i class="fas fa-crown"></i> Top Bookers
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/admin/loyalty-manager/points-tracking">
+                    <i class="fas fa-star"></i> Points Tracking
+                </a>
+            </li>
+            <li class="nav-item mt-4">
+                <a class="nav-link" href="/admin/logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <div class="admin-header header-padding">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="page-title mb-2">Loyalty Manager</h1>
+                    <p class="welcome-text">Welcome back, <span th:text="${adminUsername}"></span>!</p>
+                </div>
+                <div class="text-end">
+                    <p class="text-muted small mb-0" th:text="${#dates.format(#dates.createNow(), 'MMMM dd, yyyy')}"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="header-padding">
+            <!-- Stat Cards -->
+            <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                    <div class="card stat-card stat-card-users p-4">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-number" th:text="${#numbers.formatInteger(stats.totalUsersWithLoyalty, 1, 'COMMA')}">0</div>
+                        <div class="stat-label">Total Users with Loyalty</div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card stat-card stat-card-points p-4">
+                        <div class="stat-icon">
+                            <i class="fas fa-coins"></i>
+                        </div>
+                        <div class="stat-number" th:text="${#numbers.formatInteger(stats.pointsAwardedThisMonth, 1, 'COMMA')}">0</div>
+                        <div class="stat-label">Points Awarded This Month</div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card stat-card stat-card-awarded p-4">
+                        <div class="stat-icon">
+                            <i class="fas fa-gift"></i>
+                        </div>
+                        <div class="stat-number" th:text="${#numbers.formatInteger(stats.pointsUsedToday, 1, 'COMMA')}">0</div>
+                        <div class="stat-label">Points Used Today</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card p-4">
+                        <h5 class="card-title mb-4" style="color: var(--secondary-color); font-weight: 600;">Quick Actions</h5>
+                        <div class="d-flex gap-3 flex-wrap">
+                            <a href="/admin/loyalty-manager/top-bookers" class="quick-action-btn btn-view">
+                                <i class="fas fa-crown"></i> View Top Bookers
+                            </a>
+                            <a href="/admin/loyalty-manager/points-tracking" class="quick-action-btn btn-view">
+                                <i class="fas fa-list"></i> Track Points Usage
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Section -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card p-4">
+                        <h5 class="card-title mb-3" style="color: var(--secondary-color); font-weight: 600;">System Information</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <small class="text-muted">Points Per Booking</small>
+                                <p style="font-weight: 600; color: var(--secondary-color); size: 1.1rem;">5 Points</p>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <small class="text-muted">Minimum Award</small>
+                                <p style="font-weight: 600; color: var(--secondary-color); size: 1.1rem;">5 Points (minimum)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - All Parking Slots</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #1e293b;
+            --accent-color: #0ea5e9;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #0ea5e9;
+            --light-bg: #f0f9ff;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --text-muted: #64748b;
+            --shadow-light: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-medium: 0 4px 12px rgba(0,0,0,0.12);
+            --shadow-heavy: 0 10px 30px rgba(0,0,0,0.15);
+            --gradient-primary: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        body {
+            overflow-x: hidden;
+            background: linear-gradient(to bottom, #f0f9ff, #ffffff);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: var(--white);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            border-right: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+            overflow-x: hidden;
+        }
+        
+        .sidebar .nav-link {
+            color: var(--text-muted);
+            margin: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 12px 16px;
+            font-weight: 500;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+        
+        .sidebar .nav-link.active {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.1);
+            font-weight: 600;
+        }
+        
+        .admin-header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        /* Sidebar branding */
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+        
+        .sidebar-brand h4 {
+            color: var(--secondary-color);
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+        
+        .sidebar hr {
+            border-color: var(--border-color);
+            margin: 16px 8px;
+        }
+        
+        /* Welcome text */
+        .welcome-text {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        
+        /* Container improvements */
+        .container-fluid {
+            max-width: 100%;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+        
+        .card:hover {
+            box-shadow: var(--shadow-medium);
+            transform: translateY(-1px);
+        }
+        
+        /* Stats overview card */
+        .stats-overview {
+            background: var(--white);
+            color: var(--secondary-color);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow-light);
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+        }
+        
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        
+        /* Filter card */
+        .filter-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow-light);
+            border: 1px solid var(--border-color);
+        }
+        
+        /* Lot section cards */
+        .lot-section {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-light);
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+        
+        .lot-section:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .lot-title {
+            background: var(--light-bg);
+            color: var(--secondary-color);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin: -20px -20px 15px -20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        /* Section containers */
+        .section-container {
+            background: var(--light-bg);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid;
+            transition: all 0.2s ease;
+        }
+        
+        .section-container:hover {
+            transform: translateX(2px);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .section-vip { border-left-color: var(--warning-color); }
+        .section-block-a { border-left-color: var(--success-color); }
+        .section-block-b { border-left-color: var(--accent-color); }
+        
+        /* Slot layout */
+        .lot-layout {
+            background: var(--white);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .layout-container {
+            display: grid;
+            grid-template-areas: 
+                "vip vip"
+                "block-b block-a";
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            min-height: 350px;
+        }
+        
+        .vip-section {
+            grid-area: vip;
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid var(--warning-color);
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .block-a-section {
+            grid-area: block-a;
+            background: rgba(40, 167, 69, 0.1);
+            border: 1px solid var(--success-color);
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .block-b-section {
+            grid-area: block-b;
+            background: rgba(0, 123, 255, 0.1);
+            border: 1px solid var(--accent-color);
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .section-header {
+            text-align: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        .section-title-new {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 3px;
+            color: var(--secondary-color);
+        }
+        
+        .section-count {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        
+        .slot-grid-compact {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(40px, 1fr));
+            gap: 6px;
+            min-height: auto;
+        }
+        
+        .slot-card-mini {
+            width: 40px;
+            height: 30px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .slot-card-mini:hover {
+            transform: scale(1.1);
+            z-index: 10;
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .slot-available { 
+            background: rgba(40, 167, 69, 0.1); 
+            border-color: var(--success-color); 
+            color: var(--success-color); 
+        }
+        .slot-occupied { 
+            background: rgba(220, 53, 69, 0.1); 
+            border-color: var(--danger-color); 
+            color: var(--danger-color); 
+        }
+        .slot-reserved { 
+            background: rgba(255, 193, 7, 0.1); 
+            border-color: var(--warning-color); 
+            color: var(--warning-color); 
+        }
+        .slot-maintenance { 
+            background: rgba(23, 162, 184, 0.1); 
+            border-color: var(--info-color); 
+            color: var(--info-color); 
+        }
+        
+        .empty-section {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-muted);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+        }
+        
+        /* Form controls */
+        .form-select, .form-control {
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+            padding: 8px 12px;
+        }
+        
+        .form-select:focus, .form-control:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.15);
+        }
+        
+        /* Buttons */
+        .btn {
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .btn-primary {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+        
+        /* Container improvements */
+        .container-fluid {
+            max-width: 100%;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+        
+        /* Sidebar branding */
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+        
+        .sidebar-brand h4 {
+            color: var(--secondary-color);
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+        
+        .sidebar hr {
+            border-color: var(--border-color);
+            margin: 16px 8px;
+        }
+        
+        /* Breadcrumb */
+        .breadcrumb {
+            background: transparent;
+            padding: 0;
+        }
+        
+        .breadcrumb-item + .breadcrumb-item::before {
+            color: var(--text-muted);
+        }
+        
+        .breadcrumb-item a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+        
+        .breadcrumb-item.active {
+            color: var(--text-muted);
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+            
+            .layout-container {
+                grid-template-areas: 
+                    "vip"
+                    "block-a"
+                    "block-b";
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .animate-fade-in {
+            animation: fadeInUp 0.4s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Fixed Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-brand">
+                    <h4>
+                        <i class="fas fa-th-large me-2 text-primary"></i>
+                        Slot Manager
+                    </h4>
+                </div>
+                <nav class="nav flex-column px-3">
+                    <a class="nav-link" href="/admin/slot-manager/dashboard">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="/admin/slot-manager/slots-lots">
+                        <i class="fas fa-building me-2"></i> Available Lots
+                    </a>
+                    <a class="nav-link active" href="/admin/slot-manager/slots">
+                        <i class="fas fa-th-large me-2"></i> All Slots
+                    </a>
+                    <hr>
+                    <a class="nav-link" href="/admin/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content with margin -->
+            <div class="main-content">
+                <!-- Header -->
+                <div class="admin-header p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0" style="color: var(--secondary-color); font-weight: 600;">
+                            <i class="fas fa-th-large me-2" style="color: var(--success-color);"></i>
+                            All Parking Slots
+                        </h3>
+                    </div>
+                </div>
+
+                <div class="container-fluid">
+                    <!-- Flash Messages -->
+                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show animate-fade-in" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <span th:text="${successMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    
+                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show animate-fade-in" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <span th:text="${errorMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <!-- Overall Statistics -->
+                    <div class="stats-overview animate-fade-in">
+                        <div class="row text-center">
+                            <div class="col-md-2 stat-item">
+                                <div class="stat-number" th:text="${totalSlots ?: 0}">0</div>
+                                <div class="stat-label">Total Slots</div>
+                            </div>
+                            <div class="col-md-2 stat-item">
+                                <div class="stat-number" th:text="${availableSlots ?: 0}">0</div>
+                                <div class="stat-label">Available</div>
+                            </div>
+                            <div class="col-md-2 stat-item">
+                                <div class="stat-number" th:text="${occupiedSlots ?: 0}">0</div>
+                                <div class="stat-label">Occupied</div>
+                            </div>
+                            <div class="col-md-2 stat-item">
+                                <div class="stat-number" th:text="${reservedSlots ?: 0}">0</div>
+                                <div class="stat-label">Reserved</div>
+                            </div>
+                            <div class="col-md-2 stat-item">
+                                <div class="stat-number" th:text="${vipSlotsCount ?: 0}">0</div>
+                                <div class="stat-label">VIP Slots</div>
+                            </div>
+                            <div class="col-md-2 stat-item">
+                                <div class="stat-number" th:text="${totalLots ?: 0}">0</div>
+                                <div class="stat-label">Active Lots</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="filter-card animate-fade-in">
+                        <h5 class="mb-3" style="color: var(--secondary-color); font-weight: 600;">
+                            <i class="fas fa-filter me-2" style="color: var(--accent-color);"></i>
+                            Filter Slots
+                        </h5>
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Lot</label>
+                                <select class="form-select" id="lotFilter">
+                                    <option value="">All Lots</option>
+                                    <option th:each="lot : ${lots}" th:value="${lot.id}" th:text="${lot.lotName}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Section</label>
+                                <select class="form-select" id="sectionFilter">
+                                    <option value="">All Sections</option>
+                                    <option value="VIP">VIP Section</option>
+                                    <option value="BLOCK_A">Block A</option>
+                                    <option value="BLOCK_B">Block B</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Status</label>
+                                <select class="form-select" id="statusFilter">
+                                    <option value="">All Status</option>
+                                    <option value="AVAILABLE">Available</option>
+                                    <option value="OCCUPIED">Occupied</option>
+                                    <option value="RESERVED">Reserved</option>
+                                    <option value="MAINTENANCE">Maintenance</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Search</label>
+                                <input type="text" class="form-control" id="searchInput" placeholder="Search slots...">
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Lots and Slots Display -->
+                    <div th:if="${lots != null and !lots.empty}">
+                        <div th:each="lot : ${lots}" class="lot-section animate-fade-in" th:data-lot-id="${lot.id}">
+                            <div class="lot-title">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0 fw-bold">
+                                        <i class="fas fa-building me-2"></i>
+                                        <span th:text="${lot.lotName}"></span>
+                                    </h5>
+                                    <div>
+                                        <span class="badge bg-light text-dark me-2 px-2 py-1" style="color: var(--text-muted) !important;">
+                                            <i class="fas fa-map-marker-alt me-1"></i>
+                                            <span th:text="${lot.location}"></span>
+                                        </span>
+                                        <a th:href="@{'/admin/slot-manager/lot/' + ${lot.id} + '/slots'}" 
+                                           class="btn btn-primary btn-sm">
+                                            <i class="fas fa-eye me-1"></i>View Details
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Get slots for this lot using preprocessing to resolve lot.id before SpEL collection selection -->
+                            <div th:with="lotSlots=${slots != null ? slots.?[parkingLot.id == __${lot.id}__] : {}}">
+                                <div th:if="${lotSlots != null and !lotSlots.empty}">
+                                    <!-- New Layout Design -->
+                                    <div class="lot-layout">
+                                        <div class="layout-container">
+                                            <!-- VIP Section - Top -->
+                                            <div class="vip-section">
+                                                <div th:with="sectionSlots=${lotSlots.?[slotSection.name() == 'VIP']}">
+                                                    <div class="section-header">
+                                                        <div class="section-title-new">
+                                                            <i class="fas fa-crown me-2" style="color: var(--warning-color);"></i>
+                                                            VIP Section
+                                                        </div>
+                                                        <div class="section-count"
+                                                             th:text="${sectionSlots != null and !sectionSlots.empty} ? ${#lists.size(sectionSlots)} + ' slots' : '0 slots'">
+                                                            0 slots
+                                                        </div>
+                                                    </div>
+                                                    <div th:if="${sectionSlots != null and !sectionSlots.empty}">
+                                                        <div class="slot-grid-compact">
+                                                            <div th:each="slot : ${sectionSlots}"
+                                                                 th:class="'slot-card-mini slot-' + ${slot.slotStatus.name().toLowerCase()}"
+                                                                 th:title="${slot.slotNumber + ' - ' + slot.slotStatus.displayName}"
+                                                                 th:data-section="VIP"
+                                                                 th:data-status="${slot.slotStatus.name()}">
+                                                                <span th:text="${#strings.substring(slot.slotNumber, slot.slotNumber.lastIndexOf('-') + 1)}"></span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div th:if="${sectionSlots == null or sectionSlots.empty}">
+                                                        <div class="empty-section">
+                                                            <i class="fas fa-crown fa-2x mb-2"></i>
+                                                            <div>No VIP slots</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Block B Section - Left -->
+                                            <div class="block-b-section">
+                                                <div th:with="sectionSlots=${lotSlots.?[slotSection.name() == 'BLOCK_B']}">
+                                                    <div class="section-header">
+                                                        <div class="section-title-new">
+                                                            <i class="fas fa-square me-2" style="color: var(--accent-color);"></i>
+                                                            Block B
+                                                        </div>
+                                                        <div class="section-count"
+                                                             th:text="${sectionSlots != null and !sectionSlots.empty} ? ${#lists.size(sectionSlots)} + ' slots' : '0 slots'">
+                                                            0 slots
+                                                        </div>
+                                                    </div>
+                                                    <div th:if="${sectionSlots != null and !sectionSlots.empty}">
+                                                        <div class="slot-grid-compact">
+                                                            <div th:each="slot : ${sectionSlots}"
+                                                                 th:class="'slot-card-mini slot-' + ${slot.slotStatus.name().toLowerCase()}"
+                                                                 th:title="${slot.slotNumber + ' - ' + slot.slotStatus.displayName}"
+                                                                 th:data-section="BLOCK_B"
+                                                                 th:data-status="${slot.slotStatus.name()}">
+                                                                <span th:text="${#strings.substring(slot.slotNumber, slot.slotNumber.lastIndexOf('-') + 1)}"></span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div th:if="${sectionSlots == null or sectionSlots.empty}">
+                                                        <div class="empty-section">
+                                                            <i class="fas fa-square fa-2x mb-2"></i>
+                                                            <div>No Block B slots</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Block A Section - Right -->
+                                            <div class="block-a-section">
+                                                <div th:with="sectionSlots=${lotSlots.?[slotSection.name() == 'BLOCK_A']}">
+                                                    <div class="section-header">
+                                                        <div class="section-title-new">
+                                                            <i class="fas fa-square me-2" style="color: var(--success-color);"></i>
+                                                            Block A
+                                                        </div>
+                                                        <div class="section-count"
+                                                             th:text="${sectionSlots != null and !sectionSlots.empty} ? ${#lists.size(sectionSlots)} + ' slots' : '0 slots'">
+                                                            0 slots
+                                                        </div>
+                                                    </div>
+                                                    <div th:if="${sectionSlots != null and !sectionSlots.empty}">
+                                                        <div class="slot-grid-compact">
+                                                            <div th:each="slot : ${sectionSlots}"
+                                                                 th:class="'slot-card-mini slot-' + ${slot.slotStatus.name().toLowerCase()}"
+                                                                 th:title="${slot.slotNumber + ' - ' + slot.slotStatus.displayName}"
+                                                                 th:data-section="BLOCK_A"
+                                                                 th:data-status="${slot.slotStatus.name()}">
+                                                                <span th:text="${#strings.substring(slot.slotNumber, slot.slotNumber.lastIndexOf('-') + 1)}"></span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div th:if="${sectionSlots == null or sectionSlots.empty}">
+                                                        <div class="empty-section">
+                                                            <i class="fas fa-square fa-2x mb-2"></i>
+                                                            <div>No Block A slots</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- No slots for this lot -->
+                                <div th:if="${lotSlots == null or lotSlots.empty}" class="empty-state">
+                                    <i class="fas fa-th-large fa-3x mb-3" style="color: var(--border-color);"></i>
+                                    <h5 class="text-muted">No Slots Generated</h5>
+                                    <p class="text-muted">This lot doesn't have any slots yet.</p>
+                                    <a th:href="@{'/admin/slot-manager/lot/' + ${lot.id} + '/generate'}"
+                                       class="btn btn-primary">
+                                        <i class="fas fa-plus me-2"></i>Generate Slots
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- No lots available -->
+                    <div th:if="${lots == null or lots.empty}" class="empty-state">
+                        <i class="fas fa-building fa-4x mb-4" style="color: var(--border-color);"></i>
+                        <h4 class="text-muted">No Parking Lots Available</h4>
+                        <p class="text-muted">No active parking lots found.</p>
+                        <a href="/admin/slot-manager/dashboard" class="btn btn-primary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+                    <!-- No lots available -->
+                    <div th:if="${lots == null or lots.empty}" class="empty-state">
+                        <i class="fas fa-building fa-4x text-muted mb-4"></i>
+                        <h4 class="text-muted">No Parking Lots Available</h4>
+                        <p class="text-muted">No active parking lots found.</p>
+                        <a href="/admin/slot-manager/dashboard" class="btn btn-primary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Enhanced filtering functionality with smooth animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const lotFilter = document.getElementById('lotFilter');
+            const sectionFilter = document.getElementById('sectionFilter');
+            const statusFilter = document.getElementById('statusFilter');
+            const searchInput = document.getElementById('searchInput');
+            
+            // Filter functionality with animations
+            function filterSlots() {
+                const selectedLot = lotFilter?.value || '';
+                const selectedSection = sectionFilter?.value || '';
+                const selectedStatus = statusFilter?.value || '';
+                const searchTerm = searchInput?.value.toLowerCase() || '';
+                
+                // Show/hide lots with animation
+                document.querySelectorAll('.lot-section').forEach(lotSection => {
+                    const lotId = lotSection.dataset.lotId;
+                    const shouldShowLot = !selectedLot || lotId === selectedLot;
+                    
+                    if (shouldShowLot) {
+                        lotSection.style.display = 'block';
+                        lotSection.style.opacity = '0';
+                        setTimeout(() => {
+                            lotSection.style.opacity = '1';
+                        }, 10);
+                        
+                        // Filter sections within the lot
+                        lotSection.querySelectorAll('.section-container').forEach(sectionContainer => {
+                            const sectionType = sectionContainer.classList.contains('section-vip') ? 'VIP' :
+                                              sectionContainer.classList.contains('section-block-a') ? 'BLOCK_A' : 'BLOCK_B';
+                            
+                            const shouldShowSection = !selectedSection || sectionType === selectedSection;
+                            
+                            if (shouldShowSection) {
+                                sectionContainer.style.display = 'block';
+                                
+                                // Filter individual slots
+                                let visibleSlots = 0;
+                                sectionContainer.querySelectorAll('.slot-card').forEach(slot => {
+                                    const slotStatus = slot.dataset.status;
+                                    const slotNumber = slot.querySelector('span')?.textContent.toLowerCase() || '';
+                                    
+                                    const matchesStatus = !selectedStatus || slotStatus === selectedStatus;
+                                    const matchesSearch = !searchTerm || slotNumber.includes(searchTerm);
+                                    
+                                    if (matchesStatus && matchesSearch) {
+                                        slot.style.display = 'flex';
+                                        slot.style.animation = 'fadeInUp 0.3s ease';
+                                        visibleSlots++;
+                                    } else {
+                                        slot.style.display = 'none';
+                                    }
+                                });
+                                
+                                // Hide section if no visible slots
+                                if (visibleSlots === 0 && (selectedSection || selectedStatus || searchTerm)) {
+                                    sectionContainer.style.display = 'none';
+                                }
+                            } else {
+                                sectionContainer.style.display = 'none';
+                            }
+                        });
+                        
+                        // Check if lot should be hidden (no visible sections)
+                        const visibleSections = Array.from(lotSection.querySelectorAll('.section-container'))
+                            .filter(section => section.style.display !== 'none').length;
+                        
+                        if (visibleSections === 0 && (selectedSection || selectedStatus || searchTerm)) {
+                            lotSection.style.display = 'none';
+                        }
+                    } else {
+                        lotSection.style.opacity = '0';
+                        setTimeout(() => {
+                            lotSection.style.display = 'none';
+                        }, 300);
+                    }
+                });
+            }
+            
+            // Add event listeners with debouncing for search
+            let searchTimeout;
+            [lotFilter, sectionFilter, statusFilter].forEach(element => {
+                if (element) {
+                    element.addEventListener('change', filterSlots);
+                }
+            });
+            
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(filterSlots, 300);
+                });
+            }
+            
+            // Add click animations to slot cards
+            document.querySelectorAll('.slot-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 150);
+                });
+            });
+            
+            // Add stagger animation to initial load
+            document.querySelectorAll('.lot-section').forEach((section, index) => {
+                section.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+    </script>
+</body>
+</html>

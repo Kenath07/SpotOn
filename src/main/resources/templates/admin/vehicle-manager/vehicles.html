@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - Vehicle Records</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+        }
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.8);
+            margin: 5px 0;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            color: white;
+            background: rgba(255,255,255,0.1);
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #dc3545, #fd7e14);
+            color: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-2 sidebar p-3">
+                <div class="text-center mb-4">
+                    <h4 class="text-white">
+                        <i class="fas fa-car me-2"></i>
+                        Vehicle Manager
+                    </h4>
+                </div>
+                <nav class="nav flex-column">
+                    <a class="nav-link" href="/admin/vehicle-manager/dashboard">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link active" href="/admin/vehicle-manager/vehicles">
+                        <i class="fas fa-car me-2"></i> Vehicle Records
+                    </a>
+                    <hr class="my-3" style="border-color: rgba(255,255,255,0.3);">
+                    <a class="nav-link" href="/admin/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </nav>
+            </div>
+
+            <div class="col-md-10 p-4">
+                <h2 class="mb-4">
+                    <i class="fas fa-car me-2 text-danger"></i>
+                    Vehicle Records
+                </h2>
+
+                <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+                <div class="row mb-4">
+                    <div class="col-md-3" th:each="entry : ${typeCounts}">
+                        <div class="card stat-card">
+                            <div class="card-body text-center">
+                                <h3 class="mb-0" th:text="${entry.value}">0</h3>
+                                <p class="mb-0" th:text="${entry.key}">TYPE</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Registered Vehicles</h5>
+                        <span th:text="${vehicles.size()} + ' record(s)'" class="badge bg-light text-danger">0</span>
+                    </div>
+                    <div class="card-body">
+                        <form class="row g-2 mb-3" method="get" action="/admin/vehicle-manager/vehicles">
+                            <div class="col-md-3">
+                                <select class="form-select" name="type">
+                                    <option value="ALL" th:selected="${selectedType == 'ALL'}">All types</option>
+                                    <option value="CAR" th:selected="${selectedType == 'CAR'}">Car</option>
+                                    <option value="BIKE" th:selected="${selectedType == 'BIKE'}">Bike</option>
+                                    <option value="JEEP" th:selected="${selectedType == 'JEEP'}">Jeep</option>
+                                    <option value="VAN" th:selected="${selectedType == 'VAN'}">Van</option>
+                                </select>
+                            </div>
+                            <div class="col-md-5">
+                                <input type="text" class="form-control" name="search" th:value="${search}"
+                                       placeholder="Search plate, brand, model or owner...">
+                            </div>
+                            <div class="col-md-2">
+                                <button class="btn btn-danger w-100" type="submit">
+                                    <i class="fas fa-search me-1"></i> Search
+                                </button>
+                            </div>
+                            <div class="col-md-2">
+                                <a class="btn btn-outline-secondary w-100" href="/admin/vehicle-manager/vehicles">Reset</a>
+                            </div>
+                        </form>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>License Plate</th>
+                                        <th>Type</th>
+                                        <th>Brand / Model</th>
+                                        <th>Color</th>
+                                        <th>Year</th>
+                                        <th>Owner</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="vehicle : ${vehicles}">
+                                        <td th:text="${vehicle.id}">1</td>
+                                        <td><strong th:text="${vehicle.licensePlate}">CAB-1234</strong></td>
+                                        <td th:text="${vehicle.vehicleType}">CAR</td>
+                                        <td th:text="${vehicle.brand} + ' ' + ${vehicle.model}">Toyota Aqua</td>
+                                        <td th:text="${vehicle.color}">White</td>
+                                        <td th:text="${vehicle.yearManufactured}">2020</td>
+                                        <td>
+                                            <span th:text="${vehicle.user != null ? vehicle.user.fullName : '-'}">Owner</span>
+                                            <br>
+                                            <small class="text-muted"
+                                                   th:text="${vehicle.user != null ? vehicle.user.email : ''}">email</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge"
+                                                  th:classappend="${vehicle.isActive} ? 'bg-success' : 'bg-secondary'"
+                                                  th:text="${vehicle.isActive} ? 'Active' : 'Inactive'">Active</span>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(vehicles)}">
+                                        <td colspan="8" class="text-center text-muted py-4">No vehicles found.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

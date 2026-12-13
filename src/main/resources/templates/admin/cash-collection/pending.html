@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - Pending Cash Payments</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #6c757d;
+            --secondary-color: #495057;
+            --accent-color: #198754;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --light-bg: #f8f9fa;
+            --white: #ffffff;
+            --border-color: #e9ecef;
+            --text-muted: #6c757d;
+            --shadow-light: 0 2px 4px rgba(0,0,0,0.04);
+            --shadow-medium: 0 4px 8px rgba(0,0,0,0.08);
+        }
+
+        body {
+            overflow-x: hidden;
+            background-color: var(--light-bg);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            background: var(--white);
+            position: fixed;
+            top: 0; left: 0;
+            width: 260px;
+            z-index: 1000;
+            border-right: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+        }
+
+        .sidebar .nav-link {
+            color: var(--secondary-color);
+            margin: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            padding: 12px 16px;
+            font-weight: 500;
+        }
+
+        .sidebar .nav-link:hover {
+            color: var(--accent-color);
+            background-color: rgba(25,135,84,0.05);
+        }
+
+        .sidebar .nav-link.active {
+            color: var(--accent-color);
+            background-color: rgba(25,135,84,0.1);
+            font-weight: 600;
+        }
+
+        .admin-header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+
+        .card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+        }
+
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+
+        .sidebar-brand h4 {
+            color: var(--secondary-color);
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+
+        .sidebar hr {
+            border-color: var(--border-color);
+            margin: 16px 8px;
+        }
+
+        .badge-pending { background-color: var(--warning-color); color: #000; }
+        .badge-processing { background-color: #17a2b8; color: #fff; }
+
+        .btn-mark-paid {
+            background: var(--accent-color);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            padding: 8px 20px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn-mark-paid:hover {
+            background: #157347;
+            color: var(--white);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(25,135,84,0.3);
+        }
+
+        .table th {
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .payment-amount {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--secondary-color);
+        }
+
+        .payment-row:hover {
+            background-color: rgba(25,135,84,0.03);
+        }
+
+        .search-box {
+            max-width: 400px;
+        }
+
+        .search-box .form-control {
+            border-radius: 8px 0 0 8px;
+            border-right: none;
+        }
+
+        .search-box .btn {
+            border-radius: 0 8px 8px 0;
+        }
+
+        .count-badge {
+            background: var(--warning-color);
+            color: #000;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .vehicle-info {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 100%; position: relative; height: auto; }
+            .main-content { margin-left: 0; width: 100%; }
+        }
+
+        .animate-fade-in {
+            animation: fadeInUp 0.4s ease;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Fixed Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-brand">
+                    <h4>
+                        <i class="fas fa-money-bill-wave me-2" style="color: var(--accent-color);"></i>
+                        Cash Collection
+                    </h4>
+                </div>
+                <nav class="nav flex-column px-3">
+                    <a class="nav-link" href="/admin/cash-collection/dashboard">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link active" href="/admin/cash-collection/pending">
+                        <i class="fas fa-clock me-2"></i> Pending Payments
+                    </a>
+                    <a class="nav-link" href="/admin/cash-collection/history">
+                        <i class="fas fa-history me-2"></i> Cash History
+                    </a>
+                    <hr>
+                    <a class="nav-link" href="/admin/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Header -->
+                <div class="admin-header p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0" style="color: var(--secondary-color); font-weight: 600;">
+                            <i class="fas fa-clock me-2 text-warning"></i>
+                            Pending Cash Payments
+                        </h3>
+                        <span class="count-badge">
+                            <i class="fas fa-hourglass-half me-1"></i>
+                            <span th:text="${pendingCount ?: 0}">0</span> pending
+                        </span>
+                    </div>
+                </div>
+
+                <div class="container-fluid">
+                    <!-- Flash Messages -->
+                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show animate-fade-in" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <span th:text="${successMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show animate-fade-in" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <span th:text="${errorMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <!-- Search Bar -->
+                    <div class="card mb-4 animate-fade-in">
+                        <div class="card-body py-3">
+                            <form action="/admin/cash-collection/pending" method="get" class="d-flex align-items-center">
+                                <div class="input-group search-box">
+                                    <input type="text" class="form-control" name="search" placeholder="Search by Booking ID, Payment Code, Name, or Email..."
+                                           th:value="${search}">
+                                    <button class="btn btn-outline-secondary" type="submit">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                                <a th:if="${search != null && !search.isEmpty()}" href="/admin/cash-collection/pending" class="btn btn-outline-danger btn-sm ms-2">
+                                    <i class="fas fa-times me-1"></i> Clear
+                                </a>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Payments Table -->
+                    <div class="card animate-fade-in">
+                        <div class="card-body p-0">
+                            <div th:if="${payments == null || payments.isEmpty()}" class="text-center py-5 text-muted">
+                                <i class="fas fa-check-circle fa-3x mb-3 text-success"></i>
+                                <h5 th:if="${search != null && !search.isEmpty()}">No pending payments matching your search</h5>
+                                <h5 th:if="${search == null || search.isEmpty()}">All Payments Collected!</h5>
+                                <p th:if="${search == null || search.isEmpty()}">There are no pending cash payments at the moment.</p>
+                            </div>
+                            <div th:if="${payments != null && !payments.isEmpty()}" class="table-responsive">
+                                <table class="table table-hover mb-0 align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Payment Code</th>
+                                            <th>Booking ID</th>
+                                            <th>Customer</th>
+                                            <th>Vehicle</th>
+                                            <th>Parking Slot</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                            <th>Created</th>
+                                            <th class="text-center">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="payment, stat : ${payments}" class="payment-row">
+                                            <td>
+                                                <span class="text-muted" th:text="${stat.index + 1}">1</span>
+                                            </td>
+                                            <td>
+                                                <span class="fw-bold" th:text="${payment.paymentCode}">PAY-001</span>
+                                            </td>
+                                            <td>
+                                                <span class="fw-bold text-primary" th:text="${payment.reservation?.reservationCode} ?: 'N/A'">RES-001</span>
+                                            </td>
+                                            <td>
+                                                <div class="fw-bold" th:text="${payment.user?.fullName} ?: 'Unknown'">John Doe</div>
+                                                <small class="text-muted" th:text="${payment.user?.email} ?: ''">john@example.com</small>
+                                                <br>
+                                                <small class="text-muted" th:if="${payment.user?.phoneNumber != null}">
+                                                    <i class="fas fa-phone me-1"></i>
+                                                    <span th:text="${payment.user.phoneNumber}">0771234567</span>
+                                                </small>
+                                            </td>
+                                            <td>
+                                                <span class="vehicle-info" th:text="${payment.reservation?.vehicle?.licensePlate} ?: 'N/A'">ABC-1234</span>
+                                            </td>
+                                            <td>
+                                                <span th:text="${payment.reservation?.parkingSlot?.slotNumber} ?: 'N/A'">A-01</span>
+                                            </td>
+                                            <td>
+                                                <div class="payment-amount" th:text="'LKR ' + ${payment.finalAmount}">LKR 500.00</div>
+                                                <small class="text-muted" th:if="${payment.discountAmount != null && payment.discountAmount > 0}"
+                                                       th:text="'Discount: -LKR ' + ${payment.discountAmount}">Discount: -LKR 50</small>
+                                            </td>
+                                            <td>
+                                                <span class="badge badge-pending" th:if="${payment.paymentStatus.name() == 'PENDING'}">
+                                                    <i class="fas fa-clock me-1"></i> Pending
+                                                </span>
+                                                <span class="badge badge-processing" th:if="${payment.paymentStatus.name() == 'PROCESSING'}">
+                                                    <i class="fas fa-spinner me-1"></i> Processing
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span th:text="${#temporals.format(payment.createdAt, 'MMM dd, yyyy')}">Jan 01, 2026</span>
+                                                <br>
+                                                <small class="text-muted" th:text="${#temporals.format(payment.createdAt, 'hh:mm a')}">10:00 AM</small>
+                                            </td>
+                                            <td class="text-center">
+                                                <form th:action="@{'/admin/cash-collection/mark-paid/' + ${payment.id}}" method="post" style="display:inline;"
+                                                      onsubmit="return confirmPayment(this);">
+                                                    <button type="submit" class="btn btn-mark-paid">
+                                                        <i class="fas fa-check-circle me-1"></i> Mark as Paid
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function confirmPayment(form) {
+            const row = form.closest('tr');
+            const paymentCode = row.querySelector('.fw-bold').textContent;
+            const amount = row.querySelector('.payment-amount').textContent;
+            const customer = row.querySelectorAll('td')[3].querySelector('.fw-bold').textContent;
+
+            return uiConfirmForm(form,
+                `Payment: ${paymentCode}\n` +
+                `Customer: ${customer}\n` +
+                `Amount: ${amount}\n\n` +
+                `Are you sure you received this cash payment?`,
+                { title: 'Mark as cash paid', okText: 'Mark paid' }
+            );
+        }
+    </script>
+<script src="/js/ui-dialogs.js"></script>
+</body>
+</html>

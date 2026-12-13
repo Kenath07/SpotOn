@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - Points Tracking</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #1e293b;
+            --accent-color: #0ea5e9;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #0ea5e9;
+            --light-bg: #f0f9ff;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --text-muted: #64748b;
+            --shadow-light: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-medium: 0 4px 12px rgba(0,0,0,0.12);
+            --shadow-heavy: 0 10px 30px rgba(0,0,0,0.15);
+            --gradient-primary: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        body {
+            overflow-x: hidden;
+            background: linear-gradient(to bottom, #f0f9ff, #ffffff);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: var(--white);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            border-right: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+            overflow-x: hidden;
+        }
+        
+        .sidebar .nav-link {
+            color: var(--text-muted);
+            margin: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 12px 16px;
+            font-weight: 500;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+        
+        .sidebar .nav-link.active {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.1);
+        }
+        
+        .admin-header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            transition: all 0.2s ease;
+            background: var(--white);
+        }
+        
+        .card:hover {
+            box-shadow: var(--shadow-medium);
+            transform: translateY(-1px);
+        }
+
+        .page-title {
+            color: var(--secondary-color);
+            font-weight: 700;
+            margin-bottom: 24px;
+            font-size: 1.8rem;
+        }
+
+        .header-padding {
+            padding: 24px;
+        }
+
+        .sidebar-brand {
+            padding: 20px 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--secondary-color);
+        }
+
+        .sidebar-brand i {
+            color: var(--accent-color);
+            margin-right: 8px;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+        
+        .table thead th {
+            background: var(--light-bg);
+            color: var(--secondary-color);
+            border-bottom: 2px solid var(--border-color);
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 16px 12px;
+        }
+        
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: rgba(0,123,255,0.03);
+        }
+        
+        .table td {
+            padding: 14px 12px;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .points-badge {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .points-earned {
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--success-color);
+        }
+
+        .points-used {
+            background: rgba(255, 193, 7, 0.1);
+            color: var(--warning-color);
+        }
+
+        .points-remaining {
+            background: rgba(0, 123, 255, 0.1);
+            color: var(--accent-color);
+        }
+
+        .welcome-text {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .search-box {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 0.9rem;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+        }
+
+        /* PDF Dropdown Styles */
+        .pdf-dropdown .btn-pdf {
+            background: linear-gradient(135deg, var(--danger-color) 0%, #dc2626 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+        }
+        .pdf-dropdown .btn-pdf:hover {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.35);
+            transform: translateY(-2px);
+            color: white;
+        }
+        .btn-pdf-sm {
+            background: linear-gradient(135deg, var(--danger-color) 0%, #dc2626 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
+        }
+        .btn-pdf-sm:hover {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+        .pdf-dropdown .dropdown-menu {
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            border: 1px solid var(--border-color);
+            padding: 8px 0;
+        }
+        .pdf-dropdown .dropdown-item {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            transition: background-color 0.2s;
+        }
+        .pdf-dropdown .dropdown-item:hover {
+            background-color: rgba(220,53,69,0.08);
+        }
+        .pdf-dropdown .dropdown-header {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            padding: 8px 16px 4px;
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.85);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        .loading-overlay.show {
+            display: flex;
+        }
+        .loading-spinner {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <div class="spinner-border text-danger" style="width: 3rem; height: 3rem;" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3 fw-bold text-danger">Generating PDF Report...</p>
+        </div>
+    </div>
+
+    <!-- Custom Date Range Modal -->
+    <div class="modal fade" id="customPdfDateModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 12px;">
+                <div class="modal-header" style="background: linear-gradient(135deg, var(--danger-color), #dc2626); color: white; border-radius: 12px 12px 0 0;">
+                    <h5 class="modal-title"><i class="fas fa-calendar-check me-2"></i> Custom Date Range</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label for="pdfStartDate" class="form-label fw-bold">Start Date</label>
+                        <input type="date" class="form-control" id="pdfStartDate">
+                    </div>
+                    <div class="mb-3">
+                        <label for="pdfEndDate" class="form-label fw-bold">End Date</label>
+                        <input type="date" class="form-control" id="pdfEndDate">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" onclick="downloadCustomPdf()">
+                        <i class="fas fa-file-pdf me-1"></i> Generate PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Loyalty Points Modal -->
+    <div class="modal fade" id="editPointsModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 12px;">
+                <div class="modal-header" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border-radius: 12px 12px 0 0;">
+                    <h5 class="modal-title"><i class="fas fa-edit me-2"></i> Edit Loyalty Points</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label for="editTotalPoints" class="form-label fw-bold">Points Given</label>
+                        <input type="number" class="form-control" id="editTotalPoints" min="0" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editUsedPoints" class="form-label fw-bold">Points Used</label>
+                        <input type="number" class="form-control" id="editUsedPoints" min="0" required>
+                    </div>
+                    <small class="text-muted">Remaining points will be calculated automatically</small>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-warning" onclick="savePointsEdit()">
+                        <i class="fas fa-save me-1"></i> Save Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteConfirmModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 12px;">
+                <div class="modal-header" style="background: linear-gradient(135deg, var(--danger-color), #dc2626); color: white; border-radius: 12px 12px 0 0;">
+                    <h5 class="modal-title"><i class="fas fa-exclamation-triangle me-2"></i> Confirm Delete</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p><strong>Are you sure you want to delete this loyalty points record?</strong></p>
+                    <p class="text-muted">This action will mark the record as inactive and cannot be undone.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" onclick="confirmDeletePoints()">
+                        <i class="fas fa-trash me-1"></i> Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fas fa-gift"></i>SpotOn Loyalty
+        </div>
+        <ul class="nav flex-column p-3">
+            <li class="nav-item">
+                <a class="nav-link" href="/admin/loyalty-manager/dashboard-page">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/admin/loyalty-manager/top-bookers">
+                    <i class="fas fa-crown"></i> Top Bookers
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="/admin/loyalty-manager/points-tracking">
+                    <i class="fas fa-star"></i> Points Tracking
+                </a>
+            </li>
+            <li class="nav-item mt-4">
+                <a class="nav-link" href="/admin/logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <div class="admin-header header-padding">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="page-title mb-2">Points Tracking</h1>
+                    <p class="welcome-text">Monitor points distribution and usage by users</p>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <!-- PDF Export Dropdown -->
+                    <div class="dropdown pdf-dropdown">
+                        <button class="btn btn-pdf dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-file-pdf me-1"></i> Export PDF
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><h6 class="dropdown-header"><i class="fas fa-calendar-day me-1"></i> Period Reports</h6></li>
+                            <li><a class="dropdown-item" href="/admin/loyalty-manager/points-tracking/pdf/daily" onclick="event.preventDefault(); downloadPdfViaIframe(this.href)">
+                                <i class="fas fa-sun me-2 text-warning"></i> Today's Report</a></li>
+                            <li><a class="dropdown-item" href="/admin/loyalty-manager/points-tracking/pdf/weekly" onclick="event.preventDefault(); downloadPdfViaIframe(this.href)">
+                                <i class="fas fa-calendar-week me-2 text-info"></i> This Week's Report</a></li>
+                            <li><a class="dropdown-item" href="/admin/loyalty-manager/points-tracking/pdf/monthly" onclick="event.preventDefault(); downloadPdfViaIframe(this.href)">
+                                <i class="fas fa-calendar-alt me-2 text-primary"></i> This Month's Report</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><h6 class="dropdown-header"><i class="fas fa-sliders-h me-1"></i> Custom Export</h6></li>
+                            <li><a class="dropdown-item" href="#" onclick="showCustomPdfDatePicker()">
+                                <i class="fas fa-calendar-check me-2 text-success"></i> Custom Date Range</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/admin/loyalty-manager/points-tracking/pdf/all" onclick="event.preventDefault(); downloadPdfViaIframe(this.href)">
+                                <i class="fas fa-database me-2 text-danger"></i> <strong>All Points History</strong></a></li>
+                        </ul>
+                    </div>
+                    <span class="badge bg-primary">
+                        Total: <span th:text="${pointsHistory != null ? pointsHistory.size() : 0}">0</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="header-padding">
+            <!-- Search & Filter Section -->
+            <div class="card p-4 mb-4">
+                <form th:action="@{/admin/loyalty-manager/points-tracking}" method="get" class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label" style="font-weight: 600;">Search</label>
+                        <input type="text" class="form-control search-box" name="search" th:value="${search}" placeholder="Search by username, full name, or email...">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label" style="font-weight: 600;">Reason</label>
+                        <select class="form-select" name="reason" style="border-radius: 8px;">
+                            <option value="">All Reasons</option>
+                            <option value="ADMIN_AWARDED" th:selected="${selectedReason == 'ADMIN_AWARDED'}">Admin Awarded</option>
+                            <option value="BOOKING_EARNED" th:selected="${selectedReason == 'BOOKING_EARNED'}">Booking Earned</option>
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary" style="border-radius: 8px;">
+                                <i class="fas fa-search me-1"></i> Filter
+                            </button>
+                            <a href="/admin/loyalty-manager/points-tracking" class="btn btn-outline-secondary" style="border-radius: 8px;">
+                                <i class="fas fa-times me-1"></i> Clear
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Points Tracking Table -->
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Full Name</th>
+                                <th>Email</th>
+                                <th style="width: 120px;">Points Given</th>
+                                <th style="width: 120px;">Points Used</th>
+                                <th style="width: 140px;">Points Remaining</th>
+                                <th style="width: 100px;">Reason</th>
+                                <th style="width: 150px;">Date</th>
+                                <th style="width: 60px;" class="text-center">PDF</th>
+                                <th style="width: 100px;" class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pointsTableBody">
+                            <tr th:each="point : ${pointsHistory}">
+                                <td style="font-weight: 600;" th:text="${point.username}"></td>
+                                <td style="color: var(--text-muted);" th:text="${point.fullName}"></td>
+                                <td style="color: var(--text-muted); font-size: 0.9rem;" th:text="${point.email}"></td>
+                                <td>
+                                    <span class="points-badge points-earned" th:text="${point.totalPoints}"></span>
+                                </td>
+                                <td>
+                                    <span class="points-badge points-used" th:text="${point.usedPoints}"></span>
+                                </td>
+                                <td>
+                                    <span class="points-badge points-remaining" th:text="${point.remainingPoints}"></span>
+                                </td>
+                                <td style="font-size: 0.85rem; color: var(--text-muted);">
+                                    <span th:if="${point.pointsReason == 'ADMIN_AWARDED'}" style="background: rgba(16, 185, 129, 0.1); color: var(--success-color); padding: 4px 8px; border-radius: 4px;">
+                                        <i class="fas fa-gift"></i> Awarded
+                                    </span>
+                                    <span th:if="${point.pointsReason == 'BOOKING_EARNED'}" style="background: rgba(0, 123, 255, 0.1); color: var(--accent-color); padding: 4px 8px; border-radius: 4px;">
+                                        <i class="fas fa-parking"></i> Booking
+                                    </span>
+                                </td>
+                                <td style="font-size: 0.85rem; color: var(--text-muted);" th:text="${#temporals.format(point.createdAt, 'MMM dd, yyyy HH:mm')}"></td>
+                                <td class="text-center">
+                                    <a th:href="@{'/admin/loyalty-manager/points-tracking/pdf/user/' + ${point.userId}}"
+                                       class="btn btn-sm btn-pdf-sm"
+                                       onclick="event.preventDefault(); downloadPdfViaIframe(this.href)"
+                                       title="Download User PDF">
+                                        <i class="fas fa-file-pdf"></i>
+                                    </a>
+                                </td>
+                                <td class="text-center">
+                                    <button class="btn btn-sm btn-outline-warning" 
+                                            th:onclick="'openEditModal(' + ${point.id} + ', ' + ${point.totalPoints} + ', ' + ${point.usedPoints} + ')'"
+                                            title="Edit Points">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" 
+                                            th:onclick="'confirmDelete(' + ${point.id} + ')'"
+                                            title="Delete Points">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(pointsHistory)}" id="emptyRow">
+                                <td colspan="9" class="text-center py-4" style="color: var(--text-muted);">
+                                    <i class="fas fa-inbox"></i> No loyalty points records found
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variable to store current points ID being edited/deleted
+        let currentPointsId = null;
+
+        // PDF Export Functions
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.add('show');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('show');
+        }
+
+        function downloadPdfViaIframe(url) {
+            let iframe = document.getElementById('pdf-download-frame');
+            if (!iframe) {
+                iframe = document.createElement('iframe');
+                iframe.id = 'pdf-download-frame';
+                iframe.style.display = 'none';
+                document.body.appendChild(iframe);
+            }
+            showLoading();
+            iframe.src = url;
+            // Hide loading overlay after 1 second (enough for browser to start the download)
+            setTimeout(hideLoading, 1000);
+        }
+
+        function showCustomPdfDatePicker() {
+            const modal = new bootstrap.Modal(document.getElementById('customPdfDateModal'));
+            modal.show();
+        }
+
+        function downloadCustomPdf() {
+            const startDate = document.getElementById('pdfStartDate').value;
+            const endDate = document.getElementById('pdfEndDate').value;
+            if (!startDate || !endDate) {
+                alert('Please select both start and end dates.');
+                return;
+            }
+            if (new Date(startDate) > new Date(endDate)) {
+                alert('Start date must be before end date.');
+                return;
+            }
+            const modal = bootstrap.Modal.getInstance(document.getElementById('customPdfDateModal'));
+            modal.hide();
+            downloadPdfViaIframe('/admin/loyalty-manager/points-tracking/pdf/custom?startDate=' + startDate + '&endDate=' + endDate);
+        }
+
+        // Edit Points Functions
+        function openEditModal(pointsId, totalPoints, usedPoints) {
+            currentPointsId = pointsId;
+            document.getElementById('editTotalPoints').value = totalPoints;
+            document.getElementById('editUsedPoints').value = usedPoints;
+            const modal = new bootstrap.Modal(document.getElementById('editPointsModal'));
+            modal.show();
+        }
+
+        function savePointsEdit() {
+            const totalPoints = parseInt(document.getElementById('editTotalPoints').value);
+            const usedPoints = parseInt(document.getElementById('editUsedPoints').value);
+
+            // Validation
+            if (isNaN(totalPoints) || totalPoints < 0) {
+                alert('Points given must be a valid non-negative number');
+                return;
+            }
+            if (isNaN(usedPoints) || usedPoints < 0) {
+                alert('Points used must be a valid non-negative number');
+                return;
+            }
+            if (usedPoints > totalPoints) {
+                alert('Points used cannot exceed points given');
+                return;
+            }
+
+            // Send update request
+            fetch(`/admin/loyalty-manager/api/points/update/${currentPointsId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: `totalPoints=${totalPoints}&usedPoints=${usedPoints}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Loyalty points updated successfully!');
+                    location.reload();
+                } else {
+                    alert('Error: ' + (data.message || 'Failed to update points'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while updating points');
+            });
+
+            // Close modal
+            bootstrap.Modal.getInstance(document.getElementById('editPointsModal')).hide();
+        }
+
+        // Delete Points Functions
+        function confirmDelete(pointsId) {
+            currentPointsId = pointsId;
+            const modal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
+            modal.show();
+        }
+
+        function confirmDeletePoints() {
+            fetch(`/admin/loyalty-manager/api/points/delete/${currentPointsId}`, {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Loyalty points deleted successfully!');
+                    location.reload();
+                } else {
+                    alert('Error: ' + (data.message || 'Failed to delete points'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while deleting points');
+            });
+
+            // Close modal
+            bootstrap.Modal.getInstance(document.getElementById('deleteConfirmModal')).hide();
+        }
+    </script>
+<script src="/js/ui-dialogs.js"></script>
+</body>
+</html>

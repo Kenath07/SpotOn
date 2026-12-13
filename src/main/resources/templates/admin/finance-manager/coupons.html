@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - Discount Coupons</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #1e293b;
+            --accent-color: #0ea5e9;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #0ea5e9;
+            --purple-color: #6366f1;
+            --light-bg: #f0f9ff;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --text-muted: #64748b;
+            --shadow-light: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-medium: 0 4px 12px rgba(0,0,0,0.12);
+            --shadow-heavy: 0 10px 30px rgba(0,0,0,0.15);
+            --gradient-primary: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        body {
+            overflow-x: hidden;
+            background: linear-gradient(to bottom, #f0f9ff, #ffffff);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: var(--white);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            border-right: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+            overflow-x: hidden;
+        }
+        
+        .sidebar .nav-link {
+            color: var(--text-muted);
+            margin: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 12px 16px;
+            font-weight: 500;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+        
+        .sidebar .nav-link.active {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.1);
+            font-weight: 600;
+        }
+        
+        .admin-header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            transition: all 0.2s ease;
+            background: var(--white);
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            box-shadow: var(--shadow-medium);
+        }
+        
+        /* Table Styling */
+        .table {
+            margin-bottom: 0;
+        }
+        
+        .table thead th {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid var(--border-color);
+            font-weight: 600;
+            color: var(--secondary-color);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+        
+        .table tbody tr {
+            transition: all 0.2s ease;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .table tbody tr:hover {
+            background-color: rgba(0, 123, 255, 0.02);
+        }
+        
+        .table tbody td {
+            vertical-align: middle;
+            color: var(--secondary-color);
+        }
+        
+        .table-row-hover:hover {
+            box-shadow: inset 0 0 0 1px rgba(0, 123, 255, 0.1);
+        }
+        
+        /* Coupon code in table */
+        .coupon-code-compact {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            background: var(--light-bg);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            border: 1px solid var(--border-color);
+            color: var(--secondary-color);
+            display: inline-block;
+            margin-bottom: 4px;
+        }
+        
+        /* Progress bar styling */
+        .progress {
+            background-color: var(--border-color);
+            border-radius: 4px;
+        }
+        
+        .progress-bar {
+            background-color: var(--purple-color);
+        }
+        
+        .btn-action {
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-weight: 600;
+            font-size: 0.7rem;
+            transition: all 0.2s ease;
+            border: none;
+            white-space: nowrap;
+        }
+        
+        .btn-action:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .btn-group-vertical .btn-action {
+            margin: 0;
+            width: 100%;
+        }
+        
+        .btn-edit {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            color: white;
+        }
+        
+        .btn-edit:hover {
+            background: #0056b3;
+            border-color: #0056b3;
+            color: white;
+        }
+        
+        .btn-delete {
+            background: var(--danger-color);
+            border-color: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-delete:hover {
+            background: #c82333;
+            border-color: #c82333;
+            color: white;
+        }
+        
+        .btn-toggle {
+            background: var(--info-color);
+            border-color: var(--info-color);
+            color: white;
+        }
+        
+        .btn-toggle:hover {
+            background: #138496;
+            border-color: #138496;
+            color: white;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+            color: var(--border-color);
+        }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(248, 249, 250, 0.95);
+            display: none;
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(2px);
+        }
+        
+        .loading-content {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: var(--shadow-heavy);
+            border: 1px solid var(--border-color);
+        }
+        
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--purple-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Badge styling */
+        .badge {
+            font-weight: 500;
+            font-size: 0.8rem;
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+        
+        .bg-success {
+            background-color: var(--success-color) !important;
+        }
+        
+        .bg-secondary {
+            background-color: var(--text-muted) !important;
+        }
+        
+        .bg-warning {
+            background-color: var(--warning-color) !important;
+        }
+        
+        .bg-danger {
+            background-color: var(--danger-color) !important;
+        }
+        
+        .text-primary {
+            color: var(--accent-color) !important;
+        }
+        
+        .text-success {
+            color: var(--success-color) !important;
+        }
+        
+        .text-muted {
+            color: var(--text-muted) !important;
+        }
+        
+        /* Container improvements */
+        .container-fluid {
+            max-width: 100%;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+        
+        /* Sidebar branding */
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+        
+        .sidebar-brand h4 {
+            color: var(--secondary-color);
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+        
+        .sidebar hr {
+            border-color: var(--border-color);
+            margin: 16px 8px;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+        
+        .animate-fade-in {
+            animation: fadeInUp 0.4s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <h5 class="mb-2">Processing Request</h5>
+            <p class="text-muted mb-0">Please wait...</p>
+        </div>
+    </div>
+
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Fixed Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-brand">
+                    <h4>
+                        <i class="fas fa-dollar-sign me-2 text-primary"></i>
+                        SpotOn Finance
+                    </h4>
+                </div>
+                <nav class="nav flex-column px-3">
+                    <a class="nav-link" href="/admin/finance-manager">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="/admin/finance-manager/pricing">
+                        <i class="fas fa-tags me-2"></i> Lot Pricing
+                    </a>
+                    <a class="nav-link active" href="/admin/finance-manager/coupons">
+                        <i class="fas fa-ticket-alt me-2"></i> Discount Coupons
+                    </a>
+                    <a class="nav-link" href="/admin/finance-manager/reports">
+                        <i class="fas fa-chart-bar me-2"></i> Reports
+                    </a>
+                    <a class="nav-link" href="/admin/finance-manager/payment-history">
+                        <i class="fas fa-history me-2"></i> Payment History
+                    </a>
+                    <hr>
+                    <a class="nav-link" href="/admin/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content with margin -->
+            <div class="main-content">
+                <!-- Header -->
+                <div class="admin-header p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-0" style="color: var(--secondary-color); font-weight: 600;">
+                                <i class="fas fa-ticket-alt me-2" style="color: var(--accent-color);"></i>
+                                Discount Coupons
+                            </h3>
+                            <p class="text-muted mb-0">Manage promotional codes and discount offers</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="/admin/finance-manager/coupons/create" class="btn btn-success">
+                                <i class="fas fa-plus me-2"></i>Create New Coupon
+                            </a>
+                            <button class="btn btn-warning" onclick="confirmDeleteUsedCoupons()">
+                                <i class="fas fa-trash-alt me-2"></i>Delete All Used
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="container-fluid">
+                    <!-- Flash Messages -->
+                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show animate-fade-in" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <span th:text="${successMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    
+                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show animate-fade-in" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <span th:text="${errorMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <!-- Coupons Table -->
+                    <div th:if="${coupons != null and !coupons.empty}" class="card animate-fade-in">
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="px-4 py-3">
+                                                <i class="fas fa-ticket-alt me-2 text-primary"></i>Coupon Code
+                                            </th>
+                                            <th class="px-4 py-3">
+                                                <i class="fas fa-align-left me-2 text-primary"></i>Description
+                                            </th>
+                                            <th class="px-4 py-3 text-end">
+                                                <i class="fas fa-percent me-2 text-primary"></i>Discount
+                                            </th>
+                                            <th class="px-4 py-3 text-center">
+                                                <i class="fas fa-chart-line me-2 text-primary"></i>Usage
+                                            </th>
+                                            <th class="px-4 py-3 text-center">
+                                                <i class="fas fa-calendar-alt me-2 text-primary"></i>Validity Period
+                                            </th>
+                                            <th class="px-4 py-3 text-center">
+                                                <i class="fas fa-toggle-on me-2 text-primary"></i>Status
+                                            </th>
+                                            <th class="px-4 py-3 text-center">
+                                                <i class="fas fa-cog me-2 text-primary"></i>Actions
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="coupon : ${coupons}" class="table-row-hover">
+                                            <td class="px-4 py-3">
+                                                <div class="coupon-code-compact" 
+                                                     th:text="${coupon.couponCode}">SUMMER01</div>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-tag me-1"></i>
+                                                    <span th:if="${coupon.discountType.name() == 'PERCENTAGE'}">Percentage</span>
+                                                    <span th:if="${coupon.discountType.name() == 'FIXED_AMOUNT'}">Fixed Amount</span>
+                                                </small>
+                                            </td>
+                                            <td class="px-4 py-3">
+                                                <span class="text-muted" th:text="${coupon.description} ?: 'No description'">Special summer discount offer</span>
+                                            </td>
+                                            <td class="px-4 py-3 text-end">
+                                                <span class="fw-bold fs-5" 
+                                                      th:style="${coupon.discountType.name() == 'PERCENTAGE'} ? 'color: #f59f00;' : 'color: #28a745;'"
+                                                      th:text="${coupon.formattedDiscount}">40.00%</span>
+                                                <div class="small text-muted" th:if="${coupon.minimumAmount != null or coupon.maximumDiscount != null}">
+                                                    <span th:if="${coupon.minimumAmount != null}">
+                                                        Min: LKR <span th:text="${#numbers.formatDecimal(coupon.minimumAmount, 1, 2)}">100</span>
+                                                    </span>
+                                                    <span th:if="${coupon.minimumAmount != null and coupon.maximumDiscount != null}"> | </span>
+                                                    <span th:if="${coupon.maximumDiscount != null}">
+                                                        Max: LKR <span th:text="${#numbers.formatDecimal(coupon.maximumDiscount, 1, 2)}">500</span>
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td class="px-4 py-3 text-center">
+                                                <div th:if="${coupon.usageLimit != null}">
+                                                    <div class="fw-bold">
+                                                        <span th:text="${coupon.timesUsed}">5</span> / 
+                                                        <span th:text="${coupon.usageLimit}">100</span>
+                                                    </div>
+                                                    <div class="progress mt-1" style="height: 6px;">
+                                                        <div class="progress-bar" 
+                                                             role="progressbar"
+                                                             th:style="'width: ' + (${coupon.timesUsed} * 100 / ${coupon.usageLimit}) + '%; background-color: #6f42c1;'"
+                                                             th:attr="aria-valuenow=${coupon.timesUsed}, aria-valuemin=0, aria-valuemax=${coupon.usageLimit}"></div>
+                                                    </div>
+                                                </div>
+                                                <span th:if="${coupon.usageLimit == null}" class="text-muted">
+                                                    <i class="fas fa-infinity"></i> Unlimited
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-3 text-center text-muted">
+                                                <div>
+                                                    <i class="fas fa-calendar-check me-1"></i>
+                                                    <span th:text="${#temporals.format(coupon.validFrom, 'MMM dd')}">Sep 29</span>
+                                                </div>
+                                                <div>
+                                                    <i class="fas fa-calendar-times me-1"></i>
+                                                    <span th:text="${#temporals.format(coupon.validUntil, 'MMM dd, yyyy')}">Oct 29, 2025</span>
+                                                </div>
+                                            </td>
+                                            <td class="px-4 py-3 text-center">
+                                                <span class="badge" 
+                                                      th:classappend="${coupon.statusBadge == 'Active'} ? 'bg-success' : 
+                                                                     (${coupon.statusBadge == 'Used Up'} ? 'bg-danger' : 
+                                                                     (${coupon.statusBadge == 'Expired'} ? 'bg-secondary' : 'bg-warning'))"
+                                                      th:text="${coupon.statusBadge}">Active</span>
+                                            </td>
+                                            <td class="px-4 py-3 text-center">
+                                                <div class="btn-group-vertical btn-group-sm" role="group">
+                                                    <a th:href="@{'/admin/finance-manager/coupons/edit/' + ${coupon.id}}" 
+                                                       class="btn btn-action btn-edit mb-1">
+                                                        <i class="fas fa-edit me-1"></i> Edit
+                                                    </a>
+                                                    <button class="btn btn-action btn-toggle toggle-btn mb-1" 
+                                                            th:data-coupon-id="${coupon.id}" 
+                                                            th:data-current-status="${coupon.active}"
+                                                            th:text="${coupon.active} ? 'Deactivate' : 'Activate'">
+                                                        <i class="fas fa-toggle-on me-1"></i> Toggle
+                                                    </button>
+                                                    <button class="btn btn-action btn-delete delete-btn" 
+                                                            th:data-coupon-id="${coupon.id}" 
+                                                            th:data-coupon-code="${coupon.couponCode}"
+                                                            th:data-times-used="${coupon.timesUsed}">
+                                                        <i class="fas fa-trash me-1"></i> Delete
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div th:if="${coupons == null or coupons.empty}" class="empty-state animate-fade-in">
+                        <i class="fas fa-ticket-alt"></i>
+                        <h4>No Discount Coupons Found</h4>
+                        <p class="mb-4">You haven't created any discount coupons yet. Start by creating promotional offers for your customers.</p>
+                        <a href="/admin/finance-manager/coupons/create" class="btn btn-primary btn-lg">
+                            Create Your First Coupon
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete All Used Coupons Modal -->
+    <div class="modal fade" id="deleteUsedModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Delete All Used Coupons
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-trash-alt fa-3x text-warning mb-3"></i>
+                    </div>
+                    <div class="alert alert-warning">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Bulk Delete Operation
+                        </h6>
+                        <p class="mb-0">This will permanently delete ALL coupons that have been used at least once. This action cannot be undone!</p>
+                    </div>
+                    <div class="alert alert-danger">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-warning me-2"></i>
+                            Warning - Permanent Action!
+                        </h6>
+                        <ul class="mb-0">
+                            <li>All used discount coupons will be permanently removed</li>
+                            <li>Their usage history will be lost</li>
+                            <li>This operation cannot be reversed</li>
+                            <li>Only use this for cleanup purposes</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </button>
+                    <form id="deleteUsedForm" method="post" action="/admin/finance-manager/coupons/delete-used" style="display: inline;">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-trash-alt me-2"></i>Delete All Used Coupons
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Confirm Delete Operation
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-trash-alt fa-3x text-danger mb-3"></i>
+                    </div>
+                    <p class="text-center">Are you sure you want to delete the coupon:</p>
+                    <div class="alert alert-warning text-center">
+                        <strong id="couponCodeToDelete"></strong>
+                    </div>
+                    <div class="alert alert-info" id="usageWarning" style="display: none;">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Coupon Usage Information
+                        </h6>
+                        <p class="mb-0">This coupon has been used <strong id="timesUsedDisplay"></strong> times. Deleting it will permanently remove it and its usage history.</p>
+                    </div>
+                    <div class="alert alert-danger" id="deleteWarning">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Warning - This action cannot be undone!
+                        </h6>
+                        <ul class="mb-0">
+                            <li>The coupon will be permanently removed</li>
+                            <li>Customers will no longer be able to use this code</li>
+                            <li>This operation cannot be reversed</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </button>
+                    <form id="deleteForm" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-danger" id="confirmDeleteBtn">
+                            <i class="fas fa-trash me-2"></i>Delete Coupon
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toggle Status Modal -->
+    <div class="modal fade" id="toggleModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-toggle-on me-2"></i>
+                        Change Coupon Status
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-center">Are you sure you want to <strong id="toggleAction"></strong> this coupon?</p>
+                    <div class="alert alert-info">
+                        <p class="mb-0" id="toggleDescription"></p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </button>
+                    <form id="toggleForm" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-info" id="confirmToggleBtn">
+                            <i class="fas fa-toggle-on me-2"></i>Change Status
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            const toggleModal = new bootstrap.Modal(document.getElementById('toggleModal'));
+            const deleteUsedModal = new bootstrap.Modal(document.getElementById('deleteUsedModal'));
+            const deleteForm = document.getElementById('deleteForm');
+            const toggleForm = document.getElementById('toggleForm');
+            const deleteUsedForm = document.getElementById('deleteUsedForm');
+
+            // Attach direct click handlers to all buttons for immediate response
+            attachButtonHandlers();
+
+            function attachButtonHandlers() {
+                // Attach delete button handlers
+                document.querySelectorAll('.delete-btn').forEach(button => {
+                    button.onclick = function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const couponId = this.getAttribute('data-coupon-id');
+                        const couponCode = this.getAttribute('data-coupon-code');
+                        const timesUsed = parseInt(this.getAttribute('data-times-used')) || 0;
+                        confirmDelete(couponId, couponCode, timesUsed);
+                    };
+                });
+
+                // Attach toggle button handlers
+                document.querySelectorAll('.toggle-btn').forEach(button => {
+                    button.onclick = function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const couponId = this.getAttribute('data-coupon-id');
+                        const currentStatus = this.getAttribute('data-current-status') === 'true';
+                        confirmToggle(couponId, currentStatus);
+                    };
+                });
+            }
+
+            // Delete functionality - use event delegation on document body
+            document.body.addEventListener('click', function(e) {
+                const deleteBtn = e.target.closest('.delete-btn');
+                if (deleteBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const couponId = deleteBtn.getAttribute('data-coupon-id');
+                    const couponCode = deleteBtn.getAttribute('data-coupon-code');
+                    const timesUsed = parseInt(deleteBtn.getAttribute('data-times-used')) || 0;
+                    
+                    confirmDelete(couponId, couponCode, timesUsed);
+                }
+            }, true);
+
+            // Toggle status functionality - use event delegation on document body
+            document.body.addEventListener('click', function(e) {
+                const toggleBtn = e.target.closest('.toggle-btn');
+                if (toggleBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const couponId = toggleBtn.getAttribute('data-coupon-id');
+                    const currentStatus = toggleBtn.getAttribute('data-current-status') === 'true';
+                    
+                    confirmToggle(couponId, currentStatus);
+                }
+            }, true);
+
+            // Delete form submission
+            deleteForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                deleteModal.hide();
+                showLoadingOverlay();
+                
+                setTimeout(() => {
+                    this.submit();
+                }, 1500);
+            });
+
+            // Delete used coupons form submission
+            deleteUsedForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                deleteUsedModal.hide();
+                showLoadingOverlay();
+                
+                setTimeout(() => {
+                    this.submit();
+                }, 2000);
+            });
+
+            // Toggle form submission
+            toggleForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                toggleModal.hide();
+                showLoadingOverlay();
+                
+                setTimeout(() => {
+                    this.submit();
+                }, 1000);
+            });
+
+            // Global function for bulk delete confirmation
+            window.confirmDeleteUsedCoupons = function() {
+                deleteUsedModal.show();
+            };
+
+            function confirmDelete(couponId, couponCode, timesUsed) {
+                document.getElementById('couponCodeToDelete').textContent = couponCode;
+                document.getElementById('timesUsedDisplay').textContent = timesUsed;
+                
+                const usageWarning = document.getElementById('usageWarning');
+                const deleteWarning = document.getElementById('deleteWarning');
+                const confirmBtn = document.getElementById('confirmDeleteBtn');
+                
+                if (timesUsed > 0) {
+                    usageWarning.style.display = 'block';
+                    deleteWarning.style.display = 'block';
+                    confirmBtn.disabled = false;
+                    confirmBtn.innerHTML = '<i class="fas fa-trash me-2"></i>Delete Used Coupon';
+                    deleteForm.action = '/admin/finance-manager/coupons/delete/' + couponId;
+                } else {
+                    usageWarning.style.display = 'none';
+                    deleteWarning.style.display = 'block';
+                    confirmBtn.disabled = false;
+                    confirmBtn.innerHTML = '<i class="fas fa-trash me-2"></i>Delete Coupon';
+                    deleteForm.action = '/admin/finance-manager/coupons/delete/' + couponId;
+                }
+                
+                deleteModal.show();
+            }
+
+            function confirmToggle(couponId, currentStatus) {
+                const action = currentStatus ? 'deactivate' : 'activate';
+                const description = currentStatus ? 
+                    'Deactivating this coupon will prevent customers from using it, but existing usage data will be preserved.' :
+                    'Activating this coupon will allow customers to use it again (if it meets all validity conditions).';
+                
+                document.getElementById('toggleAction').textContent = action;
+                document.getElementById('toggleDescription').textContent = description;
+                toggleForm.action = '/admin/finance-manager/coupons/toggle-status/' + couponId;
+                
+                toggleModal.show();
+            }
+
+            function showLoadingOverlay() {
+                loadingOverlay.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+
+            // Auto-hide alerts
+            setTimeout(() => {
+                const alerts = document.querySelectorAll('.alert');
+                alerts.forEach(alert => {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                });
+            }, 5000);
+
+            // Stagger animations
+            document.querySelectorAll('.animate-fade-in').forEach((element, index) => {
+                element.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+    </script>
+</body>
+</html>

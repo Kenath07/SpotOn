@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - Manage Parking Lots</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #1e293b;
+            --accent-color: #0ea5e9;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --light-bg: #f0f9ff;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --text-muted: #64748b;
+            --shadow-light: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-medium: 0 4px 12px rgba(0,0,0,0.12);
+            --shadow-heavy: 0 10px 30px rgba(0,0,0,0.15);
+            --gradient-primary: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        body {
+            overflow-x: hidden;
+            background: linear-gradient(to bottom, #f0f9ff, #ffffff);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: var(--white);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            z-index: 1000;
+            border-right: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+            overflow-x: hidden;
+        }
+
+        .sidebar .nav-link {
+            color: var(--text-muted);
+            margin: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 12px 16px;
+            font-weight: 500;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+        
+        .sidebar .nav-link.active {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.1);
+            font-weight: 600;
+        }
+        
+        .admin-header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            background: var(--white);
+        }
+        
+        /* Clean table styling for lots */
+        .lots-table {
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .table {
+            margin-bottom: 0;
+        }
+        
+        .table thead th {
+            background: var(--light-bg);
+            color: var(--secondary-color);
+            border-bottom: 2px solid var(--border-color);
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 16px 12px;
+            border-top: none;
+        }
+        
+        .table tbody tr {
+            transition: all 0.2s ease;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: rgba(0,123,255,0.03);
+        }
+        
+        .table td {
+            padding: 16px 12px;
+            vertical-align: middle;
+        }
+        
+        /* Status badges */
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-active {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: var(--success-color);
+            border: 1px solid rgba(40, 167, 69, 0.2);
+        }
+        
+        .status-inactive {
+            background-color: rgba(108, 117, 125, 0.1);
+            color: var(--text-muted);
+            border: 1px solid rgba(108, 117, 125, 0.2);
+        }
+        
+        .lot-status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .status-available {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: var(--success-color);
+        }
+        
+        .status-maintenance {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: #856404;
+        }
+        
+        .status-unavailable {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: var(--danger-color);
+        }
+        
+        /* Action buttons */
+        .action-btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin: 0 2px;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-medium);
+            text-decoration: none;
+        }
+        
+        .btn-edit {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: #856404;
+            border-color: rgba(255, 193, 7, 0.2);
+        }
+        
+        .btn-edit:hover {
+            background-color: var(--warning-color);
+            color: white;
+            border-color: var(--warning-color);
+        }
+        
+        .btn-delete {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: var(--danger-color);
+            border-color: rgba(220, 53, 69, 0.2);
+        }
+        
+        .btn-delete:hover {
+            background-color: var(--danger-color);
+            color: white;
+            border-color: var(--danger-color);
+        }
+        
+        .btn-pdf {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: #c0392b;
+            border-color: rgba(220, 53, 69, 0.15);
+        }
+        
+        .btn-pdf:hover {
+            background-color: #c0392b;
+            color: white;
+            border-color: #c0392b;
+        }
+        
+        .btn-download-all {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-right: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+        }
+        
+        .btn-download-all:hover {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.35);
+            text-decoration: none;
+        }
+        
+        /* Progress bars for capacity */
+        .capacity-progress {
+            height: 8px;
+            border-radius: 4px;
+            background-color: var(--border-color);
+            overflow: hidden;
+            margin-top: 4px;
+        }
+        
+        .capacity-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        .capacity-low {
+            background-color: var(--success-color);
+        }
+        
+        .capacity-medium {
+            background-color: var(--warning-color);
+        }
+        
+        .capacity-high {
+            background-color: var(--danger-color);
+        }
+        
+        /* Search and filter section */
+        .filter-section {
+            background: var(--white);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 24px;
+        }
+        
+        .form-control, .form-select {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.1);
+        }
+        
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--border-color);
+            margin-bottom: 20px;
+        }
+        
+        /* Loading overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(248, 249, 250, 0.95);
+            display: none;
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(2px);
+        }
+        
+        .loading-content {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: var(--shadow-heavy);
+            border: 1px solid var(--border-color);
+        }
+        
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--danger-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Modal styling */
+        .modal-content {
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-heavy);
+        }
+        
+        .modal-header {
+            background: var(--light-bg);
+            border-bottom: 1px solid var(--border-color);
+            border-radius: 12px 12px 0 0;
+        }
+        
+        .modal-title {
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+        
+        /* Alert styling */
+        .alert {
+            border: none;
+            border-radius: 8px;
+            border-left: 4px solid transparent;
+        }
+        
+        .alert-success {
+            background-color: rgba(40, 167, 69, 0.1);
+            border-left-color: var(--success-color);
+            color: #155724;
+        }
+        
+        .alert-danger {
+            background-color: rgba(220, 53, 69, 0.1);
+            border-left-color: var(--danger-color);
+            color: #721c24;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+            
+            .table-responsive {
+                font-size: 0.85rem;
+            }
+            
+            .action-btn {
+                padding: 4px 8px;
+                font-size: 0.75rem;
+                margin: 1px;
+            }
+        }
+        
+        /* Container improvements */
+        .container-fluid {
+            max-width: 100%;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+        
+        /* Sidebar styling */
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+        
+        .sidebar-brand h4 {
+            color: var(--secondary-color);
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+        
+        .sidebar hr {
+            border-color: var(--border-color);
+            margin: 16px 8px;
+        }
+        
+        /* Create button */
+        .btn-create-lot {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+            text-align: center;
+        }
+        
+        .btn-create-lot:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+            text-decoration: none;
+        }
+        
+        .btn-create-lot i {
+            font-size: 18px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            margin-right: 0 !important;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Loading Overlay for Delete Operations -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <h5 class="mb-2">Deleting Parking Lot</h5>
+            <p class="text-muted mb-0">Please wait while we remove the parking lot...</p>
+        </div>
+    </div>
+
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Fixed Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-brand">
+                    <h4>
+                        <i class="fas fa-parking me-2 text-primary"></i>
+                        Lot Manager
+                    </h4>
+                </div>
+                <nav class="nav flex-column px-3">
+                    <a class="nav-link" href="/admin/lot-manager">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link active" href="/admin/lot-manager/lots">
+                        <i class="fas fa-building me-2"></i> All Lots
+                    </a>
+                    <a class="nav-link" href="/admin/lot-manager/create">
+                        <i class="fas fa-plus-circle me-2"></i> Create Lot
+                    </a>
+                    <hr>
+                    <small class="text-muted px-3 mb-2 d-block">Slot Management</small>
+                    <a class="nav-link" href="/admin/lot-manager/slots-lots">
+                        <i class="fas fa-th-large me-2"></i> Manage Slots
+                    </a>
+                    <a class="nav-link" href="/admin/lot-manager/slots">
+                        <i class="fas fa-th me-2"></i> All Slots
+                    </a>
+                    <hr>
+                    <a class="nav-link" href="/admin/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content with margin -->
+            <div class="main-content">
+                <!-- Header -->
+                <div class="admin-header p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0" style="color: var(--secondary-color); font-weight: 600;">
+                            <i class="fas fa-building me-2" style="color: var(--accent-color);"></i>
+                            All Parking Lots
+                        </h3>
+                        <div class="d-flex align-items-center">
+                            <a href="/admin/lot-manager/lots/pdf" class="btn-download-all">
+                                <i class="fas fa-file-pdf me-2"></i>Download All Lots PDF
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="container-fluid">
+                    <!-- Flash Messages -->
+                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <span th:text="${successMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    
+                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <span th:text="${errorMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <!-- Lots Table -->
+                    <div class="card lots-table" th:if="${lots != null and !lots.empty}">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 25%;">Lot Details</th>
+                                        <th style="width: 15%;">Location</th>
+                                        <th style="width: 15%;">Capacity</th>
+                                        <th style="width: 15%;">Status</th>
+                                        <th style="width: 15%;">Availability</th>
+                                        <th style="width: 15%;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="lot : ${lots}">
+                                        <!-- Lot Details -->
+                                        <td>
+                                            <div>
+                                                <div style="font-weight: 600; color: var(--secondary-color); font-size: 1rem;" th:text="${lot.lotName}"></div>
+                                                <small class="text-muted" th:if="${lot.description}" th:text="${lot.description}"></small>
+                                                <div class="mt-1">
+                                                    <small style="color: var(--text-muted);">
+                                                        <i class="fas fa-layer-group me-1"></i>
+                                                        Floor <span th:text="${lot.floorLevel}"></span>
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        
+                                        <!-- Location -->
+                                        <td>
+                                            <div style="color: var(--secondary-color); font-weight: 500;" th:text="${lot.location}"></div>
+                                        </td>
+                                        
+                                        <!-- Capacity -->
+                                        <td>
+                                            <div>
+                                                <div style="font-weight: 600; color: var(--secondary-color);">
+                                                    <span th:text="${lot.totalSlots}"></span> slots
+                                                </div>
+                                                <div class="capacity-progress">
+                                                    <div class="capacity-fill" 
+                                                         th:style="'width: ' + ${(lot.totalSlots - lot.availableSlots) * 100 / lot.totalSlots} + '%'"
+                                                         th:classappend="${(lot.totalSlots - lot.availableSlots) * 100 / lot.totalSlots < 50} ? 'capacity-low' : (${(lot.totalSlots - lot.availableSlots) * 100 / lot.totalSlots < 80} ? 'capacity-medium' : 'capacity-high')">
+                                                    </div>
+                                                </div>
+                                                <small class="text-muted">
+                                                    <span th:text="${lot.totalSlots - lot.availableSlots}"></span>/<span th:text="${lot.totalSlots}"></span> occupied
+                                                </small>
+                                            </div>
+                                        </td>
+                                        
+                                        <!-- Status -->
+                                        <td>
+                                            <div>
+                                                <span class="status-badge" 
+                                                      th:classappend="${lot.isActive} ? 'status-active' : 'status-inactive'"
+                                                      th:text="${lot.isActive} ? 'Active' : 'Inactive'">
+                                                </span>
+                                                <div class="mt-1">
+                                                    <span class="lot-status-badge" 
+                                                          th:classappend="${lot.lotStatus.name() == 'AVAILABLE'} ? 'status-available' : (${lot.lotStatus.name() == 'UNDER_MAINTENANCE'} ? 'status-maintenance' : 'status-unavailable')"
+                                                          th:text="${lot.lotStatus.displayName}">
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        
+                                        <!-- Availability -->
+                                        <td>
+                                            <div class="text-center">
+                                                <div style="font-weight: 600; color: var(--success-color); font-size: 1.1rem;" th:text="${lot.availableSlots}"></div>
+                                                <small class="text-muted">available</small>
+                                            </div>
+                                        </td>
+                                        
+                                        <!-- Actions -->
+                                        <td>
+                                            <div class="d-flex gap-1">
+                                                <a th:href="@{'/admin/lot-manager/edit/' + ${lot.id}}"
+                                                   class="action-btn btn-edit">
+                                                    <i class="fas fa-edit me-1"></i>Edit
+                                                </a>
+                                                <a th:href="@{'/admin/lot-manager/lot/' + ${lot.id} + '/pdf'}"
+                                                   class="action-btn btn-pdf" title="Download PDF Report">
+                                                    <i class="fas fa-file-pdf me-1"></i>PDF
+                                                </a>
+                                                <button class="action-btn btn-delete delete-btn" 
+                                                        th:data-lot-id="${lot.id}" 
+                                                        th:data-lot-name="${lot.lotName}">
+                                                    <i class="fas fa-trash me-1"></i>Delete
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div th:if="${lots == null or lots.empty}" class="card">
+                        <div class="card-body">
+                            <div class="empty-state">
+                                <i class="fas fa-building fa-4x"></i>
+                                <h4 style="color: var(--secondary-color); font-weight: 600; margin-bottom: 12px;">No Parking Lots Found</h4>
+                                <p style="color: var(--text-muted); margin-bottom: 24px;">You haven't created any parking lots yet. Start by creating your first lot.</p>
+                                <a href="/admin/lot-manager/create" class="btn-create-lot">
+                                    Create Your First Lot
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-exclamation-triangle me-2" style="color: var(--danger-color);"></i>
+                        Confirm Delete Operation
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-trash-alt fa-3x mb-3" style="color: var(--danger-color);"></i>
+                    </div>
+                    <p class="text-center" style="color: var(--secondary-color);">
+                        Are you sure you want to permanently delete the parking lot <strong id="lotNameToDelete"></strong>?
+                    </p>
+                    <div class="alert alert-danger" style="background-color: rgba(220, 53, 69, 0.1); border-left-color: var(--danger-color);">
+                        <h6 style="color: var(--danger-color); font-weight: 600; margin-bottom: 12px;">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Warning - This action cannot be undone!
+                        </h6>
+                        <ul class="mb-0" style="color: var(--secondary-color);">
+                            <li>All slot data will be permanently removed</li>
+                            <li>Active reservations may be affected</li>
+                            <li>This operation cannot be reversed</li>
+                        </ul>
+                    </div>
+                    <div class="form-check mt-3">
+                        <input class="form-check-input" type="checkbox" id="confirmDelete" required>
+                        <label class="form-check-label" for="confirmDelete" style="color: var(--secondary-color);">
+                            I understand that this action cannot be undone
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid var(--border-color);">
+                    <button type="button" class="btn" style="background: var(--white); border: 1px solid var(--border-color); color: var(--secondary-color);" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </button>
+                    <form id="deleteForm" method="post" style="display: inline;">
+                        <button type="submit" class="btn" style="background: var(--danger-color); border-color: var(--danger-color); color: white;" id="confirmDeleteBtn" disabled>
+                            <i class="fas fa-trash me-2"></i>Delete Lot Permanently
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            const confirmDeleteCheckbox = document.getElementById('confirmDelete');
+            const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+            const deleteForm = document.getElementById('deleteForm');
+            
+            let currentDeletingCard = null;
+
+            // Enhanced delete functionality with validation
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.delete-btn')) {
+                    const button = e.target.closest('.delete-btn');
+                    const lotId = button.getAttribute('data-lot-id');
+                    const lotName = button.getAttribute('data-lot-name');
+                    currentDeletingCard = button.closest('.lot-card');
+                    confirmDelete(lotId, lotName);
+                }
+            });
+
+            // Enable/disable delete button based on checkbox
+            confirmDeleteCheckbox.addEventListener('change', function() {
+                confirmDeleteBtn.disabled = !this.checked;
+                
+                if (this.checked) {
+                    confirmDeleteBtn.classList.remove('btn-secondary');
+                    confirmDeleteBtn.classList.add('btn-danger');
+                } else {
+                    confirmDeleteBtn.classList.add('btn-secondary');
+                    confirmDeleteBtn.classList.remove('btn-danger');
+                }
+            });
+
+            // Enhanced delete form submission
+            deleteForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                if (!confirmDeleteCheckbox.checked) {
+                    alert('Please confirm that you understand this action cannot be undone.');
+                    return;
+                }
+
+                // Show loading state
+                deleteModal.hide();
+                showLoadingOverlay();
+                
+                // Add visual feedback to the lot card
+                if (currentDeletingCard) {
+                    currentDeletingCard.classList.add('deleting');
+                }
+
+                // Simulate processing time and submit
+                setTimeout(() => {
+                    this.submit();
+                }, 2000);
+            });
+
+            // Reset modal state when hidden
+            document.getElementById('deleteModal').addEventListener('hidden.bs.modal', function() {
+                confirmDeleteCheckbox.checked = false;
+                confirmDeleteBtn.disabled = true;
+                confirmDeleteBtn.classList.add('btn-secondary');
+                confirmDeleteBtn.classList.remove('btn-danger');
+            });
+
+            function confirmDelete(lotId, lotName) {
+                document.getElementById('lotNameToDelete').textContent = lotName;
+                deleteForm.action = '/admin/lot-manager/delete/' + lotId;
+                deleteModal.show();
+            }
+
+            function showLoadingOverlay() {
+                loadingOverlay.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+
+            // Enhanced alert auto-hide with fade effect
+            setTimeout(() => {
+                const alerts = document.querySelectorAll('.alert');
+                alerts.forEach(alert => {
+                    if (alert.classList.contains('alert-success')) {
+                        // Success messages fade out smoothly
+                        alert.style.transition = 'all 0.5s ease';
+                        alert.style.opacity = '0';
+                        alert.style.transform = 'translateY(-20px)';
+                        setTimeout(() => {
+                            const bsAlert = new bootstrap.Alert(alert);
+                            bsAlert.close();
+                        }, 500);
+                    } else {
+                        // Error messages just close normally
+                        const bsAlert = new bootstrap.Alert(alert);
+                        bsAlert.close();
+                    }
+                });
+            }, 5000);
+
+            // Add hover effects to lot cards
+            document.querySelectorAll('.lot-card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    if (!this.classList.contains('deleting')) {
+                        this.style.transform = 'translateY(-8px) scale(1.02)';
+                    }
+                });
+
+                card.addEventListener('mouseleave', function() {
+                    if (!this.classList.contains('deleting')) {
+                        this.style.transform = '';
+                    }
+                });
+            });
+        });
+    </script>
+<script src="/js/ui-dialogs.js"></script>
+</body>
+</html>

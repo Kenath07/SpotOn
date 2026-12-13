@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - Create Discount Coupon</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #1e293b;
+            --accent-color: #0ea5e9;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --light-bg: #f0f9ff;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --text-muted: #64748b;
+            --shadow-light: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-medium: 0 4px 12px rgba(0,0,0,0.12);
+            --shadow-heavy: 0 10px 30px rgba(0,0,0,0.15);
+            --gradient-primary: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            --card-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --hover-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            --border-radius: 12px;
+        }
+        
+        body {
+            overflow-x: hidden;
+            background-color: var(--light-bg);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: var(--white);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            border-right: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+        
+        .sidebar-brand h4 {
+            color: var(--secondary-color);
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+        
+        .sidebar .nav-link {
+            color: var(--text-muted);
+            margin: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 12px 16px;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+        
+        .sidebar .nav-link.active {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.1);
+            font-weight: 600;
+        }
+        
+        .sidebar hr {
+            border-color: var(--border-color);
+            margin: 16px 8px;
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+            max-width: calc(100% - 260px);
+            overflow-x: hidden;
+        }
+        
+        .admin-header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .welcome-text {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        
+        .card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            transition: all 0.2s ease;
+            background: var(--white);
+        }
+        
+        .card-header {
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .coupon-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            margin-bottom: 25px;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid transparent;
+        }
+        
+        .coupon-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--purple-gradient);
+        }
+        
+        .coupon-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--hover-shadow);
+            border-color: rgba(111, 66, 193, 0.3);
+        }
+        
+        .percentage-coupon::before {
+            background: var(--secondary-gradient);
+        }
+        
+        .fixed-coupon::before {
+            background: var(--primary-gradient);
+        }
+        
+        .coupon-code {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-align: center;
+            margin-bottom: 15px;
+            border: 2px dashed #6f42c1;
+        }
+        
+        .discount-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #6f42c1;
+            margin: 15px 0;
+        }
+        
+        .percentage-coupon .discount-value {
+            color: #ffc107;
+        }
+        
+        .fixed-coupon .discount-value {
+            color: #28a745;
+        }
+        
+        .status-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            z-index: 2;
+            border-radius: 15px;
+            padding: 8px 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-action {
+            border-radius: 12px;
+            padding: 8px 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            margin: 3px;
+        }
+        
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-edit {
+            background: var(--secondary-gradient);
+            border: none;
+            color: white;
+        }
+        
+        .btn-delete {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            border: none;
+            color: white;
+        }
+        
+        .btn-toggle {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            border: none;
+            color: white;
+        }
+        
+        /* Discount Type Selection Styling */
+        .discount-type-selector {
+            transition: all 0.3s ease;
+            border-width: 2px;
+            font-weight: 600;
+        }
+        
+        .discount-type-selected {
+            background: linear-gradient(135deg, #6f42c1, #5a32a3) !important;
+            color: white !important;
+            border-color: #6f42c1 !important;
+            box-shadow: 0 4px 12px rgba(111, 66, 193, 0.4);
+            transform: scale(1.05);
+        }
+        
+        .discount-type-selector:hover:not(.discount-type-selected) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .usage-progress {
+            background: rgba(0,0,0,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .usage-bar {
+            height: 6px;
+            background: var(--purple-gradient);
+            transition: width 0.3s ease;
+        }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .loading-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #6f42c1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .animate-fade-in {
+            animation: fadeInUp 0.6s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Prevent horizontal overflow */
+        .card {
+            max-width: 100%;
+        }
+        
+        .form-control, .form-select, .input-group {
+            max-width: 100%;
+        }
+        
+        .container-fluid {
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+
+        /* Style for date inputs - disable past dates */
+        input[type="date"]:disabled {
+            background-color: #e9ecef;
+            color: #6c757d;
+            cursor: not-allowed;
+        }
+
+        /* Chrome, Safari, Edge - disable past dates styling */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+        }
+
+        /* Prevent selection of disabled dates in the calendar picker */
+        input[type="date"]:invalid {
+            border-color: #dc3545;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <h5 class="mb-2">Processing Request</h5>
+            <p class="text-muted mb-0">Please wait...</p>
+        </div>
+    </div>
+
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Fixed Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-brand">
+                    <h4>
+                        <i class="fas fa-dollar-sign me-2 text-primary"></i>
+                        SpotOn Finance
+                    </h4>
+                </div>
+                <nav class="nav flex-column px-3">
+                    <a class="nav-link" href="/admin/finance-manager">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="/admin/finance-manager/pricing">
+                        <i class="fas fa-tags me-2"></i> Lot Pricing
+                    </a>
+                    <a class="nav-link active" href="/admin/finance-manager/coupons">
+                        <i class="fas fa-ticket-alt me-2"></i> Discount Coupons
+                    </a>
+                    <a class="nav-link" href="/admin/finance-manager/reports">
+                        <i class="fas fa-chart-bar me-2"></i> Reports
+                    </a>
+                    <a class="nav-link" href="/admin/finance-manager/payment-history">
+                        <i class="fas fa-history me-2"></i> Payment History
+                    </a>
+                    <hr>
+                    <a class="nav-link" href="/admin/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content with margin -->
+            <div class="main-content">
+                <!-- Header -->
+                <div class="admin-header p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0" style="color: var(--secondary-color); font-weight: 600;">
+                            <i class="fas fa-plus-circle me-2" style="color: var(--success-color);"></i>
+                            Create Discount Coupon
+                        </h3>
+                        <div class="welcome-text">
+                            <i class="fas fa-user-tie me-1"></i>
+                            Welcome, Finance Manager
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content Area -->
+                <div class="container-fluid">
+                    <!-- Flash Messages -->
+                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show animate-fade-in" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <span th:text="${successMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    
+                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show animate-fade-in" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <span th:text="${errorMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <!-- Coupon Creation Form -->
+                    <form id="couponForm" th:action="@{/admin/finance-manager/coupons/create}" method="post">
+                        <div class="card mb-4">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-plus-circle me-2"></i>
+                                    Coupon Details
+                                </h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <!-- Coupon Code -->
+                                <div class="mb-3 input-group-validation">
+                                    <label for="couponCode" class="form-label">Coupon Code</label>
+                                    <div class="input-group">
+                                        <input type="text" id="couponCode" name="couponCode" class="form-control" placeholder="Enter coupon code" required>
+                                        <span class="input-group-text" id="codeError" style="display:none;"></span>
+                                    </div>
+                                    <div class="form-text text-muted">
+                                        3-20 characters, uppercase letters, numbers, hyphens, and underscores only
+                                    </div>
+                                </div>
+
+                                <!-- Discount Type -->
+                                <div class="mb-3">
+                                    <label class="form-label">Discount Type</label>
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="btn btn-outline-primary discount-type-selector" data-type="PERCENTAGE">
+                                            <i class="fas fa-percent me-1"></i> Percentage
+                                        </button>
+                                        <button type="button" class="btn btn-outline-success discount-type-selector" data-type="FIXED_AMOUNT">
+                                            <i class="fas fa-tag me-1"></i> Fixed Amount
+                                        </button>
+                                    </div>
+                                    <input type="hidden" id="discountType" name="discountType" value="PERCENTAGE">
+                                </div>
+
+                                <!-- Discount Value -->
+                                <div class="mb-3 input-group-validation">
+                                    <label for="discountValue" class="form-label">Discount Value</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text" id="discountPrefix">%</span>
+                                        <input type="number" id="discountValue" name="discountValue" class="form-control" placeholder="Enter discount value" required>
+                                        <span class="input-group-text" id="valueError" style="display:none;"></span>
+                                    </div>
+                                    <div class="form-text text-muted" id="valueHelp">
+                                        Enter percentage (1-100)
+                                    </div>
+                                </div>
+
+                                <!-- Validity Period -->
+                                <div class="mb-3">
+                                    <label class="form-label">Validity Period</label>
+                                    <div class="row g-2">
+                                        <div class="col">
+                                            <input type="date" id="validFrom" name="validFrom" class="form-control" required>
+                                            <div class="form-text text-muted">
+                                                Start date
+                                            </div>
+                                        </div>
+                                        <div class="col">
+                                            <input type="date" id="validUntil" name="validUntil" class="form-control" required>
+                                            <div class="form-text text-muted">
+                                                End date
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Description -->
+                                <div class="mb-3">
+                                    <label for="description" class="form-label">Description (Optional)</label>
+                                    <textarea id="description" name="description" class="form-control" rows="3" placeholder="Enter a brief description"></textarea>
+                                </div>
+
+                                <!-- Email Notification -->
+                                <div class="mb-4">
+                                    <div class="card border-primary">
+                                        <div class="card-body">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="sendEmailToUsers" name="sendEmailToUsers" value="true">
+                                                <label class="form-check-label fw-bold" for="sendEmailToUsers">
+                                                    <i class="fas fa-envelope me-2 text-primary"></i>Send discount code to all users via email
+                                                </label>
+                                            </div>
+                                            <div class="form-text text-muted mt-2">
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                When enabled, all registered users will receive an email notification with this discount code.
+                                                This helps increase user engagement and parking revenue.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Validation Summary -->
+                                <div class="alert alert-danger d-none" id="validationSummary">
+                                    <ul class="mb-0" id="validationList"></ul>
+                                </div>
+
+                                <!-- Submit Button -->
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-success btn-lg" id="submitBtn">
+                                        <i class="fas fa-check-circle me-2"></i> Create Coupon
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <!-- End Content Area -->
+            </div>
+            <!-- End Main Content -->
+        </div>
+        <!-- End Row -->
+    </div>
+    <!-- End Container -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('couponForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const validationSummary = document.getElementById('validationSummary');
+            const validationList = document.getElementById('validationList');
+            
+            const couponCodeInput = document.getElementById('couponCode');
+            const discountTypeInput = document.getElementById('discountType');
+            const discountValueInput = document.getElementById('discountValue');
+            const validFromInput = document.getElementById('validFrom');
+            const validUntilInput = document.getElementById('validUntil');
+            const descriptionInput = document.getElementById('description');
+            
+            const typeSelectors = document.querySelectorAll('.discount-type-selector');
+            const discountPrefix = document.getElementById('discountPrefix');
+            
+            let validationState = {
+                code: false,
+                type: false,
+                value: false,
+                dates: false
+            };
+
+            let fieldsTouched = {
+                code: false,
+                value: false
+            };
+
+            // Set default dates and block past dates
+            const today = new Date();
+            const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate());
+            const todayString = today.toISOString().split('T')[0];
+            
+            // Set min attribute to today's date to prevent selecting past dates
+            validFromInput.min = todayString;
+            validUntilInput.min = todayString;
+            
+            validFromInput.value = todayString;
+            validUntilInput.value = nextMonth.toISOString().split('T')[0];
+            
+            // Set default discount type (Percentage) as selected
+            const defaultTypeSelector = document.querySelector('.discount-type-selector[data-type="PERCENTAGE"]');
+            if (defaultTypeSelector) {
+                defaultTypeSelector.classList.add('discount-type-selected');
+                validationState.type = true;
+            }
+            
+            // Discount type selection
+            typeSelectors.forEach(selector => {
+                selector.addEventListener('click', function() {
+                    const type = this.dataset.type;
+                    
+                    typeSelectors.forEach(s => s.classList.remove('discount-type-selected'));
+                    this.classList.add('discount-type-selected');
+                    
+                    discountTypeInput.value = type;
+                    validationState.type = true;
+                    hideError('typeError');
+                    
+                    // Update prefix and validation
+                    if (type === 'PERCENTAGE') {
+                        discountPrefix.textContent = '%';
+                        discountValueInput.max = '100';
+                        document.getElementById('valueHelp').textContent = 'Enter percentage (1-100)';
+                    } else {
+                        discountPrefix.textContent = 'LKR';
+                        discountValueInput.max = '999999';
+                        document.getElementById('valueHelp').textContent = 'Enter fixed amount in LKR';
+                    }
+                    
+                    validateDiscountValue();
+                    updatePreview();
+                    updateSubmitButton();
+                });
+            });
+
+            // Coupon code validation
+            couponCodeInput.addEventListener('input', function() {
+                if (!fieldsTouched.code) {
+                    fieldsTouched.code = true;
+                    this.closest('.input-group-validation').classList.add('input-touched');
+                }
+                validateCouponCode();
+                updatePreview();
+                updateSubmitButton();
+            });
+
+            // Discount value validation
+            discountValueInput.addEventListener('input', function() {
+                if (!fieldsTouched.value) {
+                    fieldsTouched.value = true;
+                    this.closest('.input-group-validation').classList.add('input-touched');
+                }
+                validateDiscountValue();
+                updatePreview();
+                updateSubmitButton();
+            });
+
+            // Date validation
+            validFromInput.addEventListener('change', validateDates);
+            validUntilInput.addEventListener('change', validateDates);
+            
+            // Description for preview
+            descriptionInput.addEventListener('input', updatePreview);
+
+            // Form submission
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                validationSummary.style.display = 'none';
+                if (validateForm()) {
+                    // disable UI quickly and show overlay
+                    submitBtn.disabled = true;
+                    showLoadingOverlay();
+                    // delay to show overlay then submit
+                    setTimeout(() => {
+                        form.submit();
+                    }, 800);
+                } else {
+                    showValidationSummary();
+                }
+            });
+
+            function validateCouponCode() {
+                const value = couponCodeInput.value.toUpperCase().trim();
+                const regex = /^[A-Z0-9_-]{3,20}$/;
+                const isValid = regex.test(value);
+                
+                if (!fieldsTouched.code) return true;
+                
+                if (!isValid) {
+                    showFieldError(couponCodeInput, 'codeError', 'Invalid format. Use 3-20 uppercase letters, numbers, hyphens, underscores only');
+                    validationState.code = false;
+                } else {
+                    showFieldSuccess(couponCodeInput, 'codeError');
+                    validationState.code = true;
+                    couponCodeInput.value = value; // Auto-uppercase & trim
+                }
+                
+                return isValid;
+            }
+
+            function validateDiscountValue() {
+                const value = parseFloat(discountValueInput.value);
+                const type = discountTypeInput.value;
+                
+                if (!fieldsTouched.value) return true;
+                
+                if (isNaN(value) || value <= 0) {
+                    showFieldError(discountValueInput, 'valueError', 'Discount value must be greater than 0');
+                    validationState.value = false;
+                } else if (type === 'PERCENTAGE' && value > 100) {
+                    showFieldError(discountValueInput, 'valueError', 'Percentage cannot exceed 100%');
+                    validationState.value = false;
+                } else if (type === 'FIXED_AMOUNT' && value > 999999) {
+                    showFieldError(discountValueInput, 'valueError', 'Amount cannot exceed LKR 999,999');
+                    validationState.value = false;
+                } else {
+                    showFieldSuccess(discountValueInput, 'valueError');
+                    validationState.value = true;
+                }
+                
+                return validationState.value;
+            }
+
+            function validateDates() {
+                const fromDate = new Date(validFromInput.value);
+                const untilDate = new Date(validUntilInput.value);
+                
+                if (!validFromInput.value || !validUntilInput.value) {
+                    validationState.dates = false;
+                    // mark invalid visually if user interacted
+                    if (validFromInput.value === '' || validUntilInput.value === '') {
+                        validUntilInput.classList.add('is-invalid');
+                    }
+                    updateSubmitButton();
+                    return false;
+                }
+                
+                if (untilDate <= fromDate) {
+                    showFieldError(validUntilInput, '', 'End date must be after start date');
+                    validationState.dates = false;
+                } else {
+                    validUntilInput.classList.remove('is-invalid');
+                    validUntilInput.classList.add('is-valid');
+                    validationState.dates = true;
+                }
+                
+                updateSubmitButton();
+                return validationState.dates;
+            }
+
+            function updatePreview() {
+                const code = couponCodeInput.value || 'ENTER-CODE';
+                const type = discountTypeInput.value;
+                const value = parseFloat(discountValueInput.value) || 0;
+                const description = descriptionInput.value || 'Preview will update as you type';
+                
+                document.getElementById('previewCode').textContent = code;
+                
+                if (type === 'PERCENTAGE') {
+                    document.getElementById('previewDiscount').textContent = `${value}% OFF`;
+                } else if (type === 'FIXED_AMOUNT') {
+                    document.getElementById('previewDiscount').textContent = `LKR ${value} OFF`;
+                } else {
+                    document.getElementById('previewDiscount').textContent = '0% OFF';
+                }
+                
+                document.getElementById('previewDescription').textContent = description;
+            }
+
+            function showFieldError(field, errorId, message) {
+                field.classList.add('is-invalid');
+                field.classList.remove('is-valid');
+                if (errorId) document.getElementById(errorId).textContent = message;
+                
+                const parent = field.closest('.input-group-validation');
+                if (parent && parent.classList.contains('input-touched')) {
+                    const successIcon = parent.querySelector('.validation-success');
+                    const errorIcon = parent.querySelector('.validation-error');
+                    if (successIcon) successIcon.style.display = 'none';
+                    if (errorIcon) errorIcon.style.display = 'block';
+                }
+            }
+
+            function showFieldSuccess(field, errorId) {
+                field.classList.remove('is-invalid');
+                field.classList.add('is-valid');
+                if (errorId) document.getElementById(errorId).textContent = '';
+                
+                const parent = field.closest('.input-group-validation');
+                if (parent && parent.classList.contains('input-touched')) {
+                    const successIcon = parent.querySelector('.validation-success');
+                    const errorIcon = parent.querySelector('.validation-error');
+                    if (errorIcon) errorIcon.style.display = 'none';
+                    if (successIcon) successIcon.style.display = 'block';
+                }
+            }
+
+            function hideError(errorId) {
+                const errorElement = document.getElementById(errorId);
+                if (errorElement) {
+                    errorElement.textContent = '';
+                }
+            }
+
+            function updateSubmitButton() {
+                const allValid = validationState.type && validationState.dates && validationState.code && validationState.value;
+                submitBtn.disabled = !allValid;
+            }
+
+            function validateForm() {
+                // Ensure all checks are run
+                validateCouponCode();
+                validateDiscountValue();
+                validateDates();
+                validationState.type = validationState.type || (discountTypeInput.value !== '');
+                return validationState.type && validationState.dates && validationState.code && validationState.value;
+            }
+
+            function showValidationSummary() {
+                const errors = [];
+                
+                if (!validationState.code) errors.push('Please enter a valid coupon code (3-20 uppercase letters, numbers, hyphens, underscores).');
+                if (!validationState.type) errors.push('Please select a discount type (Percentage or Fixed amount).');
+                if (!validationState.value) errors.push('Please enter a valid discount value.');
+                if (!validationState.dates) errors.push('Please ensure the validity period is correct (end date after start date).');
+                
+                if (errors.length > 0) {
+                    validationList.innerHTML = errors.map(error => `<li>${error}</li>`).join('');
+                    validationSummary.style.display = 'block';
+                    validationSummary.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+
+            function showLoadingOverlay() {
+                loadingOverlay.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+
+            // Auto-hide any server flash alerts after a timeout
+            setTimeout(() => {
+                const alerts = document.querySelectorAll('.alert');
+                alerts.forEach(alert => {
+                    try {
+                        const bsAlert = new bootstrap.Alert(alert);
+                        bsAlert.close();
+                    } catch (e) {
+                        // ignore
+                    }
+                });
+            }, 5000);
+
+            // Stagger animations for visible elements
+            document.querySelectorAll('.animate-fade-in').forEach((element, index) => {
+                element.style.animationDelay = `${index * 0.08}s`;
+            });
+
+            // Initialize preview and button state
+            updatePreview();
+            // mark date state as valid on initial load
+            validateDates();
+            // keep submit disabled until user interacts
+            submitBtn.disabled = true;
+        });
+    </script>
+</body>
+</html>

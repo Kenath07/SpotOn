@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - Support Manager Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e293b;
+            --accent-color: #2563eb;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #06b6d4;
+            --light-bg: #f8fafc;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --text-muted: #64748b;
+            --shadow-light: 0 2px 4px rgba(0,0,0,0.04);
+            --shadow-medium: 0 4px 8px rgba(0,0,0,0.08);
+            --shadow-heavy: 0 8px 16px rgba(0,0,0,0.12);
+        }
+
+        body {
+            overflow-x: hidden;
+            background-color: var(--light-bg);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: var(--white);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            border-right: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+        
+        .sidebar-brand h4 {
+            color: var(--secondary-color);
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+        
+        .sidebar .nav-link {
+            color: var(--secondary-color);
+            margin: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            padding: 12px 16px;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: var(--accent-color);
+            background-color: rgba(0,123,255,0.05);
+        }
+        
+        .sidebar .nav-link.active {
+            color: var(--accent-color);
+            background-color: rgba(0,123,255,0.1);
+            font-weight: 600;
+        }
+        
+        .sidebar hr {
+            border-color: var(--border-color);
+            margin: 16px 8px;
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+            overflow-x: hidden;
+        }
+        
+        .admin-header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .welcome-text {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        
+        .card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            transition: all 0.2s ease;
+            background: var(--white);
+        }
+        
+        .card:hover {
+            box-shadow: var(--shadow-medium);
+            transform: translateY(-1px);
+        }
+        
+        .stat-card {
+            background: var(--white);
+            color: var(--secondary-color);
+            cursor: pointer;
+            position: relative;
+            border-left: 4px solid transparent;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .stat-card-inquiries {
+            border-left-color: var(--accent-color);
+        }
+        
+        .stat-card-feedback {
+            border-left-color: var(--success-color);
+        }
+        
+        .stat-card-urgent {
+            border-left-color: var(--danger-color);
+        }
+        
+        .stat-card-response {
+            border-left-color: var(--warning-color);
+        }
+        
+        .stat-icon {
+            font-size: 2.5rem;
+            opacity: 0.7;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+        }
+        
+        .stat-card-inquiries .stat-icon {
+            color: var(--accent-color);
+        }
+        
+        .stat-card-feedback .stat-icon {
+            color: var(--success-color);
+        }
+        
+        .stat-card-urgent .stat-icon {
+            color: var(--danger-color);
+        }
+        
+        .stat-card-response .stat-icon {
+            color: var(--warning-color);
+        }
+        
+        .stat-card:hover .stat-icon {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+        
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: var(--secondary-color);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        
+        .recent-item {
+            border-left: 4px solid var(--success-color);
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            background: var(--white);
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+        
+        .recent-item:hover {
+            box-shadow: var(--shadow-light);
+            transform: translateX(2px);
+        }
+        
+        .priority-urgent { border-left-color: var(--danger-color) !important; }
+        .priority-high { border-left-color: #fd7e14 !important; }
+        .priority-medium { border-left-color: var(--info-color) !important; }
+        .priority-low { border-left-color: var(--text-muted) !important; }
+        
+        .badge {
+            font-weight: 500;
+            font-size: 0.8rem;
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+        
+        .animate-fade-in {
+            animation: fadeInUp 0.4s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .container-fluid {
+            max-width: 100%;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Fixed Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-brand">
+                    <h4>
+                        <i class="fas fa-headset me-2 text-primary"></i>
+                        SpotOn Support
+                    </h4>
+                </div>
+                <nav class="nav flex-column px-3">
+                    <a class="nav-link active" href="/admin/support-manager/dashboard">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="/admin/support-manager/inquiries">
+                        <i class="fas fa-question-circle me-2"></i> Inquiries
+                    </a>
+                    <a class="nav-link" href="/admin/support-manager/feedback">
+                        <i class="fas fa-star me-2"></i> Feedback
+                    </a>
+                    <hr>
+                    <a class="nav-link" href="/admin/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content with margin -->
+            <div class="main-content">
+                <!-- Header -->
+                <div class="admin-header p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0" style="color: var(--secondary-color); font-weight: 600;">
+                            <i class="fas fa-tachometer-alt me-2" style="color: var(--accent-color);"></i>
+                            SpotOn Support Dashboard
+                        </h3>
+                        <div class="welcome-text">
+                            <i class="fas fa-user-tie me-1"></i>
+                            Welcome, SpotOn Support
+                        </div>
+                    </div>
+                </div>
+
+                <div class="container-fluid">
+                    <!-- Flash Messages -->
+                    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <span th:text="${error}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <!-- Statistics Cards -->
+                    <div class="row mb-5">
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card stat-card-inquiries">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-question-circle stat-icon"></i>
+                                    <div class="stat-number" th:text="${inquiryStats != null ? inquiryStats.openCount : 0}">0</div>
+                                    <div class="stat-label">Open Inquiries</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card stat-card-feedback">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-star stat-icon"></i>
+                                    <div class="stat-number" th:text="${feedbackStats != null ? feedbackStats.totalCount : 0}">0</div>
+                                    <div class="stat-label">Total Feedback</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card stat-card-urgent">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-exclamation-triangle stat-icon"></i>
+                                    <div class="stat-number" th:text="${inquiryStats != null ? inquiryStats.urgentCount : 0}">0</div>
+                                    <div class="stat-label">Urgent Inquiries</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card stat-card-response">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-reply stat-icon"></i>
+                                    <div class="stat-number" th:text="${awaitingResponse != null ? awaitingResponse.size() : 0}">0</div>
+                                    <div class="stat-label">Awaiting Response</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card animate-fade-in">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0"><i class="fas fa-bolt me-2 text-primary"></i>Quick Actions</h5>
+                                </div>
+                                <div class="card-body">
+                                    <a href="/admin/support-manager/inquiries" class="btn btn-primary me-2 mb-2">
+                                        <i class="fas fa-list me-2"></i>View All Inquiries
+                                    </a>
+                                    <a href="/admin/support-manager/feedback" class="btn btn-success me-2 mb-2">
+                                        <i class="fas fa-star me-2"></i>View All Feedback
+                                    </a>
+                                    <a href="/admin/support-manager/inquiries?status=URGENT" class="btn btn-danger me-2 mb-2">
+                                        <i class="fas fa-exclamation-triangle me-2"></i>Urgent Inquiries
+                                    </a>
+                                    <a href="/admin/support-manager/inquiries?status=OPEN" class="btn btn-warning mb-2">
+                                        <i class="fas fa-clock me-2"></i>Open Inquiries
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activities -->
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="card animate-fade-in h-100">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-question-circle me-2 text-primary"></i>Recent Inquiries
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                <div th:if="${recentInquiries != null and !recentInquiries.empty}">
+                                    <div th:each="inquiry : ${recentInquiries}" 
+                                         th:class="'recent-item priority-' + ${inquiry.priority != null ? inquiry.priority.name().toLowerCase() : 'medium'}">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-1" th:text="${inquiry.subject}">Subject</h6>
+                                                <p class="mb-1 text-muted small" th:text="${inquiry.message.length() > 100 ? inquiry.message.substring(0, 100) + '...' : inquiry.message}">Message preview</p>
+                                                <small class="text-muted">
+                                                    <span th:text="${inquiry.userName}">User</span> - 
+                                                    <span th:text="${#temporals.format(inquiry.createdAt, 'MMM dd, yyyy HH:mm')}">Date</span>
+                                                </small>
+                                            </div>
+                                            <div class="ms-3">
+                                                <span th:class="'badge badge-' + ${inquiry.statusBadgeClass}" 
+                                                      th:text="${inquiry.statusDisplayName}">Status</span>
+                                                <br>
+                                                <small th:class="'badge badge-' + ${inquiry.priorityBadgeClass} + ' mt-1'" 
+                                                       th:text="${inquiry.priorityDisplayName}">Priority</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div th:if="${recentInquiries == null or recentInquiries.empty}" class="text-center text-muted">
+                                    <i class="fas fa-inbox fa-2x mb-2"></i>
+                                    <p>No recent inquiries</p>
+                                </div>
+                                <div class="text-center mt-3">
+                                    <a href="/admin/support-manager/inquiries" class="btn btn-outline-primary btn-sm">
+                                        View All Inquiries
+                                    </a>
+                                </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card animate-fade-in h-100" style="animation-delay: 0.1s;">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-star me-2 text-success"></i>Recent Feedback
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                <div th:if="${recentFeedback != null and !recentFeedback.empty}">
+                                    <div th:each="feedback : ${recentFeedback}" class="recent-item">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-1" th:text="${feedback.title}">Feedback Title</h6>
+                                                <div class="mb-1">
+                                                    <span th:text="${feedback.starsDisplay}">★★★★★</span>
+                                                    <small class="text-muted ms-2" th:text="'(' + ${feedback.rating} + '/5)'">Rating</small>
+                                                </div>
+                                                <p class="mb-1 text-muted small" th:text="${feedback.comment != null and feedback.comment.length() > 80 ? feedback.comment.substring(0, 80) + '...' : (feedback.comment ?: 'No comment')}">Comment preview</p>
+                                                <small class="text-muted">
+                                                    <span th:text="${feedback.userName}">User</span> - 
+                                                    <span th:text="${feedback.parkingLotName}">Parking Lot</span> - 
+                                                    <span th:text="${#temporals.format(feedback.createdAt, 'MMM dd, yyyy')}">Date</span>
+                                                </small>
+                                            </div>
+                                            <div class="ms-3">
+                                                <span th:class="'badge ' + ${feedback.ratingBadgeClass}" 
+                                                      th:text="${feedback.rating} + ' Stars'">Rating</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div th:if="${recentFeedback == null or recentFeedback.empty}" class="text-center text-muted">
+                                    <i class="fas fa-star fa-2x mb-2"></i>
+                                    <p>No recent feedback</p>
+                                </div>
+                                <div class="text-center mt-3">
+                                    <a href="/admin/support-manager/feedback" class="btn btn-outline-info btn-sm">
+                                        View All Feedback
+                                    </a>
+                                </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

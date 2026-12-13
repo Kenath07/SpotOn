@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn QR Test</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 50px 0;
+        }
+        .test-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .qr-display {
+            text-align: center;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="test-container">
+            <h1 class="text-center mb-4">🅿️ SpotOn QR Code Test</h1>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <h3>Client-Side QR Generation</h3>
+                    <div class="qr-display">
+                        <canvas id="clientQR" width="200" height="200"></canvas>
+                        <p class="mt-2">Using QRCode.js Library</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <h3>Server-Side QR Generation</h3>
+                    <div class="qr-display" id="serverQRContainer">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Using Java ZXing Library</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-12">
+                    <h3>Test Custom Text</h3>
+                    <div class="input-group mb-3">
+                        <input type="text" class="form-control" id="testText" 
+                               placeholder="Enter text for QR code" value="SpotOn-TEST-12345">
+                        <button class="btn btn-primary" onclick="generateTestQR()">Generate QR Codes</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-3">
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        <h5>How it works:</h5>
+                        <ul class="mb-0">
+                            <li><strong>Client-Side:</strong> Uses QRCode.js library in the browser</li>
+                            <li><strong>Server-Side:</strong> Uses Java ZXing library as fallback</li>
+                            <li><strong>Auto-Fallback:</strong> If client-side fails, automatically switches to server-side</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script>
+        // Test data
+        const testData = "SpotOn-TEST-" + new Date().getTime();
+        
+        // Generate client-side QR on load
+        document.addEventListener('DOMContentLoaded', function() {
+            generateClientQR(testData);
+            generateServerQR(testData);
+        });
+        
+        function generateClientQR(text) {
+            const canvas = document.getElementById('clientQR');
+            if (typeof QRCode !== 'undefined') {
+                QRCode.toCanvas(canvas, text, {
+                    width: 200,
+                    height: 200,
+                    margin: 2,
+                    color: {
+                        dark: '#2d3436',
+                        light: '#ffffff'
+                    }
+                }, function (error) {
+                    if (error) {
+                        console.error('Client QR error:', error);
+                        canvas.parentNode.innerHTML = '<p class="text-danger">Client-side generation failed</p>';
+                    } else {
+                        console.log('Client QR generated successfully');
+                    }
+                });
+            } else {
+                canvas.parentNode.innerHTML = '<p class="text-warning">QRCode.js library not loaded</p>';
+            }
+        }
+        
+        function generateServerQR(text) {
+            const container = document.getElementById('serverQRContainer');
+            
+            fetch('/api/qr/generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ text: text })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.dataURL) {
+                    container.innerHTML = `
+                        <img src="${data.dataURL}" alt="Server QR" style="width: 200px; height: 200px;">
+                        <p class="mt-2">Using Java ZXing Library</p>
+                    `;
+                } else {
+                    throw new Error('No data URL received');
+                }
+            })
+            .catch(error => {
+                console.error('Server QR error:', error);
+                container.innerHTML = '<p class="text-danger">Server-side generation failed</p>';
+            });
+        }
+        
+        function generateTestQR() {
+            const text = document.getElementById('testText').value;
+            if (text.trim()) {
+                generateClientQR(text);
+                generateServerQR(text);
+            }
+        }
+    </script>
+</body>
+</html>

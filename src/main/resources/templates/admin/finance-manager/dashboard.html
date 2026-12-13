@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - Finance Manager Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #1e293b;
+            --accent-color: #0ea5e9;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --light-bg: #f0f9ff;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --text-muted: #64748b;
+            --shadow-light: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-medium: 0 4px 12px rgba(0,0,0,0.12);
+            --shadow-heavy: 0 10px 30px rgba(0,0,0,0.15);
+            --gradient-primary: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        body {
+            overflow-x: hidden;
+            background: linear-gradient(to bottom, #f0f9ff, #ffffff);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: var(--white);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            border-right: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+            overflow-x: hidden;
+        }
+        
+        .sidebar .nav-link {
+            color: var(--text-muted);
+            margin: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 12px 16px;
+            font-weight: 500;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+        
+        .sidebar .nav-link.active {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.1);
+            font-weight: 600;
+        }
+        
+        .admin-header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            transition: all 0.2s ease;
+            background: var(--white);
+        }
+        
+        .card:hover {
+            box-shadow: var(--shadow-medium);
+            transform: translateY(-1px);
+        }
+        
+        /* Minimalist stat cards */
+        .stat-card {
+            background: var(--white);
+            color: var(--secondary-color);
+            cursor: pointer;
+            position: relative;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+        
+        .stat-card-lots::before {
+            background: var(--gradient-primary);
+        }
+        
+        .stat-card-pricing::before {
+            background: var(--gradient-success);
+        }
+        
+        .stat-card-coupons::before {
+            background: var(--gradient-warning);
+        }
+        
+        .stat-card-revenue::before {
+            background: var(--danger-color);
+        }
+        
+        .stat-icon {
+            font-size: 3rem;
+            opacity: 0.85;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .stat-card-lots .stat-icon {
+            color: var(--primary-color);
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        }
+        
+        .stat-card-pricing .stat-icon {
+            color: var(--success-color);
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+        }
+        
+        .stat-card-coupons .stat-icon {
+            color: var(--warning-color);
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        }
+        
+        .stat-card-revenue .stat-icon {
+            color: var(--danger-color);
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+        }
+        
+        .stat-card:hover .stat-icon {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+        
+        .stat-number {
+            font-size: 2.4rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--secondary-color);
+            letter-spacing: -0.5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        
+        /* Quick action cards */
+        .quick-action-card {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            height: 100%;
+        }
+        
+        .quick-action-card:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        /* Minimalist buttons */
+        .quick-action-btn {
+            border-radius: 12px;
+            padding: 14px 24px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            text-decoration: none;
+            width: 100%;
+        }
+        
+        .quick-action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .btn-create {
+            background: var(--gradient-success);
+            border: none;
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+        }
+        
+        .btn-create:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+        }
+        
+        .btn-manage {
+            background: var(--gradient-primary);
+            border: none;
+            color: white;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+        
+        .btn-manage:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+        }
+        
+        .btn-reports {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            color: var(--secondary-color);
+            box-shadow: none;
+        }
+        
+        .btn-reports:hover {
+            background: var(--light-bg);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        /* Badge styling */
+        .badge {
+            font-weight: 500;
+            font-size: 0.8rem;
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+        
+        .bg-success {
+            background-color: var(--success-color) !important;
+        }
+        
+        .bg-secondary {
+            background-color: var(--text-muted) !important;
+        }
+        
+        .text-primary {
+            color: var(--primary-color) !important;
+        }
+        
+        .text-success {
+            color: var(--success-color) !important;
+        }
+        
+        .text-muted {
+            color: var(--text-muted) !important;
+        }
+        
+        /* Welcome text */
+        .welcome-text {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        
+        /* Container improvements */
+        .container-fluid {
+            max-width: 100%;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+        
+        /* Sidebar branding */
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+        
+        .sidebar-brand h4 {
+            color: var(--secondary-color);
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+        
+        .sidebar hr {
+            border-color: var(--border-color);
+            margin: 16px 8px;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+        
+        .animate-fade-in {
+            animation: fadeInUp 0.4s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Fixed Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-brand">
+                    <h4>
+                        <i class="fas fa-dollar-sign me-2 text-primary"></i>
+                        SpotOn Finance
+                    </h4>
+                </div>
+                <nav class="nav flex-column px-3">
+                    <a class="nav-link active" href="/admin/finance-manager">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="/admin/finance-manager/pricing">
+                        <i class="fas fa-tags me-2"></i> Lot Pricing
+                    </a>
+                    <a class="nav-link" href="/admin/finance-manager/coupons">
+                        <i class="fas fa-ticket-alt me-2"></i> Discount Coupons
+                    </a>
+                    <a class="nav-link" href="/admin/finance-manager/reports">
+                        <i class="fas fa-chart-bar me-2"></i> Reports
+                    </a>
+                    <a class="nav-link" href="/admin/finance-manager/payment-history">
+                        <i class="fas fa-history me-2"></i> Payment History
+                    </a>
+                    <hr>
+                    <a class="nav-link" href="/admin/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content with margin -->
+            <div class="main-content">
+                <!-- Header -->
+                <div class="admin-header p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0" style="color: var(--secondary-color); font-weight: 600;">
+                            <i class="fas fa-tachometer-alt me-2" style="color: var(--accent-color);"></i>
+                            Finance Dashboard
+                        </h3>
+                    </div>
+                </div>
+
+                <div class="container-fluid">
+                    <!-- Flash Messages -->
+                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <span th:text="${successMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    
+                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <span th:text="${errorMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <!-- Statistics Cards -->
+                    <div class="row mb-5">
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card stat-card-lots" onclick="navigateToReports()">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-building stat-icon"></i>
+                                    <div class="stat-number" th:text="${totalLots ?: 0}" data-target="totalLots">0</div>
+                                    <div class="stat-label">Total Lots</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card stat-card-pricing" onclick="navigateToPricing()">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-tags stat-icon"></i>
+                                    <div class="stat-number" th:text="${totalPricings ?: 0}" data-target="totalPricings">0</div>
+                                    <div class="stat-label">Pricing Rules</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card stat-card-coupons" onclick="navigateToCoupons()">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-ticket-alt stat-icon"></i>
+                                    <div class="stat-number" th:text="${activeCoupons ?: 0}" data-target="activeCoupons">0</div>
+                                    <div class="stat-label">Active Coupons</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card stat-card-revenue" onclick="navigateToReports()">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-chart-line stat-icon"></i>
+                                    <div class="stat-number" th:text="'LKR ' + (${dailyRevenue} ?: '0')" data-target="dailyRevenue">LKR 0</div>
+                                    <div class="stat-label">Revenue Today</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Content Row -->
+                    <div class="row">
+                        <!-- Quick Actions -->
+                        <div class="col-lg-4 mb-4">
+                            <div class="card">
+                                <div class="card-header" style="background: var(--white); border-bottom: 1px solid var(--border-color);">
+                                    <h5 class="mb-0" style="color: var(--secondary-color); font-weight: 600;">
+                                        <i class="fas fa-bolt me-2" style="color: var(--warning-color);"></i>
+                                        Quick Actions
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="d-grid gap-3">
+                                        <a href="/admin/finance-manager/pricing/create" class="btn quick-action-btn btn-create">
+                                            <i class="fas fa-plus me-2"></i>Create Pricing
+                                        </a>
+                                        <a href="/admin/finance-manager/coupons/create" class="btn quick-action-btn btn-manage">
+                                            <i class="fas fa-ticket-alt me-2"></i>Create Coupon
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Activities Preview -->
+                        <div class="col-lg-8 mb-4">
+                            <div class="card">
+                                <div class="card-header" style="background: var(--white); border-bottom: 1px solid var(--border-color);">
+                                    <h5 class="mb-0" style="color: var(--secondary-color); font-weight: 600;">
+                                        <i class="fas fa-clock me-2" style="color: var(--accent-color);"></i>
+                                        Recent Financial Activities
+                                    </h5>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="row g-0">
+                                        <!-- Recent Pricing Rules -->
+                                        <div class="col-lg-6 p-3 border-end">
+                                            <h6 class="fw-bold text-success mb-3">
+                                                <i class="fas fa-tags me-2"></i>Recent Pricing Rules
+                                            </h6>
+                                            <div th:if="${recentPricings != null and !recentPricings.empty}">
+                                                <div th:each="pricing, iterStat : ${recentPricings}" th:if="${iterStat.index < 3}" 
+                                                     class="d-flex justify-content-between align-items-center mb-3 p-2 bg-light rounded">
+                                                    <div>
+                                                        <h6 class="mb-1 text-primary" th:text="${pricing.parkingLot.lotName}">Lot Name</h6>
+                                                        <small class="text-muted">
+                                                            <span th:text="${pricing.sectionType}">VIP</span> - 
+                                                            <span th:text="${pricing.formattedRate}">LKR 100.00/hr</span>
+                                                        </small>
+                                                    </div>
+                                                    <span class="badge" 
+                                                          th:classappend="${pricing.active} ? 'bg-success' : 'bg-secondary'"
+                                                          th:text="${pricing.active} ? 'Active' : 'Inactive'">Active</span>
+                                                </div>
+                                            </div>
+                                            <div th:if="${recentPricings == null or recentPricings.empty}" class="text-center py-3">
+                                                <i class="fas fa-tags fa-2x mb-2" style="color: var(--border-color);"></i>
+                                                <p class="text-muted small">No pricing rules yet</p>
+                                                <a href="/admin/finance-manager/pricing/create" class="btn btn-create btn-sm">
+                                                    <i class="fas fa-plus me-1"></i>Create First
+                                                </a>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Recent Coupons -->
+                                        <div class="col-lg-6 p-3">
+                                            <h6 class="fw-bold text-warning mb-3">
+                                                <i class="fas fa-ticket-alt me-2"></i>Recent Coupons
+                                            </h6>
+                                            <div th:if="${recentCoupons != null and !recentCoupons.empty}">
+                                                <div th:each="coupon, iterStat : ${recentCoupons}" th:if="${iterStat.index < 3}" 
+                                                     class="d-flex justify-content-between align-items-center mb-3 p-2 bg-light rounded">
+                                                    <div>
+                                                        <h6 class="mb-1 text-primary" th:text="${coupon.couponCode}">SAVE20</h6>
+                                                        <small class="text-muted">
+                                                            <span th:text="${coupon.formattedDiscount}">20%</span> - 
+                                                            Used <span th:text="${coupon.timesUsed}">5</span> times
+                                                        </small>
+                                                    </div>
+                                                    <span class="badge" 
+                                                          th:classappend="${coupon.active} ? 'bg-success' : 'bg-secondary'"
+                                                          th:text="${coupon.statusBadge}">Active</span>
+                                                </div>
+                                            </div>
+                                            <div th:if="${recentCoupons == null or recentCoupons.empty}" class="text-center py-3">
+                                                <i class="fas fa-ticket-alt fa-2x mb-2" style="color: var(--border-color);"></i>
+                                                <p class="text-muted small">No coupons yet</p>
+                                                <a href="/admin/finance-manager/coupons/create" class="btn btn-manage btn-sm">
+                                                    <i class="fas fa-plus me-1"></i>Create First
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="text-center p-3 border-top">
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <a href="/admin/finance-manager/pricing" class="btn btn-create btn-sm">
+                                                    <i class="fas fa-tags me-1"></i>View All Pricing
+                                                </a>
+                                            </div>
+                                            <div class="col-6">
+                                                <a href="/admin/finance-manager/coupons" class="btn btn-manage btn-sm">
+                                                    <i class="fas fa-ticket-alt me-1"></i>View All Coupons
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate numbers on load
+            setTimeout(() => {
+                animateStatNumbers();
+            }, 300);
+
+            // Auto-hide alerts
+            setTimeout(() => {
+                const alerts = document.querySelectorAll('.alert');
+                alerts.forEach(alert => {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                });
+            }, 5000);
+        });
+
+        function animateStatNumbers() {
+            const statNumbers = document.querySelectorAll('.stat-number[data-target]');
+            statNumbers.forEach(element => {
+                const target = parseInt(element.textContent) || 0;
+                animateNumber(element, 0, target, 1000);
+            });
+        }
+
+        function animateNumber(element, start, end, duration) {
+            const range = end - start;
+            const startTime = performance.now();
+
+            function updateNumber(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const current = Math.floor(start + (range * progress));
+                
+                element.textContent = current;
+
+                if (progress < 1) {
+                    requestAnimationFrame(updateNumber);
+                }
+            }
+
+            requestAnimationFrame(updateNumber);
+        }
+
+        function navigateToPricing() {
+            window.location.href = '/admin/finance-manager/pricing';
+        }
+
+        function navigateToCoupons() {
+            window.location.href = '/admin/finance-manager/coupons';
+        }
+
+        function navigateToReports() {
+            window.location.href = '/admin/finance-manager/reports';
+        }
+    </script>
+</body>
+</html>

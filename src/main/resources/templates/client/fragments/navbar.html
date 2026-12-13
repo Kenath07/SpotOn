@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+<!-- Navigation Bar Fragment -->
+<nav th:fragment="navbar" class="navbar-modern" id="navbar">
+    <div class="navbar-container">
+        <a class="navbar-brand-modern" href="/dashboard" th:href="@{/dashboard}">
+            <div class="brand-icon">
+                <i class="fas fa-parking"></i>
+            </div>
+            SpotOn
+        </a>
+        
+        <ul class="nav-menu">
+            <li class="nav-item-modern">
+                <a class="nav-link-modern" th:href="@{/client/reservations}" th:classappend="${activePage == 'reservations'} ? 'active' : ''">
+                    <i class="fas fa-calendar-check"></i>Reservations
+                </a>
+            </li>
+            <li class="nav-item-modern">
+                <a class="nav-link-modern" th:href="@{/client/vehicles}" th:classappend="${activePage == 'vehicles'} ? 'active' : ''">
+                    <i class="fas fa-car"></i>Vehicles
+                </a>
+            </li>
+            <li class="nav-item-modern">
+                <a class="nav-link-modern" th:href="@{/client/support}" th:classappend="${activePage == 'support'} ? 'active' : ''">
+                    <i class="fas fa-headset"></i>Support
+                </a>
+            </li>
+        </ul>
+        
+        <div class="user-profile dropdown">
+            <a href="#" class="user-profile-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                <div class="profile-avatar">
+                    <span th:text="${user != null ? user.fullName.substring(0,1).toUpperCase() + (user.fullName.indexOf(' ') > 0 ? user.fullName.substring(user.fullName.indexOf(' ')+1, user.fullName.indexOf(' ')+2).toUpperCase() : '') : 'JD'}">JD</span>
+                </div>
+                <div class="user-info">
+                    <div class="user-name" th:text="${user != null ? user.fullName : 'User'}">User</div>
+                    <div class="user-role" th:text="${user != null ? '@' + user.username : 'Guest'}">Guest</div>
+                </div>
+                <i class="fas fa-chevron-down ms-2"></i>
+            </a>
+            
+            <!-- Profile Dropdown Menu -->
+            <ul class="dropdown-menu dropdown-menu-end profile-dropdown">
+                <li>
+                    <a class="dropdown-item" th:href="@{/client/profile}">
+                        <i class="fas fa-user me-2"></i>
+                        My Profile
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" th:href="@{/client/vehicles}">
+                        <i class="fas fa-car me-2"></i>
+                        My Vehicles
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" th:href="@{/client/reservations}">
+                        <i class="fas fa-calendar-check me-2"></i>
+                        My Reservations
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a class="dropdown-item text-danger" th:href="@{/logout}">
+                        <i class="fas fa-sign-out-alt me-2"></i>
+                        Logout
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+</body>
+</html>

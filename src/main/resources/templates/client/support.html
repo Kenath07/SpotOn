@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - Support & Inquiries</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Include reusable styles -->
+    <th:block th:replace="~{client/fragments/styles :: navbar-styles}"></th:block>
+    <th:block th:replace="~{client/fragments/footer :: footer-styles}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/support-page.css}">
+    <link rel="stylesheet" th:href="@{/css/chatbot.css}">
+</head>
+<body>
+    <!-- Include Reusable Navigation Bar -->
+    <th:block th:replace="~{client/fragments/navbar :: navbar(activePage='support')}"></th:block>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="container">
+            <div class="content-wrapper">
+                <div class="page-header">
+                    <h3 class="mb-1" style="color: var(--primary); font-weight: 700;">
+                        <i class="fas fa-headset me-2"></i>Support & Inquiries
+                    </h3>
+                    <p class="mb-0 text-muted" style="font-size: 0.9rem;">Get help with your parking needs or submit an inquiry</p>
+                </div>
+
+                <!-- Tabs Navigation -->
+                <ul class="nav nav-tabs" id="supportTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="inquiries-tab" data-bs-toggle="tab" 
+                                data-bs-target="#inquiries" type="button" role="tab">
+                            <i class="fas fa-list me-2"></i>My Inquiries
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="new-inquiry-tab" data-bs-toggle="tab" 
+                                data-bs-target="#new-inquiry" type="button" role="tab">
+                            <i class="fas fa-plus me-2"></i>New Inquiry
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="faq-tab" data-bs-toggle="tab" 
+                                data-bs-target="#faq" type="button" role="tab">
+                            <i class="fas fa-question-circle me-2"></i>FAQ
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Tab Content -->
+                <div class="tab-content" id="supportTabContent">
+                    <!-- My Inquiries Tab -->
+                    <div class="tab-pane fade show active" id="inquiries" role="tabpanel">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4><i class="fas fa-list me-2"></i>Your Inquiries</h4>
+                            <button class="btn btn-primary" onclick="showNewInquiryTab()">
+                                <i class="fas fa-plus me-2"></i>New Inquiry
+                            </button>
+                        </div>
+
+                        <!-- Inquiries List -->
+                        <div id="inquiriesList">
+                            <div class="text-center py-5">
+                                <i class="fas fa-spinner fa-spin fa-2x text-primary mb-3"></i>
+                                <p>Loading your inquiries...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- New Inquiry Tab -->
+                    <div class="tab-pane fade" id="new-inquiry" role="tabpanel">
+                        <h4><i class="fas fa-plus me-2"></i>Submit New Inquiry</h4>
+                        
+                        <form id="inquiryForm">
+                            <!-- Subject -->
+                            <div class="card mb-4">
+                                <div class="card-body">
+                                    <label for="subject" class="form-label">
+                                        <i class="fas fa-heading me-2"></i>Subject <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="subject" name="subject" 
+                                           placeholder="Brief description of your inquiry" maxlength="200" required>
+                                    <div class="form-text">Maximum 200 characters</div>
+                                </div>
+                            </div>
+
+                            <!-- Category Selection -->
+                            <div class="card mb-4">
+                                <div class="card-body">
+                                    <h5 class="card-title">
+                                        <i class="fas fa-tags me-2"></i>Category <span class="text-danger">*</span>
+                                    </h5>
+                                    <div class="row" id="inquiryCategoryContainer">
+                                        <!-- Categories will be loaded here -->
+                                    </div>
+                                    <input type="hidden" id="inquiryCategory" name="category" required>
+                                </div>
+                            </div>
+
+                            <!-- Priority Selection -->
+                            <div class="card mb-4">
+                                <div class="card-body">
+                                    <h5 class="card-title">
+                                        <i class="fas fa-exclamation-triangle me-2"></i>Priority <span class="text-danger">*</span>
+                                    </h5>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <div class="priority-card card h-100" data-priority="LOW">
+                                                <div class="card-body text-center">
+                                                    <i class="fas fa-clock fa-2x mb-2 text-success"></i>
+                                                    <h6 class="card-title">Low</h6>
+                                                    <small class="text-muted">General questions</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <div class="priority-card card h-100" data-priority="MEDIUM">
+                                                <div class="card-body text-center">
+                                                    <i class="fas fa-exclamation-circle fa-2x mb-2 text-warning"></i>
+                                                    <h6 class="card-title">Medium</h6>
+                                                    <small class="text-muted">Important issues</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <div class="priority-card card h-100" data-priority="HIGH">
+                                                <div class="card-body text-center">
+                                                    <i class="fas fa-exclamation-triangle fa-2x mb-2 text-danger"></i>
+                                                    <h6 class="card-title">High</h6>
+                                                    <small class="text-muted">Urgent problems</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <input type="hidden" id="inquiryPriority" name="priority" required>
+                                </div>
+                            </div>
+
+                            <!-- Message -->
+                            <div class="card mb-4">
+                                <div class="card-body">
+                                    <label for="message" class="form-label">
+                                        <i class="fas fa-comment me-2"></i>Message <span class="text-danger">*</span>
+                                    </label>
+                                    <textarea class="form-control" id="message" name="message" rows="5" 
+                                              placeholder="Please describe your inquiry in detail..." maxlength="2000" required></textarea>
+                                    <div class="form-text">Maximum 2000 characters</div>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary btn-lg me-3">
+                                    <i class="fas fa-paper-plane me-2"></i>Submit Inquiry
+                                </button>
+                                <button type="reset" class="btn btn-outline-secondary btn-lg">
+                                    <i class="fas fa-undo me-2"></i>Reset Form
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- FAQ Tab -->
+                    <div class="tab-pane fade" id="faq" role="tabpanel">
+                        <h4><i class="fas fa-question-circle me-2"></i>Frequently Asked Questions</h4>
+                        
+                        <div class="accordion" id="faqAccordion">
+                            <!-- FAQ items will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inquiry Detail Modal -->
+    <div class="modal fade" id="inquiryDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-eye me-2"></i>Inquiry Details
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="inquiryDetailContent">
+                    <!-- Content will be loaded here -->
+                </div>
+                <div class="modal-footer">
+                    <a id="detailPdfBtn" href="#" class="btn btn-outline-danger" target="_blank">
+                        <i class="fas fa-file-pdf me-1"></i> Download PDF
+                    </a>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal fade" id="successModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-check-circle me-2"></i>Inquiry Submitted
+                    </h5>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center">
+                        <i class="fas fa-ticket-alt fa-3x text-success mb-3"></i>
+                        <h4>Your inquiry has been submitted!</h4>
+                        <p>Ticket Number: <strong id="ticketNumber">-</strong></p>
+                        <p class="text-muted">Our support team will respond to your inquiry soon.</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal" onclick="showInquiriesTab()">
+                        <i class="fas fa-list me-1"></i>View My Inquiries
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Inquiry Modal -->
+    <div class="modal fade" id="editInquiryModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-edit me-2"></i>Edit Inquiry
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editInquiryForm">
+                        <input type="hidden" id="editInquiryId">
+                        
+                        <!-- Subject -->
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <label for="editSubject" class="form-label">
+                                    <i class="fas fa-heading me-2"></i>Subject <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" id="editSubject" name="subject" 
+                                       placeholder="Brief description of your inquiry" maxlength="200" required>
+                            </div>
+                        </div>
+
+                        <!-- Category Selection -->
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <i class="fas fa-tags me-2"></i>Category <span class="text-danger">*</span>
+                                </h6>
+                                <div class="row" id="editCategoryContainer">
+                                    <!-- Categories will be loaded here -->
+                                </div>
+                                <input type="hidden" id="editCategory" name="category" required>
+                            </div>
+                        </div>
+
+                        <!-- Priority Selection -->
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>Priority <span class="text-danger">*</span>
+                                </h6>
+                                <div class="row" id="editPriorityContainer">
+                                    <div class="col-md-4 mb-2">
+                                        <div class="priority-card card h-100" data-priority="LOW">
+                                            <div class="card-body text-center py-2">
+                                                <i class="fas fa-clock fa-2x mb-2 text-success"></i>
+                                                <h6 class="card-title mb-0">Low</h6>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="priority-card card h-100" data-priority="MEDIUM">
+                                            <div class="card-body text-center py-2">
+                                                <i class="fas fa-exclamation-circle fa-2x mb-2 text-warning"></i>
+                                                <h6 class="card-title mb-0">Medium</h6>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <div class="priority-card card h-100" data-priority="HIGH">
+                                            <div class="card-body text-center py-2">
+                                                <i class="fas fa-exclamation-triangle fa-2x mb-2 text-danger"></i>
+                                                <h6 class="card-title mb-0">High</h6>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <input type="hidden" id="editPriority" name="priority" required>
+                            </div>
+                        </div>
+
+                        <!-- Message -->
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <label for="editMessage" class="form-label">
+                                    <i class="fas fa-comment me-2"></i>Message <span class="text-danger">*</span>
+                                </label>
+                                <textarea class="form-control" id="editMessage" name="message" rows="5" 
+                                          placeholder="Please describe your inquiry in detail..." maxlength="2000" required></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="text-end">
+                            <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Update Inquiry
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let selectedCategory = '';
+        let selectedPriority = '';
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadInquiries();
+            loadInquiryCategories();
+            loadFAQ();
+            initializeCategorySelection();
+            initializePrioritySelection();
+        });
+
+        function loadInquiries() {
+            fetch('/api/client/inquiries')
+                .then(response => response.json())
+                .then(inquiries => {
+                    displayInquiries(inquiries);
+                })
+                .catch(error => {
+                    console.error('Error loading inquiries:', error);
+                    document.getElementById('inquiriesList').innerHTML = `
+                        <div class="text-center py-5">
+                            <i class="fas fa-exclamation-circle fa-2x text-danger mb-3"></i>
+                            <p>Error loading inquiries. Please try again later.</p>
+                        </div>
+                    `;
+                });
+        }
+
+        function displayInquiries(inquiries) {
+            const container = document.getElementById('inquiriesList');
+            
+            if (inquiries.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <h5>No inquiries yet</h5>
+                        <p class="text-muted">Submit your first inquiry to get help with your parking needs.</p>
+                        <button class="btn btn-primary" onclick="showNewInquiryTab()">
+                            <i class="fas fa-plus me-2"></i>Create Inquiry
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = inquiries.map(inquiry => `
+                <div class="inquiry-card card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h5 class="card-title mb-1">${inquiry.subject}</h5>
+                                <small class="text-muted">
+                                    <i class="fas fa-ticket-alt me-1"></i>Ticket: ${inquiry.ticketNumber}
+                                </small>
+                            </div>
+                            <div class="text-end">
+                                <span class="status-badge status-${inquiry.status.toLowerCase().replace('_', '-')}">${getStatusDisplay(inquiry.status)}</span>
+                                <br><small class="text-muted priority-${inquiry.priority.toLowerCase()}">
+                                    <i class="fas fa-flag me-1"></i>${inquiry.priority}
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <p class="card-text">${inquiry.message.substring(0, 150)}${inquiry.message.length > 150 ? '...' : ''}</p>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>${formatDate(inquiry.createdAt)}
+                                </small>
+                                <br><small class="text-muted">
+                                    <i class="fas fa-tag me-1"></i>${getCategoryDisplay(inquiry.category)}
+                                </small>
+                            </div>
+                            <div class="d-flex gap-2">
+                                ${inquiry.status === 'OPEN' && !inquiry.supportResponse ? `
+                                    <button class="btn btn-sm btn-outline-primary" onclick="editInquiry(${inquiry.id})">
+                                        <i class="fas fa-edit me-1"></i>Edit
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteInquiry(${inquiry.id}, '${inquiry.ticketNumber}')">
+                                        <i class="fas fa-trash me-1"></i>Delete
+                                    </button>
+                                ` : ''}
+                                <button class="btn btn-outline-primary btn-sm" onclick="viewInquiryDetails(${inquiry.id})">
+                                    <i class="fas fa-eye me-1"></i>View Details
+                                </button>
+                                <a th:href="@{'/api/client/inquiries/' + ${inquiry.id} + '/pdf'}" class="btn btn-sm btn-outline-danger" title="Download PDF">
+                                    <i class="fas fa-file-pdf me-1"></i>PDF
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadInquiryCategories() {
+            // Fallback categories
+            const categories = [
+                'GENERAL_INQUIRY',
+                'BOOKING_ISSUE',
+                'PAYMENT_PROBLEM',
+                'TECHNICAL_SUPPORT',
+                'REFUND_REQUEST',
+                'COMPLAINT',
+                'FEATURE_REQUEST',
+                'ACCOUNT_HELP',
+                'PARKING_FACILITY',
+                'OTHER'
+            ];
+            
+            const container = document.getElementById('inquiryCategoryContainer');
+            container.innerHTML = '';
+            
+            categories.forEach(category => {
+                const col = document.createElement('div');
+                col.className = 'col-md-4 mb-3';
+                
+                col.innerHTML = `
+                    <div class="category-card card h-100" data-category="${category}">
+                        <div class="card-body text-center">
+                            <i class="fas fa-${getCategoryIcon(category)} fa-2x mb-2 text-primary"></i>
+                            <h6 class="card-title">${getCategoryDisplay(category)}</h6>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(col);
+            });
+        }
+
+        function loadFAQ() {
+            const faqData = [
+                {
+                    question: "How do I make a reservation?",
+                    answer: "You can make a reservation by going to the 'New Reservation' page, selecting your preferred parking lot, date, and time slot."
+                },
+                {
+                    question: "Can I cancel my reservation?",
+                    answer: "Yes, you can cancel your reservation up to 1 hour before the reserved time from the 'My Reservations' page."
+                },
+                {
+                    question: "How do I add a new vehicle?",
+                    answer: "Go to the 'My Vehicles' page and click 'Add Vehicle'. Fill in your vehicle details including license plate, type, and color."
+                },
+                {
+                    question: "What payment methods are accepted?",
+                    answer: "We accept all major credit cards, debit cards, and digital wallet payments through our secure payment gateway."
+                },
+                {
+                    question: "How do I use the QR code scanner?",
+                    answer: "Use the QR code scanner on your reservations page to check in and out of your parking slot. Simply scan the QR code displayed at your assigned parking space."
+                }
+            ];
+
+            const accordion = document.getElementById('faqAccordion');
+            accordion.innerHTML = faqData.map((faq, index) => `
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="heading${index}">
+                        <button class="accordion-button ${index === 0 ? '' : 'collapsed'}" type="button" 
+                                data-bs-toggle="collapse" data-bs-target="#collapse${index}">
+                            ${faq.question}
+                        </button>
+                    </h2>
+                    <div id="collapse${index}" class="accordion-collapse collapse ${index === 0 ? 'show' : ''}" 
+                         data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            ${faq.answer}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function initializeCategorySelection() {
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.category-card')) {
+                    const card = e.target.closest('.category-card');
+                    const category = card.dataset.category;
+                    
+                    // Remove previous selection
+                    document.querySelectorAll('.category-card').forEach(c => {
+                        c.classList.remove('selected');
+                    });
+                    
+                    // Add selection to clicked card
+                    card.classList.add('selected');
+                    selectedCategory = category;
+                    document.getElementById('inquiryCategory').value = category;
+                }
+            });
+        }
+
+        function initializePrioritySelection() {
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.priority-card')) {
+                    const card = e.target.closest('.priority-card');
+                    const priority = card.dataset.priority;
+                    
+                    // Remove previous selection
+                    document.querySelectorAll('.priority-card').forEach(c => {
+                        c.classList.remove('selected');
+                    });
+                    
+                    // Add selection to clicked card
+                    card.classList.add('selected');
+                    selectedPriority = priority;
+                    document.getElementById('inquiryPriority').value = priority;
+                }
+            });
+        }
+
+        // Form submission
+        document.getElementById('inquiryForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Validation
+            if (!selectedCategory) {
+                alert('Please select a category.');
+                return;
+            }
+            
+            if (!selectedPriority) {
+                alert('Please select a priority level.');
+                return;
+            }
+            
+            const subject = document.getElementById('subject').value.trim();
+            if (!subject) {
+                alert('Please enter a subject.');
+                return;
+            }
+            
+            const message = document.getElementById('message').value.trim();
+            if (!message) {
+                alert('Please enter a message.');
+                return;
+            }
+            
+            // Prepare data
+            const inquiryData = {
+                subject: subject,
+                message: message,
+                category: selectedCategory,
+                priority: selectedPriority
+            };
+            
+            // Submit inquiry
+            fetch('/api/client/inquiries', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(inquiryData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => {
+                        throw new Error(text || 'Failed to submit inquiry');
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                // Show success modal
+                document.getElementById('ticketNumber').textContent = data.ticketNumber;
+                const modal = new bootstrap.Modal(document.getElementById('successModal'));
+                modal.show();
+                
+                // Reset form
+                document.getElementById('inquiryForm').reset();
+                selectedCategory = '';
+                selectedPriority = '';
+                document.querySelectorAll('.category-card, .priority-card').forEach(c => {
+                    c.classList.remove('selected');
+                });
+                
+                // Reload inquiries
+                loadInquiries();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error submitting inquiry: ' + error.message);
+            });
+        });
+
+        function viewInquiryDetails(inquiryId) {
+            // Update PDF download link in modal footer
+            document.getElementById('detailPdfBtn').href = `/api/client/inquiries/${inquiryId}/pdf`;
+            fetch(`/api/client/inquiries/${inquiryId}`)
+                .then(response => response.json())
+                .then(inquiry => {
+                    displayInquiryDetails(inquiry);
+                })
+                .catch(error => {
+                    console.error('Error loading inquiry details:', error);
+                    alert('Error loading inquiry details.');
+                });
+        }
+
+        function displayInquiryDetails(inquiry) {
+            const content = document.getElementById('inquiryDetailContent');
+            content.innerHTML = `
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Ticket Number:</strong> ${inquiry.ticketNumber}<br>
+                        <strong>Subject:</strong> ${inquiry.subject}<br>
+                        <strong>Category:</strong> ${getCategoryDisplay(inquiry.category)}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Status:</strong> <span class="status-badge status-${inquiry.status.toLowerCase().replace('_', '-')}">${getStatusDisplay(inquiry.status)}</span><br>
+                        <strong>Priority:</strong> <span class="priority-${inquiry.priority.toLowerCase()}"><i class="fas fa-flag me-1"></i>${inquiry.priority}</span><br>
+                        <strong>Created:</strong> ${formatDate(inquiry.createdAt)}
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Message:</strong>
+                    <div class="mt-2 p-3 bg-light rounded">${inquiry.message}</div>
+                </div>
+                
+                ${inquiry.supportResponse ? `
+                    <div class="mb-3">
+                        <strong>Support Response:</strong>
+                        <div class="mt-2">
+                            <div class="response-item staff-response">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <strong><i class="fas fa-headset me-1"></i> ${inquiry.supportStaffName || 'Support Staff'}</strong>
+                                    <small class="text-muted">${formatDate(inquiry.respondedAt)}</small>
+                                </div>
+                                <div class="p-3 bg-success bg-opacity-10 border-start border-success border-4 rounded">
+                                    ${inquiry.supportResponse}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                ` : `
+                    ${inquiry.status === 'OPEN' || inquiry.status === 'IN_PROGRESS' ? `
+                        <div class="alert alert-info">
+                            <i class="fas fa-clock me-2"></i>
+                            Your inquiry is being processed. Our support team will respond soon.
+                        </div>
+                    ` : ''}
+                `}
+            `;
+            
+            const modal = new bootstrap.Modal(document.getElementById('inquiryDetailModal'));
+            modal.show();
+        }
+
+        // Store current inquiry ID for PDF downloads from detail modal
+        let currentDetailInquiryId = null;
+
+        function showInquiriesTab() {
+            const tab = new bootstrap.Tab(document.getElementById('inquiries-tab'));
+            tab.show();
+        }
+
+        function showNewInquiryTab() {
+            const tab = new bootstrap.Tab(document.getElementById('new-inquiry-tab'));
+            tab.show();
+        }
+
+        // Helper functions
+        function getCategoryIcon(category) {
+            const icons = {
+                'TECHNICAL_SUPPORT': 'cog',
+                'PAYMENT_PROBLEM': 'credit-card',
+                'BOOKING_ISSUE': 'calendar-times',
+                'ACCOUNT_HELP': 'user-cog',
+                'FEATURE_REQUEST': 'lightbulb',
+                'COMPLAINT': 'exclamation-triangle',
+                'GENERAL_INQUIRY': 'question-circle',
+                'PARKING_FACILITY': 'car',
+                'REFUND_REQUEST': 'money-bill-wave',
+                'OTHER': 'ellipsis-h'
+            };
+            return icons[category] || 'tag';
+        }
+
+        function getCategoryDisplay(category) {
+            const names = {
+                'TECHNICAL_SUPPORT': 'Technical Support',
+                'PAYMENT_PROBLEM': 'Payment Problem',
+                'BOOKING_ISSUE': 'Booking Issue',
+                'ACCOUNT_HELP': 'Account Help',
+                'FEATURE_REQUEST': 'Feature Request',
+                'COMPLAINT': 'Complaint',
+                'GENERAL_INQUIRY': 'General Inquiry',
+                'PARKING_FACILITY': 'Parking Facility',
+                'REFUND_REQUEST': 'Refund Request',
+                'OTHER': 'Other'
+            };
+            return names[category] || category;
+        }
+
+        function getStatusDisplay(status) {
+            const names = {
+                'OPEN': 'Open',
+                'IN_PROGRESS': 'In Progress',
+                'RESOLVED': 'Resolved',
+                'CLOSED': 'Closed'
+            };
+            return names[status] || status;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }
+        
+        // ===== EDIT/DELETE INQUIRY FUNCTIONS =====
+        
+        function editInquiry(inquiryId) {
+            fetch(`/api/client/inquiries/${inquiryId}`)
+                .then(response => response.json())
+                .then(inquiry => {
+                    if (inquiry.status !== 'OPEN' || inquiry.supportResponse) {
+                        alert('Cannot edit inquiry that has already been responded to');
+                        return;
+                    }
+                    
+                    // Populate edit form
+                    document.getElementById('editInquiryId').value = inquiry.id;
+                    document.getElementById('editSubject').value = inquiry.subject;
+                    document.getElementById('editMessage').value = inquiry.message;
+                    
+                    // Load categories for edit
+                    loadEditCategories(inquiry.category);
+                    
+                    // Set priority
+                    document.getElementById('editPriority').value = inquiry.priority;
+                    document.querySelectorAll('#editPriorityContainer .priority-card').forEach(card => {
+                        if (card.dataset.priority === inquiry.priority) {
+                            card.classList.add('selected');
+                        } else {
+                            card.classList.remove('selected');
+                        }
+                    });
+                    
+                    // Show modal
+                    const modal = new bootstrap.Modal(document.getElementById('editInquiryModal'));
+                    modal.show();
+                })
+                .catch(error => {
+                    console.error('Error loading inquiry:', error);
+                    alert('Error loading inquiry details');
+                });
+        }
+        
+        function loadEditCategories(selectedCategory) {
+            const categories = [
+                'GENERAL_INQUIRY',
+                'BOOKING_ISSUE',
+                'PAYMENT_PROBLEM',
+                'TECHNICAL_SUPPORT',
+                'REFUND_REQUEST',
+                'COMPLAINT',
+                'FEATURE_REQUEST',
+                'ACCOUNT_HELP',
+                'PARKING_FACILITY',
+                'OTHER'
+            ];
+            
+            const container = document.getElementById('editCategoryContainer');
+            container.innerHTML = '';
+            
+            categories.forEach(category => {
+                const col = document.createElement('div');
+                col.className = 'col-md-4 mb-2';
+                
+                const isSelected = category === selectedCategory;
+                
+                col.innerHTML = `
+                    <div class="category-card card h-100 ${isSelected ? 'selected' : ''}" data-category="${category}">
+                        <div class="card-body text-center py-2">
+                            <i class="fas fa-${getCategoryIcon(category)} fa-2x mb-2 text-primary"></i>
+                            <h6 class="card-title mb-0">${getCategoryDisplay(category)}</h6>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(col);
+            });
+            
+            // Set the hidden input
+            document.getElementById('editCategory').value = selectedCategory;
+            
+            // Add click handlers for edit form
+            document.querySelectorAll('#editCategoryContainer .category-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    document.querySelectorAll('#editCategoryContainer .category-card').forEach(c => {
+                        c.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    document.getElementById('editCategory').value = this.dataset.category;
+                });
+            });
+        }
+        
+        // Handle edit form submission
+        document.getElementById('editInquiryForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const inquiryId = document.getElementById('editInquiryId').value;
+            const category = document.getElementById('editCategory').value;
+            const priority = document.getElementById('editPriority').value;
+            
+            if (!category) {
+                alert('Please select a category');
+                return;
+            }
+            
+            if (!priority) {
+                alert('Please select a priority');
+                return;
+            }
+            
+            const inquiryData = {
+                subject: document.getElementById('editSubject').value.trim(),
+                message: document.getElementById('editMessage').value.trim(),
+                category: category,
+                priority: priority
+            };
+            
+            try {
+                const response = await fetch(`/api/client/inquiries/${inquiryId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(inquiryData)
+                });
+                
+                if (!response.ok) {
+                    const text = await response.text();
+                    throw new Error(text || 'Failed to update inquiry');
+                }
+                
+                const result = await response.json();
+                
+                // Close modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('editInquiryModal'));
+                modal.hide();
+                
+                // Show success message
+                alert('Inquiry updated successfully!');
+                
+                // Reload inquiries
+                loadInquiries();
+                
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error updating inquiry: ' + error.message);
+            }
+        });
+        
+        // Handle priority selection in edit form
+        document.querySelectorAll('#editPriorityContainer .priority-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('#editPriorityContainer .priority-card').forEach(c => {
+                    c.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                document.getElementById('editPriority').value = this.dataset.priority;
+            });
+        });
+        
+        async function deleteInquiry(inquiryId, ticketNumber) {
+            if (!(await uiConfirm(`Are you sure you want to delete inquiry ${ticketNumber}?\nThis action cannot be undone.`, {
+                title: 'Delete inquiry', okText: 'Delete', danger: true
+            }))) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/client/inquiries/${inquiryId}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert(result.message || 'Inquiry deleted successfully');
+                    loadInquiries();
+                } else {
+                    alert(result.message || 'Failed to delete inquiry');
+                }
+                
+            } catch (error) {
+                console.error('Error deleting inquiry:', error);
+                alert('Error deleting inquiry. Please try again.');
+            }
+        }
+    </script>
+    
+    <!-- Include Reusable Footer -->
+    <th:block th:replace="~{client/fragments/footer :: footer}"></th:block>
+
+    <!-- Include Chatbot Widget -->
+    <th:block th:replace="~{client/fragments/chatbot :: chatbot}"></th:block>
+    
+    <!-- Chatbot Script -->
+    <script th:src="@{/js/chatbot.js}"></script>
+</body>
+</html>

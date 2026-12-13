@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - Submit Feedback</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Include reusable styles -->
+    <th:block th:replace="~{client/fragments/styles :: navbar-styles}"></th:block>
+    <th:block th:replace="~{client/fragments/footer :: footer-styles}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/feedback-page.css}">
+    <link rel="stylesheet" th:href="@{/css/chatbot.css}">
+</head>
+<body>
+    <!-- Include Reusable Navigation Bar -->
+    <th:block th:replace="~{client/fragments/navbar :: navbar(activePage='feedback')}"></th:block>
+
+    <div class="main-container">
+        <div class="container">
+            <div class="content-wrapper">
+                <div class="page-header">
+                    <h1 class="page-title mb-0">
+                        <i class="bi bi-star-fill me-3"></i>Submit Feedback
+                    </h1>
+                    <p class="mb-0 text-gray-600">Share your parking experience with us</p>
+                </div>
+
+                <div class="row">
+                    <div class="col-12">
+                        <!-- Feedback Form -->
+                        <form id="feedbackForm">
+                            <!-- Reservation Info Display -->
+                            <div id="reservationInfo" class="card mb-4 shadow-sm" style="display: none;">
+                                <div class="card-body">
+                                    <h5 class="card-title text-primary d-flex align-items-center">
+                                        <i class="bi bi-info-circle me-2"></i>Reservation Details
+                                    </h5>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <p class="mb-2"><strong class="text-gray-600">Reservation Code:</strong> <span id="resCode" class="text-gray-800">-</span></p>
+                                            <p class="mb-2"><strong class="text-gray-600">Parking Lot:</strong> <span id="resLot" class="text-gray-800">-</span></p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p class="mb-2"><strong class="text-gray-600">Slot:</strong> <span id="resSlot" class="text-gray-800">-</span></p>
+                                            <p class="mb-2"><strong class="text-gray-600">Date:</strong> <span id="resDate" class="text-gray-800">-</span></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Rating Section -->
+                            <div class="card mb-4 shadow-sm">
+                                <div class="card-body">
+                                    <h5 class="card-title text-center">
+                                        <i class="bi bi-star me-2"></i>How would you rate your experience?
+                                    </h5>
+                                    <div class="rating-container">
+                                        <div class="star-rating" data-rating="1">
+                                            <i class="bi bi-star-fill"></i>
+                                        </div>
+                                        <div class="star-rating" data-rating="2">
+                                            <i class="bi bi-star-fill"></i>
+                                        </div>
+                                        <div class="star-rating" data-rating="3">
+                                            <i class="bi bi-star-fill"></i>
+                                        </div>
+                                        <div class="star-rating" data-rating="4">
+                                            <i class="bi bi-star-fill"></i>
+                                        </div>
+                                        <div class="star-rating" data-rating="5">
+                                            <i class="bi bi-star-fill"></i>
+                                        </div>
+                                    </div>
+                                    <div class="text-center">
+                                        <small class="text-muted">Click on the stars to rate (1 = Poor, 5 = Excellent)</small>
+                                    </div>
+                                    <input type="hidden" id="rating" name="rating" required>
+                                </div>
+                            </div>
+
+                            <!-- Feedback Category -->
+                            <div class="card mb-4 shadow-sm">
+                                <div class="card-body">
+                                    <h5 class="card-title">
+                                        <i class="bi bi-tags me-2"></i>What aspect would you like to comment on?
+                                    </h5>
+                                    <div class="row" id="categoryContainer">
+                                        <!-- Categories will be loaded here -->
+                                    </div>
+                                    <input type="hidden" id="category" name="category" required>
+                                </div>
+                            </div>
+
+                            <!-- Feedback Title -->
+                            <div class="card mb-4 shadow-sm">
+                                <div class="card-body">
+                                    <label for="title" class="form-label">
+                                        <i class="bi bi-fonts me-2"></i>Feedback Title <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="title" name="title" 
+                                           placeholder="Brief summary of your feedback" maxlength="200" required>
+                                    <div class="form-text">Maximum 200 characters</div>
+                                </div>
+                            </div>
+
+                            <!-- Feedback Comment -->
+                            <div class="card mb-4 shadow-sm">
+                                <div class="card-body">
+                                    <label for="comment" class="form-label">
+                                        <i class="bi bi-chat-dots me-2"></i>Your Comments (Optional)
+                                    </label>
+                                    <textarea class="form-control" id="comment" name="comment" rows="4" 
+                                              placeholder="Tell us more about your experience..." maxlength="1000"></textarea>
+                                    <div class="form-text">Maximum 1000 characters</div>
+                                </div>
+                            </div>
+
+                            <!-- Hidden reservation ID -->
+                            <input type="hidden" id="reservationId" name="reservationId">
+
+                            <!-- Submit Button -->
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary btn-lg me-3">
+                                    <i class="bi bi-send-fill me-2"></i>Submit Feedback
+                                </button>
+                                <a href="/client/reservations" class="btn btn-outline-secondary btn-lg">
+                                    <i class="bi bi-arrow-left me-2"></i>Back to Reservations
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal fade" id="successModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title text-success">
+                        <i class="bi bi-check-circle me-2"></i>Feedback Submitted
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center py-4">
+                    <i class="bi bi-hand-thumbs-up text-success" style="font-size: 3rem;"></i>
+                    <h4 class="mt-3 text-gray-800">Thank you for your feedback!</h4>
+                    <p class="text-gray-600 mb-0">Your feedback helps us improve our service.</p>
+                </div>
+                <div class="modal-footer border-0">
+                    <a href="/client/reservations" class="btn btn-primary">
+                        <i class="bi bi-arrow-left me-2"></i>Back to Reservations
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let selectedRating = 0;
+        let selectedCategory = '';
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get reservation ID from URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            const reservationId = urlParams.get('reservationId');
+            
+            if (reservationId) {
+                document.getElementById('reservationId').value = reservationId;
+                loadReservationInfo(reservationId);
+            } else {
+                // Redirect back if no reservation ID
+                alert('Please select a reservation to provide feedback for.');
+                window.location.href = '/client/reservations';
+                return;
+            }
+
+            loadCategories();
+            initializeRatingSystem();
+            initializeCategorySelection();
+        });
+
+        function loadReservationInfo(reservationId) {
+            // This would typically fetch from your API
+            // For now, we'll show a placeholder
+            document.getElementById('reservationInfo').style.display = 'block';
+            document.getElementById('resCode').textContent = 'Loading...';
+            document.getElementById('resLot').textContent = 'Loading...';
+            document.getElementById('resSlot').textContent = 'Loading...';
+            document.getElementById('resDate').textContent = 'Loading...';
+        }
+
+        function loadCategories() {
+            fetch('/api/client/feedback/categories')
+                .then(response => response.json())
+                .then(categories => {
+                    const container = document.getElementById('categoryContainer');
+                    container.innerHTML = '';
+                    
+                    categories.forEach(category => {
+                        const col = document.createElement('div');
+                        col.className = 'col-md-4 mb-3';
+                        
+                        col.innerHTML = `
+                            <div class="category-card card h-100" data-category="${category}">
+                                <div class="card-body text-center">
+                                    <i class="${getCategoryIcon(category)} fs-3 mb-2 text-primary"></i>
+                                    <h6 class="card-title mb-0">${getCategoryDisplayName(category)}</h6>
+                                </div>
+                            </div>
+                        `;
+                        
+                        container.appendChild(col);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading categories:', error);
+                    // Fallback categories
+                    loadFallbackCategories();
+                });
+        }
+
+        function loadFallbackCategories() {
+            const categories = [
+                'PARKING_EXPERIENCE',
+                'FACILITY_CLEANLINESS',
+                'STAFF_SERVICE',
+                'APP_EXPERIENCE',
+                'PRICING',
+                'SECURITY',
+                'ACCESSIBILITY',
+                'OTHER'
+            ];
+            
+            const container = document.getElementById('categoryContainer');
+            container.innerHTML = '';
+            
+            categories.forEach(category => {
+                const col = document.createElement('div');
+                col.className = 'col-md-4 mb-3';
+                
+                col.innerHTML = `
+                    <div class="category-card card h-100" data-category="${category}">
+                        <div class="card-body text-center">
+                            <i class="fas fa-${getCategoryIcon(category)} fa-2x mb-2 text-primary"></i>
+                            <h6 class="card-title">${getCategoryDisplayName(category)}</h6>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(col);
+            });
+        }
+
+        function getCategoryIcon(category) {
+            const icons = {
+                'PARKING_EXPERIENCE': 'bi-car-front',
+                'FACILITY_CLEANLINESS': 'bi-brush',
+                'STAFF_SERVICE': 'bi-people',
+                'APP_EXPERIENCE': 'bi-phone',
+                'PRICING': 'bi-currency-dollar',
+                'SECURITY': 'bi-shield-check',
+                'ACCESSIBILITY': 'bi-universal-access',
+                'OTHER': 'bi-three-dots'
+            };
+            return icons[category] || 'bi-tag';
+        }
+
+        function getCategoryDisplayName(category) {
+            const names = {
+                'PARKING_EXPERIENCE': 'Parking Experience',
+                'FACILITY_CLEANLINESS': 'Facility Cleanliness',
+                'STAFF_SERVICE': 'Staff Service',
+                'APP_EXPERIENCE': 'App Experience',
+                'PRICING': 'Pricing',
+                'SECURITY': 'Security',
+                'ACCESSIBILITY': 'Accessibility',
+                'OTHER': 'Other'
+            };
+            return names[category] || category;
+        }
+
+        function initializeRatingSystem() {
+            const stars = document.querySelectorAll('.star-rating');
+            
+            stars.forEach(star => {
+                star.addEventListener('click', function() {
+                    const rating = parseInt(this.dataset.rating);
+                    selectedRating = rating;
+                    document.getElementById('rating').value = rating;
+                    
+                    // Update star display
+                    stars.forEach((s, index) => {
+                        if (index < rating) {
+                            s.classList.add('active');
+                        } else {
+                            s.classList.remove('active');
+                        }
+                    });
+                });
+
+                star.addEventListener('mouseenter', function() {
+                    const rating = parseInt(this.dataset.rating);
+                    stars.forEach((s, index) => {
+                        if (index < rating) {
+                            s.style.color = '#ffc107';
+                        } else {
+                            s.style.color = '#ddd';
+                        }
+                    });
+                });
+            });
+
+            document.querySelector('.rating-container').addEventListener('mouseleave', function() {
+                stars.forEach((s, index) => {
+                    if (index < selectedRating) {
+                        s.style.color = '#ffc107';
+                    } else {
+                        s.style.color = '#ddd';
+                    }
+                });
+            });
+        }
+
+        function initializeCategorySelection() {
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.category-card')) {
+                    const card = e.target.closest('.category-card');
+                    const category = card.dataset.category;
+                    
+                    // Remove previous selection
+                    document.querySelectorAll('.category-card').forEach(c => {
+                        c.classList.remove('selected');
+                    });
+                    
+                    // Add selection to clicked card
+                    card.classList.add('selected');
+                    selectedCategory = category;
+                    document.getElementById('category').value = category;
+                }
+            });
+        }
+
+        // Form submission
+        document.getElementById('feedbackForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Validation
+            if (!selectedRating) {
+                alert('Please select a rating.');
+                return;
+            }
+            
+            if (!selectedCategory) {
+                alert('Please select a category.');
+                return;
+            }
+            
+            const title = document.getElementById('title').value.trim();
+            if (!title) {
+                alert('Please enter a feedback title.');
+                return;
+            }
+            
+            // Prepare data
+            const feedbackData = {
+                reservationId: parseInt(document.getElementById('reservationId').value),
+                rating: selectedRating,
+                title: title,
+                comment: document.getElementById('comment').value.trim(),
+                category: selectedCategory
+            };
+            
+            // Submit feedback
+            fetch('/api/client/feedback', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(feedbackData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => {
+                        throw new Error(text || 'Failed to submit feedback');
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                // Show success modal
+                const modal = new bootstrap.Modal(document.getElementById('successModal'));
+                modal.show();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error submitting feedback: ' + error.message);
+            });
+        });
+    </script>
+    
+    <!-- Include Reusable Footer -->
+    <th:block th:replace="~{client/fragments/footer :: footer}"></th:block>
+
+    <!-- Include Chatbot Widget -->
+    <th:block th:replace="~{client/fragments/chatbot :: chatbot}"></th:block>
+    
+    <!-- Chatbot Script -->
+    <script th:src="@{/js/chatbot.js}"></script>
+</body>
+</html>

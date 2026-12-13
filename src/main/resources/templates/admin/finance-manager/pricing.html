@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - Lot Pricing Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #1e293b;
+            --accent-color: #0ea5e9;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --light-bg: #f0f9ff;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --text-muted: #64748b;
+            --shadow-light: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-medium: 0 4px 12px rgba(0,0,0,0.12);
+            --shadow-heavy: 0 10px 30px rgba(0,0,0,0.15);
+            --gradient-primary: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        body {
+            overflow-x: hidden;
+            background: linear-gradient(to bottom, #f0f9ff, #ffffff);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: var(--white);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            border-right: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+            overflow-x: hidden;
+        }
+        
+        .sidebar .nav-link {
+            color: var(--text-muted);
+            margin: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 12px 16px;
+            font-weight: 500;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+        
+        .sidebar .nav-link.active {
+            color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.1);
+            font-weight: 600;
+        }
+        
+        .admin-header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            transition: all 0.2s ease;
+            background: var(--white);
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            box-shadow: var(--shadow-medium);
+        }
+        
+        /* Table Styling */
+        .table {
+            margin-bottom: 0;
+        }
+        
+        .table thead th {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid var(--border-color);
+            font-weight: 600;
+            color: var(--secondary-color);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+        
+        .table tbody tr {
+            transition: all 0.2s ease;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .table tbody tr:hover {
+            background-color: rgba(0, 123, 255, 0.02);
+            transform: scale(1.001);
+        }
+        
+        .table tbody td {
+            vertical-align: middle;
+            color: var(--secondary-color);
+        }
+        
+        .table-row-hover:hover {
+            box-shadow: inset 0 0 0 1px rgba(0, 123, 255, 0.1);
+        }
+        
+        /* Badge styling */
+        .badge {
+            font-weight: 500;
+            font-size: 0.75rem;
+            padding: 6px 12px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .vip-badge {
+            background-color: rgba(255, 193, 7, 0.15);
+            color: #f59f00;
+            border: 1px solid #ffc107;
+            font-weight: 600;
+        }
+        
+        .regular-badge {
+            background-color: rgba(40, 167, 69, 0.15);
+            color: #28a745;
+            border: 1px solid #28a745;
+            font-weight: 600;
+        }
+        
+        .btn-action {
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            transition: all 0.2s ease;
+            border: none;
+        }
+        
+        .btn-action:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .btn-group .btn-action {
+            margin: 0;
+        }
+        
+        .btn-create {
+            background: var(--success-color) !important;
+            border-color: var(--success-color) !important;
+            color: white !important;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-create:hover {
+            background: #218838 !important;
+            border-color: #218838 !important;
+            color: white !important;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .btn-edit {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            color: white;
+        }
+        
+        .btn-edit:hover {
+            background: #0056b3;
+            border-color: #0056b3;
+            color: white;
+        }
+        
+        .btn-delete {
+            background: var(--danger-color);
+            border-color: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-delete:hover {
+            background: #c82333;
+            border-color: #c82333;
+            color: white;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+            color: var(--border-color);
+        }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(248, 249, 250, 0.95);
+            display: none;
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(2px);
+        }
+        
+        .loading-content {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: var(--shadow-heavy);
+            border: 1px solid var(--border-color);
+        }
+        
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--danger-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Badge styling */
+        .badge {
+            font-weight: 500;
+            font-size: 0.8rem;
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+        
+        .bg-success {
+            background-color: var(--success-color) !important;
+        }
+        
+        .bg-secondary {
+            background-color: var(--text-muted) !important;
+        }
+        
+        .text-primary {
+            color: var(--accent-color) !important;
+        }
+        
+        .text-success {
+            color: var(--success-color) !important;
+        }
+        
+        .text-muted {
+            color: var(--text-muted) !important;
+        }
+        
+        /* Container improvements */
+        .container-fluid {
+            max-width: 100%;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+        
+        /* Sidebar branding */
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+        
+        .sidebar-brand h4 {
+            color: var(--secondary-color);
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+        
+        .sidebar hr {
+            border-color: var(--border-color);
+            margin: 16px 8px;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+        
+        .animate-fade-in {
+            animation: fadeInUp 0.4s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <h5 class="mb-2">Deleting Pricing</h5>
+            <p class="text-muted mb-0">Please wait while we remove the pricing...</p>
+        </div>
+    </div>
+
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Fixed Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-brand">
+                    <h4>
+                        <i class="fas fa-dollar-sign me-2 text-primary"></i>
+                        SpotOn Finance
+                    </h4>
+                </div>
+                <nav class="nav flex-column px-3">
+                    <a class="nav-link" href="/admin/finance-manager">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link active" href="/admin/finance-manager/pricing">
+                        <i class="fas fa-tags me-2"></i> Lot Pricing
+                    </a>
+                    <a class="nav-link" href="/admin/finance-manager/coupons">
+                        <i class="fas fa-ticket-alt me-2"></i> Discount Coupons
+                    </a>
+                    <a class="nav-link" href="/admin/finance-manager/reports">
+                        <i class="fas fa-chart-bar me-2"></i> Reports
+                    </a>
+                    <a class="nav-link" href="/admin/finance-manager/payment-history">
+                        <i class="fas fa-history me-2"></i> Payment History
+                    </a>
+                    <hr>
+                    <a class="nav-link" href="/admin/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content with margin -->
+            <div class="main-content">
+                <!-- Header -->
+                <div class="admin-header p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-0" style="color: var(--secondary-color); font-weight: 600;">
+                                <i class="fas fa-tags me-2" style="color: var(--accent-color);"></i>
+                                Lot Pricing Management
+                            </h3>
+                            <p class="text-muted mb-0">Configure hourly rates for parking lots</p>
+                        </div>
+                        <a href="/admin/finance-manager/pricing/create" class="btn btn-create">
+                            <i class="fas fa-plus me-2"></i>Create New Pricing
+                        </a>
+                    </div>
+                </div>
+
+                <div class="container-fluid">
+                    <!-- Flash Messages -->
+                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show animate-fade-in" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <span th:text="${successMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    
+                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show animate-fade-in" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <span th:text="${errorMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <!-- Pricing Table -->
+                    <div th:if="${pricings != null and !pricings.empty}" class="card animate-fade-in">
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="px-4 py-3">
+                                                <i class="fas fa-parking me-2 text-primary"></i>Parking Lot
+                                            </th>
+                                            <th class="px-4 py-3">
+                                                <i class="fas fa-map-marker-alt me-2 text-primary"></i>Location
+                                            </th>
+                                            <th class="px-4 py-3">
+                                                <i class="fas fa-layer-group me-2 text-primary"></i>Section Type
+                                            </th>
+                                            <th class="px-4 py-3 text-end">
+                                                <i class="fas fa-dollar-sign me-2 text-primary"></i>Hourly Rate
+                                            </th>
+                                            <th class="px-4 py-3 text-center">
+                                                <i class="fas fa-toggle-on me-2 text-primary"></i>Status
+                                            </th>
+                                            <th class="px-4 py-3 text-center">
+                                                <i class="fas fa-calendar me-2 text-primary"></i>Created
+                                            </th>
+                                            <th class="px-4 py-3 text-center">
+                                                <i class="fas fa-cog me-2 text-primary"></i>Actions
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="pricing : ${pricings}" class="table-row-hover">
+                                            <td class="px-4 py-3">
+                                                <div class="fw-bold text-dark" th:text="${pricing.parkingLot.lotName}">Garden Area - Open Air Parking</div>
+                                            </td>
+                                            <td class="px-4 py-3">
+                                                <span class="text-muted" th:text="${pricing.parkingLot.location + ' - ' + pricing.parkingLot.floorLevel}">Garden Area - Ground Level</span>
+                                            </td>
+                                            <td class="px-4 py-3">
+                                                <span class="badge" 
+                                                      th:classappend="${pricing.vipSection} ? 'vip-badge' : 'regular-badge'"
+                                                      th:style="${pricing.vipSection} ? 'background-color: rgba(255, 193, 7, 0.15); color: #f59f00; border: 1px solid #ffc107;' : 'background-color: rgba(40, 167, 69, 0.15); color: #28a745; border: 1px solid #28a745;'">
+                                                    <i class="fas me-1" th:classappend="${pricing.vipSection} ? 'fa-crown' : 'fa-car'"></i>
+                                                    <span th:text="${pricing.sectionType}">VIP</span>
+                                                </span>
+                                            </td>
+                                            <td class="px-4 py-3 text-end">
+                                                <span class="fw-bold fs-5" 
+                                                      th:style="${pricing.vipSection} ? 'color: #f59f00;' : 'color: #28a745;'"
+                                                      th:text="'LKR ' + ${#numbers.formatDecimal(pricing.hourlyRate, 1, 2)}">LKR 30.00</span>
+                                            </td>
+                                            <td class="px-4 py-3 text-center">
+                                                <span class="badge" 
+                                                      th:classappend="${pricing.active} ? 'bg-success' : 'bg-secondary'"
+                                                      th:text="${pricing.active} ? 'Active' : 'Inactive'">Active</span>
+                                            </td>
+                                            <td class="px-4 py-3 text-center text-muted">
+                                                <span th:text="${#temporals.format(pricing.createdAt, 'MMM dd, yyyy')}">Sep 23, 2025</span>
+                                            </td>
+                                            <td class="px-4 py-3 text-center">
+                                                <div class="btn-group" role="group">
+                                                    <a th:href="@{'/admin/finance-manager/pricing/edit/' + ${pricing.id}}" 
+                                                       class="btn btn-sm btn-action btn-edit"
+                                                       data-bs-toggle="tooltip"
+                                                       title="Edit Pricing">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                    <button class="btn btn-sm btn-action btn-delete delete-btn" 
+                                                            th:data-pricing-id="${pricing.id}" 
+                                                            th:data-lot-name="${pricing.parkingLot.lotName}"
+                                                            th:data-section="${pricing.sectionType}"
+                                                            data-bs-toggle="tooltip"
+                                                            title="Delete Pricing">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div th:if="${pricings == null or pricings.empty}" class="empty-state animate-fade-in">
+                        <i class="fas fa-tags"></i>
+                        <h4>No Pricing Rules Found</h4>
+                        <p class="mb-4">You haven't created any pricing rules yet. Start by setting rates for your parking lots.</p>
+                        <a href="/admin/finance-manager/pricing/create" class="btn btn-create btn-lg">
+                            Create Your First Pricing Rule
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Confirm Delete Operation
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-trash-alt fa-3x text-danger mb-3"></i>
+                    </div>
+                    <p class="text-center">Are you sure you want to delete the pricing rule for:</p>
+                    <div class="alert alert-warning text-center">
+                        <strong id="lotNameToDelete"></strong><br>
+                        <span id="sectionToDelete"></span> Section
+                    </div>
+                    <div class="alert alert-info">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Important Information
+                        </h6>
+                        <ul class="mb-0">
+                            <li>This action cannot be undone</li>
+                            <li>Future reservations will not have pricing information</li>
+                            <li>Active reservations will not be affected</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </button>
+                    <form id="deleteForm" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-2"></i>Delete Pricing
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            const deleteForm = document.getElementById('deleteForm');
+
+            // Initialize tooltips
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+
+            // Delete functionality
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.delete-btn')) {
+                    const button = e.target.closest('.delete-btn');
+                    const pricingId = button.getAttribute('data-pricing-id');
+                    const lotName = button.getAttribute('data-lot-name');
+                    const section = button.getAttribute('data-section');
+                    
+                    confirmDelete(pricingId, lotName, section);
+                }
+            });
+
+            // Delete form submission
+            deleteForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                deleteModal.hide();
+                showLoadingOverlay();
+                
+                setTimeout(() => {
+                    this.submit();
+                }, 1500);
+            });
+
+            function confirmDelete(pricingId, lotName, section) {
+                document.getElementById('lotNameToDelete').textContent = lotName;
+                document.getElementById('sectionToDelete').textContent = section;
+                deleteForm.action = '/admin/finance-manager/pricing/delete/' + pricingId;
+                deleteModal.show();
+            }
+
+            function showLoadingOverlay() {
+                loadingOverlay.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+
+            // Auto-hide alerts
+            setTimeout(() => {
+                const alerts = document.querySelectorAll('.alert');
+                alerts.forEach(alert => {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                });
+            }, 5000);
+
+            // Stagger animations
+            document.querySelectorAll('.animate-fade-in').forEach((element, index) => {
+                element.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+    </script>
+</body>
+</html>

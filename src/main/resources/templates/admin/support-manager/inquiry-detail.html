@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotOn - Inquiry Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e293b;
+            --accent-color: #2563eb;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --light-bg: #f8fafc;
+            --white: #ffffff;
+            --border-color: #e2e8f0;
+            --text-muted: #64748b;
+            --shadow-light: 0 2px 4px rgba(0,0,0,0.04);
+            --shadow-medium: 0 4px 8px rgba(0,0,0,0.08);
+        }
+
+        body {
+            overflow-x: hidden;
+            background-color: var(--light-bg);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: var(--white);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            z-index: 1000;
+            border-right: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .sidebar-brand {
+            padding: 24px 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+        
+        .sidebar-brand h4 {
+            color: var(--secondary-color);
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+        
+        .sidebar .nav-link {
+            color: var(--secondary-color);
+            margin: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            padding: 12px 16px;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: var(--accent-color);
+            background-color: rgba(0,123,255,0.05);
+        }
+        
+        .sidebar .nav-link.active {
+            color: var(--accent-color);
+            background-color: rgba(0,123,255,0.1);
+            font-weight: 600;
+        }
+        
+        .sidebar hr {
+            border-color: var(--border-color);
+            margin: 16px 8px;
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            width: calc(100% - 260px);
+            overflow-x: hidden;
+        }
+        
+        .admin-header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            transition: all 0.2s ease;
+            background: var(--white);
+        }
+        
+        .card:hover {
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .inquiry-detail-card {
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            border: 1px solid var(--border-color);
+            background: var(--white);
+        }
+        
+        .response-card {
+            background: #e8f5e8;
+            border-radius: 10px;
+            border-left: 5px solid var(--success-color);
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .message-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid var(--accent-color);
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Fixed Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-brand">
+                    <h4>
+                        <i class="fas fa-headset me-2 text-primary"></i>
+                        SpotOn Support
+                    </h4>
+                </div>
+                <nav class="nav flex-column px-3">
+                    <a class="nav-link" href="/admin/support-manager/dashboard">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link active" href="/admin/support-manager/inquiries">
+                        <i class="fas fa-question-circle me-2"></i> Inquiries
+                    </a>
+                    <a class="nav-link" href="/admin/support-manager/feedback">
+                        <i class="fas fa-star me-2"></i> Feedback
+                    </a>
+                    <hr>
+                    <a class="nav-link" href="/admin/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content with margin -->
+            <div class="main-content">
+                <!-- Header -->
+                <div class="admin-header p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-0" style="color: var(--secondary-color); font-weight: 600;">
+                                <i class="fas fa-question-circle me-2" style="color: var(--accent-color);"></i>
+                                Inquiry Details
+                            </h3>
+                            <nav aria-label="breadcrumb" class="mt-2">
+                                <ol class="breadcrumb mb-0">
+                                    <li class="breadcrumb-item"><a href="/admin/support-manager/dashboard">Dashboard</a></li>
+                                    <li class="breadcrumb-item"><a href="/admin/support-manager/inquiries">Inquiries</a></li>
+                                    <li class="breadcrumb-item active">Inquiry Details</li>
+                                </ol>
+                            </nav>
+                        </div>
+                        <a href="/admin/support-manager/inquiries" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-1"></i> Back to List
+                        </a>
+                    </div>
+                </div>
+
+                <div class="container-fluid">
+                    <!-- Flash Messages -->
+                    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <span th:text="${error}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <div th:if="${param.success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <span th:text="${param.success}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                <div th:if="${inquiry != null}">
+                    <!-- Inquiry Information -->
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="card inquiry-detail-card mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        Inquiry Information
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <strong>Ticket Number:</strong>
+                                            <span class="badge bg-secondary ms-2" th:text="${inquiry.ticketNumber}">TKT-123456</span>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <strong>Created:</strong>
+                                            <span th:text="${#temporals.format(inquiry.createdAt, 'MMM dd, yyyy HH:mm')}">Date</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <strong>Status:</strong>
+                                            <span th:class="'badge ' + ${inquiry.statusBadgeClass} + ' ms-2'" 
+                                                  th:text="${inquiry.statusDisplayName}">Status</span>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <strong>Priority:</strong>
+                                            <span th:class="'badge ' + ${inquiry.priorityBadgeClass} + ' ms-2'" 
+                                                  th:text="${inquiry.priorityDisplayName}">Priority</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <strong>Category:</strong>
+                                            <span class="badge bg-info ms-2" th:text="${inquiry.categoryDisplayName}">Category</span>
+                                        </div>
+                                        <div class="col-md-6" th:if="${inquiry.relatedReservationId}">
+                                            <strong>Related Reservation:</strong>
+                                            <span class="badge bg-warning text-dark ms-2" th:text="${inquiry.relatedReservationId}">Reservation ID</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <strong>Subject:</strong>
+                                        <h5 class="mt-2" th:text="${inquiry.subject}">Inquiry Subject</h5>
+                                    </div>
+
+                                    <div class="message-card p-3 mb-3">
+                                        <h6 class="text-primary mb-2">
+                                            <i class="fas fa-comment me-1"></i>
+                                            Customer Message:
+                                        </h6>
+                                        <p class="mb-0" th:text="${inquiry.message}">Customer inquiry message...</p>
+                                    </div>
+
+                                    <!-- Response Section -->
+                                    <div th:if="${inquiry.hasResponse()}" class="response-card p-3 mb-3">
+                                        <h6 class="text-success mb-2">
+                                            <i class="fas fa-reply me-1"></i>
+                                            Support Response:
+                                        </h6>
+                                        <p class="mb-2" th:text="${inquiry.supportResponse}">Support response...</p>
+                                        <small class="text-muted">
+                                            <strong>Responded by:</strong> <span th:text="${inquiry.supportStaffName}">Staff Name</span>
+                                            <strong class="ms-3">On:</strong> <span th:text="${#temporals.format(inquiry.respondedAt, 'MMM dd, yyyy HH:mm')}">Date</span>
+                                        </small>
+                                    </div>
+
+                                    <!-- Response Form -->
+                                    <div th:if="${!inquiry.hasResponse() and inquiry.isOpen()}" class="mt-4">
+                                        <h6 class="text-success mb-3">
+                                            <i class="fas fa-reply me-1"></i>
+                                            Respond to Inquiry:
+                                        </h6>
+                                        <form th:action="@{'/admin/support-manager/inquiry/' + ${inquiry.id} + '/respond'}" 
+                                              method="post" th:object="${responseForm}">
+                                            <div class="mb-3">
+                                                <label for="response" class="form-label">Response <span class="text-danger">*</span></label>
+                                                <textarea class="form-control" id="response" th:field="*{response}" 
+                                                          rows="4" placeholder="Enter your response to the customer..." required></textarea>
+                                                <div th:if="${#fields.hasErrors('response')}" class="text-danger small mt-1">
+                                                    <span th:errors="*{response}"></span>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="staffName" class="form-label">Your Name <span class="text-danger">*</span></label>
+                                                <input type="text" class="form-control" id="staffName" th:field="*{staffName}" 
+                                                       placeholder="Enter your name" required>
+                                                <div th:if="${#fields.hasErrors('staffName')}" class="text-danger small mt-1">
+                                                    <span th:errors="*{staffName}"></span>
+                                                </div>
+                                            </div>
+                                            <button type="submit" class="btn btn-success">
+                                                <i class="fas fa-paper-plane me-1"></i> Send Response
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                    <div th:if="${inquiry.hasResponse()}" class="mt-3">
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i> Response Sent
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <!-- Customer Information -->
+                            <div class="card mb-4">
+                                <div class="card-header bg-info text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-user me-2"></i>
+                                        Customer Information
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-2">
+                                        <strong>Name:</strong><br>
+                                        <span th:text="${inquiry.userName}">Customer Name</span>
+                                    </div>
+                                    <div class="mb-2">
+                                        <strong>Email:</strong><br>
+                                        <span th:text="${inquiry.contactEmail ?: inquiry.userEmail}">customer@email.com</span>
+                                    </div>
+                                    <div th:if="${inquiry.contactPhone}" class="mb-2">
+                                        <strong>Phone:</strong><br>
+                                        <span th:text="${inquiry.contactPhone}">Phone Number</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quick Actions -->
+                            <div class="card mb-4">
+                                <div class="card-header bg-warning text-dark">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-bolt me-2"></i>
+                                        Quick Actions
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="statusSelect" class="form-label">Update Status:</label>
+                                        <select class="form-select" id="statusSelect" 
+                                                th:onchange="'updateStatus(' + ${inquiry.id} + ', this.value)'"
+                                                th:disabled="${inquiry.status == T(com.SpotOn.model.Inquiry.InquiryStatus).CLOSED}">
+                                            <option th:each="stat : ${statuses}" 
+                                                    th:value="${stat.name()}" 
+                                                    th:text="${stat.displayName}"
+                                                    th:selected="${inquiry.status == stat}">Status</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="prioritySelect" class="form-label">Update Priority:</label>
+                                        <select class="form-select" id="prioritySelect" 
+                                                th:onchange="'updatePriority(' + ${inquiry.id} + ', this.value)'"
+                                                th:disabled="${inquiry.status == T(com.SpotOn.model.Inquiry.InquiryStatus).CLOSED}">
+                                            <option th:each="pri : ${priorities}" 
+                                                    th:value="${pri.name()}" 
+                                                    th:text="${pri.displayName}"
+                                                    th:selected="${inquiry.priority == pri}">Priority</option>
+                                        </select>
+                                    </div>
+
+                                    <hr>
+
+                                    <button type="button" class="btn btn-outline-danger btn-sm w-100" 
+                                            th:onclick="'deleteInquiry(' + ${inquiry.id} + ')'"
+                                            title="Delete Inquiry">
+                                        <i class="fas fa-trash me-1"></i> Delete Inquiry
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Timeline -->
+                            <div class="card">
+                                <div class="card-header bg-secondary text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-clock me-2"></i>
+                                        Timeline
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="timeline">
+                                        <div class="timeline-item">
+                                            <small class="text-muted">
+                                                <strong>Created:</strong><br>
+                                                <span th:text="${#temporals.format(inquiry.createdAt, 'MMM dd, yyyy HH:mm')}">Creation Date</span>
+                                            </small>
+                                        </div>
+                                        <div th:if="${inquiry.updatedAt != null and !inquiry.updatedAt.equals(inquiry.createdAt)}" class="timeline-item mt-2">
+                                            <small class="text-muted">
+                                                <strong>Last Updated:</strong><br>
+                                                <span th:text="${#temporals.format(inquiry.updatedAt, 'MMM dd, yyyy HH:mm')}">Update Date</span>
+                                            </small>
+                                        </div>
+                                        <div th:if="${inquiry.respondedAt}" class="timeline-item mt-2">
+                                            <small class="text-success">
+                                                <strong>Responded:</strong><br>
+                                                <span th:text="${#temporals.format(inquiry.respondedAt, 'MMM dd, yyyy HH:mm')}">Response Date</span>
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${inquiry == null}" class="text-center py-5">
+                    <i class="fas fa-exclamation-triangle fa-4x text-warning mb-3"></i>
+                    <h4>Inquiry Not Found</h4>
+                    <p class="text-muted">The requested inquiry could not be found.</p>
+                    <a href="/admin/support-manager/inquiries" class="btn btn-primary">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Inquiries
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm Delete</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to delete this inquiry? This action cannot be undone.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" id="confirmDelete">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let inquiryToDelete = null;
+
+        function updateStatus(inquiryId, newStatus) {
+            fetch(`/admin/support-manager/api/inquiry/${inquiryId}/status`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `status=${newStatus}`
+            })
+            .then(response => {
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    alert('Error updating status. Please try again.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error updating status. Please try again.');
+            });
+        }
+
+        function updatePriority(inquiryId, newPriority) {
+            fetch(`/admin/support-manager/api/inquiry/${inquiryId}/priority`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `priority=${newPriority}`
+            })
+            .then(response => {
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    alert('Error updating priority. Please try again.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error updating priority. Please try again.');
+            });
+        }
+
+        function deleteInquiry(inquiryId) {
+            inquiryToDelete = inquiryId;
+            const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            modal.show();
+        }
+
+        document.getElementById('confirmDelete').addEventListener('click', function() {
+            if (inquiryToDelete) {
+                fetch(`/admin/support-manager/api/inquiry/${inquiryToDelete}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        window.location.href = '/admin/support-manager/inquiries';
+                    } else {
+                        alert('Error deleting inquiry. Please try again.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error deleting inquiry. Please try again.');
+                });
+                
+                const modal = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
+                modal.hide();
+            }
+        });
+
+        // Auto-dismiss alerts after 5 seconds
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    </script>
+<script src="/js/ui-dialogs.js"></script>
+</body>
+</html>
