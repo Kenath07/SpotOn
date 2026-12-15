@@ -29,6 +29,6 @@ target/
 *.log
 logs/
 
-# Animation / test-data assets (not needed to run the app)
+# The landing page loads /animations/hasahar.json, so src/main/resources/static/animations
+# must stay in Git. The duplicate template copy below is not used by any page.
 src/main/resources/templates/client/animation/
-src/main/resources/static/animations/

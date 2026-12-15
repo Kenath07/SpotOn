@@ -131,18 +131,22 @@ public class ReservationManagerController {
 
         List<Map<String, Object>> slotData = slots.stream()
                 .map(slot -> {
-                    Map<String, Object> slotInfo = Map.of(
-                            "id", slot.getId(),
-                            "slotNumber", slot.getSlotNumber(),
-                            "slotSection", slot.getSlotSection().getDisplayName(),
-                            "slotType", slot.getSlotType().getDisplayName(),
-                            "status", slot.getSlotStatus().getDisplayName(),
-                            "isAvailable", slot.isAvailableForReservation(),
-                            "isBlocked", Boolean.TRUE.equals(slot.getIsBlocked()),
-                            "blockedUntil", slot.getBlockedUntil(),
-                            "rowNumber", slot.getRowNumber(),
-                            "columnNumber", slot.getColumnNumber()
-                    );
+                    // Use a HashMap: Map.of rejects null values, and blockedUntil is
+                    // null for every slot that is not blocked.
+                    Map<String, Object> slotInfo = new java.util.HashMap<>();
+                    slotInfo.put("id", slot.getId());
+                    slotInfo.put("slotNumber", slot.getSlotNumber());
+                    slotInfo.put("slotSection", slot.getSlotSection() != null
+                            ? slot.getSlotSection().getDisplayName() : "General");
+                    slotInfo.put("slotType", slot.getSlotType() != null
+                            ? slot.getSlotType().getDisplayName() : "Regular");
+                    slotInfo.put("status", slot.getSlotStatus() != null
+                            ? slot.getSlotStatus().getDisplayName() : "Unknown");
+                    slotInfo.put("isAvailable", slot.isAvailableForReservation());
+                    slotInfo.put("isBlocked", Boolean.TRUE.equals(slot.getIsBlocked()));
+                    slotInfo.put("blockedUntil", slot.getBlockedUntil());
+                    slotInfo.put("rowNumber", slot.getRowNumber());
+                    slotInfo.put("columnNumber", slot.getColumnNumber());
                     return slotInfo;
                 })
                 .toList();

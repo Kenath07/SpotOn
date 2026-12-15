@@ -327,14 +327,37 @@ public class PaymentController {
     // Get user payments (API)
     @GetMapping("/api/user-payments")
     @ResponseBody
-    public ResponseEntity<List<Payment>> getUserPayments(HttpSession session) {
+    public ResponseEntity<List<Map<String, Object>>> getUserPayments(HttpSession session) {
         try {
             Long userId = (Long) session.getAttribute("userId");
             if (userId == null) {
                 return ResponseEntity.badRequest().build();
             }
 
-            List<Payment> payments = paymentService.getPaymentsByUserId(userId);
+            // Return plain maps. The entity graph has lazy relations, and
+            // serializing it directly fails with a Jackson proxy error.
+            List<Map<String, Object>> payments = paymentService.getPaymentsByUserId(userId).stream()
+                    .map(p -> {
+                        Map<String, Object> item = new HashMap<>();
+                        item.put("id", p.getId());
+                        item.put("paymentCode", p.getPaymentCode());
+                        item.put("totalAmount", p.getTotalAmount());
+                        item.put("discountAmount", p.getDiscountAmount());
+                        item.put("finalAmount", p.getFinalAmount());
+                        item.put("paymentStatus", p.getPaymentStatus() != null ? p.getPaymentStatus().name() : null);
+                        item.put("paymentMethod", p.getPaymentMethod() != null ? p.getPaymentMethod().name() : null);
+                        item.put("transactionId", p.getTransactionId());
+                        item.put("createdAt", p.getCreatedAt());
+                        item.put("paymentProcessedAt", p.getPaymentProcessedAt());
+                        Map<String, Object> resItem = new HashMap<>();
+                        resItem.put("id", p.getReservation().getId());
+                        resItem.put("reservationCode", p.getReservation().getReservationCode());
+                        resItem.put("startTime", p.getReservation().getStartTime());
+                        resItem.put("estimatedCost", p.getReservation().getEstimatedCost());
+                        item.put("reservation", resItem);
+                        return item;
+                    })
+                    .toList();
             return ResponseEntity.ok(payments);
 
         } catch (Exception e) {

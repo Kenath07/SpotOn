@@ -114,6 +114,12 @@ docker run -p 8080:8080 \
 - Demo passwords are simple on purpose, for the assignment demo.
 - The seeded reservation `RSV-1002` is set for “tomorrow” relative to the
   first start. On a fresh server it is correct again.
+- Each booking holds its parking slot until the booking is cancelled,
+  completed or expires. The demo has 6 slots, so a long test session can
+  fill them. Add slots in the Slot Manager, or start from a fresh database.
+- An old local database ages: the scheduled job marks past reservations as
+  `NO_SHOW`. A fresh server seeds correct data. To reset a local demo, point
+  `DB_URL` at a new empty database and start the app once.
 - PayHere merchant search API returned a server error in sandbox testing, so
   the app does not use it. Confirmation uses the signed webhook/return path.
 - Email needs the Gmail username and app password in `MAIL_USERNAME` /
