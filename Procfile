@@ -1,1 +1,1 @@
-web: java -jar target/SpotOn-Intial.jar
+web: java -jar target/spoton.jar

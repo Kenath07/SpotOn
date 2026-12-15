@@ -1,0 +1,21 @@
+# Normalize line endings in the repository
+* text=auto
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.jar binary
+
+# Keep GitHub language statistics focused on the Java source code.
+# The app is a Java Spring Boot project; templates and assets are part of the view.
+*.html linguist-detectable=false
+*.css linguist-detectable=false
+*.js linguist-detectable=false
+*.json linguist-detectable=false
+
+# Docs are documentation, not application code
+docs/** linguist-documentation
+*.md linguist-documentation

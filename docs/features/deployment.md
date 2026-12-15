@@ -27,10 +27,12 @@ It starts from `dev`, so the full working application code is present.
 - `README.md`
 - `docs/screenshots/`
 - `.gitignore`
+- `.github/workflows/ci.yml` (CI build and tests)
+- `LICENSE`, `CONTRIBUTING.md`
 
 ## How to test
 
 1. Build: `mvn clean package -DskipTests`.
-2. Set `DB_PASSWORD` and run: `java -jar target/SpotOn-Intial.jar`.
+2. Set `DB_PASSWORD` and run: `java -jar target/spoton.jar`.
 3. Open `/actuator/health` and check for `{"status":"UP"}`.
 4. Run tests with `mvn test` (needs a MySQL database `spoton_test`).

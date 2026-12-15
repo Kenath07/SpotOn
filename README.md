@@ -140,7 +140,7 @@ The code follows a layered structure under `src/main/java/com/SpotOn`:
 ```
 com.SpotOn
 ├── config/       Security, CORS, admin interceptor, demo data seeder
-├── controller/   Web pages and REST endpoints (23 controllers)
+├── controller/   Web pages and REST endpoints (18 controllers)
 ├── service/      Business logic, PDF services, PayHere, email, scheduled jobs
 ├── repository/   Spring Data JPA repositories
 ├── model/        JPA entities (User, Vehicle/Car/Bike/Van/Jeep, ParkingLot,
@@ -183,7 +183,7 @@ com.SpotOn
 
    ```bash
    export DB_PASSWORD='your-mysql-password'
-   java -jar target/SpotOn-Intial.jar
+   java -jar target/spoton.jar
    ```
 
    The app starts on port 8080. On the first start with an empty database, it creates the tables and demo data automatically.
@@ -275,11 +275,15 @@ Result: 13 tests, 0 failures, `BUILD SUCCESS`.
 │   ├── static/                 CSS, JS, animations
 │   └── templates/              Thymeleaf pages (54 HTML files)
 ├── src/test/java/com/SpotOn/   Automated tests
-├── docs/screenshots/           Step-by-step app screenshots
+├── docs/
+│   ├── screenshots/            Step-by-step app screenshots
+│   └── features/               One note per feature (code files, pages, endpoints)
+├── .github/workflows/          CI: build and test on push and pull request
 ├── DEPLOY.md                   Deployment guide
-├── Dockerfile                  Docker build
+├── Dockerfile                  Docker build (multi-stage, non-root user)
 ├── Procfile                    Start command for PaaS
 ├── .env.example                Environment variable names
+├── LICENSE                     MIT license
 └── pom.xml                     Maven build file
 ```
 

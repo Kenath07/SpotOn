@@ -10,7 +10,7 @@ environment, demo data created automatically on first start.
 mvn clean package -DskipTests
 ```
 
-Output: `target/SpotOn-Intial.jar` (about 71 MB). Run tests with `mvn test`
+Output: `target/spoton.jar` (about 71 MB). Run tests with `mvn test`
 (13 tests, all pass; needs a local MySQL with database `spoton_test`).
 **Before `mvn test` or `java -jar`, set `DB_PASSWORD`** (and the other
 variables you need) — copy the names from `.env.example`. There are no
@@ -20,7 +20,7 @@ Run locally exactly like the server (PowerShell example):
 
 ```powershell
 $env:DB_PASSWORD='your-mysql-password'
-java -jar target/SpotOn-Intial.jar
+java -jar target/spoton.jar
 ```
 
 ## 2. What the server needs
@@ -59,13 +59,15 @@ them through the environment (see `.env.example`).
 1. Create the MySQL add-on/database. Copy its host, port, user, password.
 2. Set the variables from section 3. `DB_URL` must be the full JDBC url.
 3. Build command: `mvn clean package -DskipTests`
-4. Start command (already in `Procfile`): `java -jar target/SpotOn-Intial.jar`
+4. Start command (already in `Procfile`): `java -jar target/spoton.jar`
 5. Health check path: `/actuator/health` → `{"status":"UP"}`
 
 ### B. Docker
 
+The `Dockerfile` builds the jar inside the image with Maven, then runs it as a
+non-root user. You do not need Maven or Java on your machine.
+
 ```bash
-mvn clean package -DskipTests
 docker build -t spoton .
 docker run -p 8080:8080 \
   -e DB_URL='jdbc:mysql://host:3306/spoton_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false' \
@@ -77,9 +79,9 @@ docker run -p 8080:8080 \
 ### C. A VPS/PC with Java + MySQL
 
 1. Install Java 17 and MySQL 8. Create an empty database, e.g. `spoton_db`.
-2. Copy `target/SpotOn-Intial.jar` to the server.
+2. Copy `target/spoton.jar` to the server.
 3. Run it with the variables from section 3, for example:
-   `DB_URL=... DB_USERNAME=... DB_PASSWORD=... PAYHERE_BASE_URL=https://your-domain java -jar SpotOn-Intial.jar`
+   `DB_URL=... DB_USERNAME=... DB_PASSWORD=... PAYHERE_BASE_URL=https://your-domain java -jar spoton.jar`
 4. Put Nginx (or similar) in front for HTTPS, and forward to the app port.
 
 ## 5. PayHere after deploy
