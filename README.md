@@ -53,7 +53,69 @@ A scheduled service runs in the background:
 
 ---
 
-## 2. Technology stack
+## 2. Screenshots — step by step walkthrough
+
+All screenshots are from a running copy of the app with a fresh demo database.
+
+### Step 1 — Landing page
+
+Open `http://localhost:8080/`. The public page shows the features, the four-step process and the sign-in button.
+
+![Landing page](docs/screenshots/01-landing-page.png)
+
+### Step 2 — Customer login
+
+Click **SIGN IN**. The login dialog opens. Use a demo customer, for example `nimal` / `password123`.
+
+![Customer login](docs/screenshots/02-login.png)
+
+### Step 3 — Customer dashboard
+
+After login, the customer dashboard shows free slots, VIP slots, active lots and the parking layout.
+
+![Customer dashboard](docs/screenshots/03-customer-dashboard.png)
+
+### Step 4 — Reservations and QR ticket
+
+Open **Reservations**. Each booking shows the slot, vehicle, time, cost, status and a QR code for entry and exit.
+
+![Reservations and QR ticket](docs/screenshots/04-reservations.png)
+
+### Step 5 — Payment checkout
+
+Open the payment link for a reserved slot. The checkout page shows the reservation, the amount, the discount coupon box, loyalty points and the **Pay Now with PayHere** button. Sandbox test card numbers are shown on the page.
+
+![Payment checkout](docs/screenshots/05-checkout.png)
+
+### Step 6 — Payment success
+
+After a successful payment, the success page shows the receipt, the transaction ID and the reservation details. The customer can download the receipt PDF from here.
+
+![Payment success](docs/screenshots/06-payment-success.png)
+
+### Step 7 — Manager login
+
+Managers use a separate login page at `/admin/login`.
+
+![Manager login](docs/screenshots/07-admin-login.png)
+
+Demo managers: `lotm` / `lotm123`, `slotm` / `slotm123`, `resm` / `resm123`, `finm` / `finm123`, `supm` / `supm123`, `vehm` / `vehm123`, `loym` / `loym123`, `cashm` / `cashm123`.
+
+### Step 8 — Manager dashboard
+
+After login, the manager sees the dashboard for the role. Example: the Lot Manager dashboard with lots, capacity and quick actions.
+
+![Lot Manager dashboard](docs/screenshots/08-manager-dashboard.png)
+
+### Step 9 — Finance Manager: lot pricing
+
+The Finance Manager sets normal and VIP hourly rates, manages discount coupons and views the payment history.
+
+![Finance Manager pricing](docs/screenshots/09-finance-pricing.png)
+
+---
+
+## 3. Technology stack
 
 | Layer | Tool |
 |---|---|
@@ -71,7 +133,7 @@ A scheduled service runs in the background:
 
 ---
 
-## 3. Architecture
+## 4. Architecture
 
 The code follows a layered structure under `src/main/java/com/SpotOn`:
 
@@ -95,7 +157,7 @@ com.SpotOn
 
 ---
 
-## 4. How to run the project
+## 5. How to run the project
 
 ### Requirements
 
@@ -144,7 +206,7 @@ For deployment (jar host, Docker, VPS), see [DEPLOY.md](DEPLOY.md).
 
 ---
 
-## 5. Demo logins
+## 6. Demo logins
 
 On a fresh database the app seeds these accounts:
 
@@ -169,7 +231,7 @@ Manager login page: `/admin/login`
 
 ---
 
-## 6. Testing
+## 7. Testing
 
 The project has **13 automated tests**:
 
@@ -204,7 +266,7 @@ Result: 13 tests, 0 failures, `BUILD SUCCESS`.
 
 ---
 
-## 7. Project structure
+## 8. Project structure
 
 ```
 ├── src/main/java/com/SpotOn/   Java source code (90 files)
@@ -213,6 +275,7 @@ Result: 13 tests, 0 failures, `BUILD SUCCESS`.
 │   ├── static/                 CSS, JS, animations
 │   └── templates/              Thymeleaf pages (54 HTML files)
 ├── src/test/java/com/SpotOn/   Automated tests
+├── docs/screenshots/           Step-by-step app screenshots
 ├── DEPLOY.md                   Deployment guide
 ├── Dockerfile                  Docker build
 ├── Procfile                    Start command for PaaS
@@ -222,7 +285,7 @@ Result: 13 tests, 0 failures, `BUILD SUCCESS`.
 
 ---
 
-## 8. Known limitations
+## 9. Known limitations
 
 - Demo passwords are simple on purpose, for the assignment demo.
 - Demo reservation dates are set relative to the first start. On an old local database, the scheduled job marks past reservations as `NO_SHOW`. Point `DB_URL` at a new empty database to get fresh demo data.

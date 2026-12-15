@@ -6,11 +6,13 @@ import com.SpotOn.model.DiscountCoupon;
 import com.SpotOn.model.Payment;
 import com.SpotOn.model.Payment.PaymentMethod;
 import com.SpotOn.model.Payment.PaymentStatus;
+import com.SpotOn.model.User;
 import com.SpotOn.service.PaymentPdfService;
 import com.SpotOn.service.PaymentService;
 import com.SpotOn.service.PayHereService;
 import com.SpotOn.service.ReservationService;
 import com.SpotOn.service.DiscountCouponService;
+import com.SpotOn.service.UserService;
 import com.SpotOn.service.EmailService;
 import jakarta.servlet.http.HttpSession;
 import org.slf4j.Logger;
@@ -55,6 +57,9 @@ public class PaymentController {
     private EmailService emailService;
 
     @Autowired
+    private UserService userService;
+
+    @Autowired
     private PaymentPdfService paymentPdfService;
 
     @Value("${payhere.return.url}")
@@ -90,7 +95,12 @@ public class PaymentController {
             Payment payment = paymentService.getPaymentByReservationId(reservationId)
                     .orElseGet(() -> paymentService.createPaymentForReservation(reservationId, userId));
 
-            // Add data to model
+            // Add data to model (the page header shows the logged-in user)
+            User user = (User) session.getAttribute("loggedInUser");
+            if (user == null) {
+                user = userService.findById(userId).orElse(null);
+            }
+            model.addAttribute("user", user);
             model.addAttribute("reservation", reservation);
             model.addAttribute("payment", payment);
             model.addAttribute("paymentMethods", PaymentMethod.values());
