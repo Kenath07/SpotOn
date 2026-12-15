@@ -298,3 +298,9 @@ Result: 13 tests, 0 failures, `BUILD SUCCESS`.
 - Email sending needs a Gmail username and app password. Without them the app still runs, but emails are not sent.
 - The PayHere merchant search API returned a server error in sandbox testing, so the app does not use it.
 - There is no automated browser test. The end-to-end checks above were run manually with HTTP calls against a running server.
+
+---
+
+## 10. License
+
+This project is open source under the [MIT License](LICENSE).
