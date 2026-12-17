@@ -11,7 +11,7 @@ mvn clean package -DskipTests
 ```
 
 Output: `target/spoton.jar` (about 71 MB). Run tests with `mvn test`
-(13 tests, all pass; needs a local MySQL with database `spoton_test`).
+(30 tests, all pass; needs a local MySQL with database `spoton_test`).
 **Before `mvn test` or `java -jar`, set `DB_PASSWORD`** (and the other
 variables you need) — copy the names from `.env.example`. There are no
 real secrets in the code any more.

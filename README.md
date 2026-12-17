@@ -233,7 +233,7 @@ Manager login page: `/admin/login`
 
 ## 7. Testing
 
-The project has **13 automated tests**:
+The project has **30 automated tests**:
 
 - `IntegrationFlowTest` (10 tests) starts the full Spring context and uses a real MySQL test database (`spoton_test`). It tests:
   - landing page load
@@ -246,6 +246,9 @@ The project has **13 automated tests**:
   - admin login page load
   - vehicle manager pages show real vehicles
   - full booking → payment → double-charge rejection → QR start → QR end → early-exit refund flow
+- `BookingFlowTest` (6 tests) tests the customer booking flow: create, list and view a booking, reserved slot rejection, another user's vehicle rejection, owner-only cancel and slot release, reschedule with cost recalculation, and temporary slot block.
+- `PaymentFlowTest` (6 tests) tests checkout and owner access checks, discount coupon validation and apply, PayHere initiate and signed webhook (wrong hash, valid hash, duplicate, missing parameters, already completed), full loyalty payment without the gateway, and owner-only `/payment/process` and `/payment/retry`.
+- `AdminSecurityTest` (5 tests) tests the admin area security: manager login required for pages and APIs, customer session blocked, lot manager role limits, reservation manager API and logout.
 - `UserServiceTest` (3 unit tests) tests login success, wrong password and unknown user with Mockito.
 
 Run the tests:
@@ -255,7 +258,7 @@ export DB_PASSWORD='your-mysql-password'
 mvn test
 ```
 
-Result: 13 tests, 0 failures, `BUILD SUCCESS`.
+Result: 30 tests, 0 failures, `BUILD SUCCESS`.
 
 ### Manual end-to-end checks done on a real server
 
