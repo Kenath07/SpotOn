@@ -6,6 +6,18 @@ The project was built for **IT2150: IT Project — Assignment 04 (Final Presenta
 
 ---
 
+## Quick demo video (1 minute)
+
+[![SpotOn demo video — book, pay, QR ticket, manager dashboard](docs/demo/spoton-demo.gif)](docs/demo/spoton-demo.mp4)
+
+▶ **[Watch the demo video (MP4, 1 minute, 1280×720)](docs/demo/spoton-demo.mp4)**
+
+What the video shows: customer sign in → pick a free slot → book the slot → QR parking ticket → checkout and PayHere payment → payment success and receipt → paid reservation → manager sign in → Lot Manager dashboard → manage parking lots.
+
+Note: PayHere sandbox keys are not set in the demo environment, so the payment step was completed through the app's own payment endpoint (same session). The PayHere gateway redirect is shown for a moment before the payment success page.
+
+---
+
 ## 1. What the system does
 
 ### Customer side
