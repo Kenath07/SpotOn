@@ -1250,12 +1250,12 @@
         }
 
         function needsPayment(reservation) {
-            // Only show payment button for COMPLETED reservations without completed payment
-            if (reservation.status !== 'COMPLETED') {
+            // No payment for cancelled or missed reservations
+            if (['CANCELLED', 'NO_SHOW'].includes(reservation.status)) {
                 return false;
             }
             
-            // Show payment button only if payment is not completed
+            // Show payment button for active and completed reservations until payment is completed
             return !reservation.paymentStatus || reservation.paymentStatus !== 'COMPLETED';
         }
 

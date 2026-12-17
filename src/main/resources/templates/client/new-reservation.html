@@ -350,6 +350,12 @@
             validateForm();
         }
 
+        // datetime-local inputs use local time, so do not use toISOString() (that is UTC).
+        function toLocalDateTimeString(date) {
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+        }
+
         function setupTimeInputs() {
             const startTimeInput = document.getElementById('startTime');
             const endTimeInput = document.getElementById('endTime');
@@ -357,7 +363,7 @@
             // Set minimum start time to current time (blocks all past dates and times)
             const now = new Date();
             const minDateTime = new Date(now.getTime() + 30 * 60000); // 30 minutes from now
-            const minDateTimeString = minDateTime.toISOString().slice(0, 16);
+            const minDateTimeString = toLocalDateTimeString(minDateTime);
             
             // Set min attribute to block past dates in the picker
             startTimeInput.setAttribute('min', minDateTimeString);
@@ -368,7 +374,7 @@
             
             // Set default end time (1 hour later)
             const defaultEndTime = new Date(minDateTime.getTime() + 60 * 60000);
-            endTimeInput.value = defaultEndTime.toISOString().slice(0, 16);
+            endTimeInput.value = toLocalDateTimeString(defaultEndTime);
             
             updateCostCalculation();
         }
@@ -381,11 +387,11 @@
                 // Update minimum end time
                 const startTime = new Date(this.value);
                 const minEndTime = new Date(startTime.getTime() + 60 * 60000); // 1 hour minimum
-                endTimeInput.min = minEndTime.toISOString().slice(0, 16);
+                endTimeInput.min = toLocalDateTimeString(minEndTime);
                 
                 // If current end time is before minimum, update it
                 if (new Date(endTimeInput.value) < minEndTime) {
-                    endTimeInput.value = minEndTime.toISOString().slice(0, 16);
+                    endTimeInput.value = toLocalDateTimeString(minEndTime);
                 }
                 
                 updateCostCalculation();
