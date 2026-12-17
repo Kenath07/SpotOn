@@ -442,4 +442,47 @@ public class PaymentFlowTest {
         assertThat(loyaltyPointsRepository.findFirstByUserOrderByCreatedAtDesc(customer)
                 .orElseThrow().getRemainingPoints()).isEqualTo(5L);
     }
+
+    @Test
+    public void processPaymentRejectsAnotherCustomer() throws Exception {
+        User customer = createCustomer("pyproc");
+        Car car = createCar(customer);
+        User other = createCustomer("pyproco");
+        ParkingSlot slot = createSlot(new BigDecimal("100.00"));
+        MockHttpSession session = login(customer.getUsername());
+        MockHttpSession otherSession = login(other.getUsername());
+        Reservation reservation = bookThreeHourSlot(customer, session, slot, car, "2030-04-05");
+        Payment payment = createPendingPayment(session, reservation);
+
+        loyaltyPointsRepository.save(new LoyaltyPoints(customer, 20L, "ADMIN_AWARDED"));
+
+        // Another customer cannot process this payment, and nothing is charged
+        mockMvc.perform(post("/payment/process")
+                        .session(otherSession)
+                        .param("paymentId", payment.getId().toString())
+                        .param("paymentMethod", "LOYALTY_POINTS")
+                        .param("loyaltyPointsUsed", "15"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Access denied"));
+
+        Payment afterOther = paymentRepository.findById(payment.getId()).orElseThrow();
+        assertThat(afterOther.getPaymentStatus()).isEqualTo(Payment.PaymentStatus.PENDING);
+        assertThat(afterOther.getLoyaltyPointsUsed()).isZero();
+        assertThat(loyaltyPointsRepository.findFirstByUserOrderByCreatedAtDesc(customer)
+                .orElseThrow().getRemainingPoints()).isEqualTo(20L);
+
+        // The owner can still process the same payment
+        mockMvc.perform(post("/payment/process")
+                        .session(session)
+                        .param("paymentId", payment.getId().toString())
+                        .param("paymentMethod", "LOYALTY_POINTS")
+                        .param("loyaltyPointsUsed", "15"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.paymentStatus").value("COMPLETED"));
+
+        assertThat(paymentRepository.findById(payment.getId()).orElseThrow().getPaymentStatus())
+                .isEqualTo(Payment.PaymentStatus.COMPLETED);
+    }
 }

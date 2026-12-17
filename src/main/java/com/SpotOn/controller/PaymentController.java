@@ -133,6 +133,14 @@ public class PaymentController {
                 return ResponseEntity.badRequest().body(response);
             }
 
+            // Verify the logged-in user owns this payment
+            Payment payment = paymentService.getPaymentById(paymentId);
+            if (payment.getUser() == null || !payment.getUser().getId().equals(userId)) {
+                response.put("success", false);
+                response.put("message", "Access denied");
+                return ResponseEntity.badRequest().body(response);
+            }
+
             // Validate payment method
             PaymentMethod method;
             try {
