@@ -197,7 +197,9 @@ public class PaymentService {
             // Update payment status to failed if it exists
             try {
                 Payment payment = paymentRepository.findById(paymentId).orElse(null);
-                if (payment != null) {
+                // Never overwrite a completed payment (for example when a second
+                // charge attempt is rejected with "This payment is already completed").
+                if (payment != null && payment.getPaymentStatus() != PaymentStatus.COMPLETED) {
                     payment.setPaymentStatus(PaymentStatus.FAILED);
                     payment.setPaymentGatewayResponse("Payment failed: " + e.getMessage());
                     paymentRepository.save(payment);

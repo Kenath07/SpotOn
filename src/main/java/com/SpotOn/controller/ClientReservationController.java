@@ -145,11 +145,14 @@ public class ClientReservationController {
 
         boolean success = reservationService.blockSlotTemporarily(slotId, userId);
 
-        return ResponseEntity.ok(Map.of(
-                "success", success,
-                "message", success ? "Slot blocked temporarily" : "Slot not available",
-                "blockedUntil", success ? LocalDateTime.now().plusMinutes(5) : null
-        ));
+        // HashMap is used because blockedUntil is null when the block fails
+        // (Map.of does not accept null values).
+        Map<String, Object> response = new java.util.HashMap<>();
+        response.put("success", success);
+        response.put("message", success ? "Slot blocked temporarily" : "Slot not available");
+        response.put("blockedUntil", success ? LocalDateTime.now().plusMinutes(5) : null);
+
+        return ResponseEntity.ok(response);
     }
 
     // Helper method to get user ID from session
