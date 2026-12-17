@@ -485,4 +485,52 @@ public class PaymentFlowTest {
         assertThat(paymentRepository.findById(payment.getId()).orElseThrow().getPaymentStatus())
                 .isEqualTo(Payment.PaymentStatus.COMPLETED);
     }
+
+    @Test
+    public void retryPaymentRejectsAnotherCustomer() throws Exception {
+        DiscountCoupon coupon = new DiscountCoupon();
+        coupon.setCouponCode(uniq("FULL"));
+        coupon.setDescription("100 percent test coupon");
+        coupon.setDiscountType(DiscountCoupon.DiscountType.PERCENTAGE);
+        coupon.setDiscountValue(new BigDecimal("100"));
+        coupon.setMinimumAmount(new BigDecimal("100.00"));
+        coupon.setValidFrom(LocalDate.now().minusDays(1));
+        coupon.setValidUntil(LocalDate.now().plusDays(30));
+        coupon.setUsageLimit(5);
+        coupon.setActive(true);
+        coupon = discountCouponRepository.save(coupon);
+
+        User customer = createCustomer("pyret");
+        Car car = createCar(customer);
+        User other = createCustomer("pyreto");
+        ParkingSlot slot = createSlot(new BigDecimal("100.00"));
+        MockHttpSession session = login(customer.getUsername());
+        MockHttpSession otherSession = login(other.getUsername());
+        Reservation reservation = bookThreeHourSlot(customer, session, slot, car, "2030-04-06");
+        Payment payment = createPendingPayment(session, reservation);
+
+        // Another customer cannot retry this payment
+        mockMvc.perform(post("/payment/retry/" + payment.getId())
+                        .session(otherSession)
+                        .param("paymentMethod", "CASH")
+                        .param("discountCode", coupon.getCouponCode()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("/client/reservations?error=*"));
+
+        Payment afterOther = paymentRepository.findById(payment.getId()).orElseThrow();
+        assertThat(afterOther.getPaymentStatus()).isEqualTo(Payment.PaymentStatus.PENDING);
+        assertThat(afterOther.getFinalAmount()).isEqualByComparingTo("300.00");
+
+        // The owner can retry the same payment; a full coupon completes it without the gateway
+        mockMvc.perform(post("/payment/retry/" + payment.getId())
+                        .session(session)
+                        .param("paymentMethod", "CASH")
+                        .param("discountCode", coupon.getCouponCode()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/payment/success/" + payment.getId()));
+
+        Payment completed = paymentRepository.findById(payment.getId()).orElseThrow();
+        assertThat(completed.getPaymentStatus()).isEqualTo(Payment.PaymentStatus.COMPLETED);
+        assertThat(completed.getFinalAmount()).isEqualByComparingTo("0.00");
+    }
 }

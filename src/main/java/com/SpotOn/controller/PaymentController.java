@@ -397,6 +397,12 @@ public class PaymentController {
                 return "redirect:/auth/login";
             }
 
+            // Verify the logged-in user owns this payment
+            Payment payment = paymentService.getPaymentById(paymentId);
+            if (payment.getUser() == null || !payment.getUser().getId().equals(userId)) {
+                return "redirect:/client/reservations?error=Access denied";
+            }
+
             PaymentMethod method = PaymentMethod.valueOf(paymentMethod.toUpperCase());
             Payment processedPayment = paymentService.processPayment(paymentId, method, discountCode);
             
